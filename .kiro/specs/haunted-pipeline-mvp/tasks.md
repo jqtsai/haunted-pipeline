@@ -136,17 +136,17 @@ Conventions for every task:
   - [x] 13.6 **PBT (P27):** over generated sequences, a producer of HI or LO followed by `mfhi`/`mflo` yields a Hazard with register 32 or 33 exactly when distance and setting require a stall; `li $v0,n` directly before `syscall` never yields a Hazard with forwarding on.
     - _Requirements: 8.10, 8.13_
 
-- [ ] 14. Pipeline model: hazard records and the cross-module invariant
-  - [ ] 14.1 Implement `pipeline/hazards.ts`: one Hazard per stall or flush with `kind`, lines, register (HI and LO allowed), `producerOp`, `consumerOp`, `cyclesLost`, `wouldForwardingFix`, `atCycle`, seq indexes; tie-breaking in the order of the consumer's `reads`.
+- [x] 14. Pipeline model: hazard records and the cross-module invariant
+  - [x] 14.1 Implement `pipeline/hazards.ts`: one Hazard per stall or flush with `kind`, lines, register (HI and LO allowed), `producerOp`, `consumerOp`, `cyclesLost`, `wouldForwardingFix`, `atCycle`, seq indexes; tie-breaking in the order of the consumer's `reads`.
     - Cite the "Every stall/flush records a Hazard" rule.
     - _Requirements: 9.1..9.5_
-  - [ ] 14.2 Unit tests: kind selection (`raw`, `load-use`, `branch-data`, `control`), `wouldForwardingFix` true/false cases, `control` hazard fields, tie on `rs`/`rt`, no flush charged after a final taken jump.
+  - [x] 14.2 Unit tests: kind selection (`raw`, `load-use`, `branch-data`, `control`), `wouldForwardingFix` true/false cases, `control` hazard fields, tie on `rs`/`rt`, no flush charged after a final taken jump.
     - _Requirements: 9.2..9.5_
-  - [ ] 14.3 **PBT (P16, P17):** every stall or flush yields exactly one Hazard; `Σ cyclesLost = stallCycles + flushCycles`; producer precedes consumer; the named register is in the consumer's reads and the producer's writes.
+  - [x] 14.3 **PBT (P16, P17):** every stall or flush yields exactly one Hazard; `Σ cyclesLost = stallCycles + flushCycles`; producer precedes consumer; the named register is in the consumer's reads and the producer's writes.
     - _Requirements: 9.1_
-  - [ ] 14.4 **PBT (P18, the invariant):** implement `runProgram(program, cfg)` in `tests/helpers` and check, for generated programs, that final registers, memory, console and trace are identical with forwarding on, forwarding off, and the Machine run alone, while only cycle counts and Hazards may differ. The generator includes `mul/mult/div/mfhi/mflo`, `blez/bgtz/bltz/bgez`, and `beqz/bnez`, and a second generator allows overflow and divide by zero and compares the reported error. Task 16.6 reuses `runProgram` for the two course-style fixtures.
+  - [x] 14.4 **PBT (P18, the invariant):** implement `runProgram(program, cfg)` in `tests/helpers` and check, for generated programs, that final registers, memory, console and trace are identical with forwarding on, forwarding off, and the Machine run alone, while only cycle counts and Hazards may differ. The generator includes `mul/mult/div/mfhi/mflo`, `blez/bgtz/bltz/bgez`, and `beqz/bnez`, and a second generator allows overflow and divide by zero and compares the reported error. Task 16.6 reuses `runProgram` for the two course-style fixtures.
     - _Requirements: 10.6_
-  - [ ] 14.5 Boundary test: no file under `src/core/pipeline/` imports `alu`, `execute`, `memory` or `registers` from `src/core/cpu/` (type-only imports from `trace.ts` allowed).
+  - [x] 14.5 Boundary test: no file under `src/core/pipeline/` imports `alu`, `execute`, `memory` or `registers` from `src/core/cpu/` (type-only imports from `trace.ts` allowed).
     - _Requirements: 8.1_
 
 - [ ] 15. Checkpoint: core complete
