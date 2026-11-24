@@ -51,7 +51,7 @@ Conventions for every task:
   - [x] 12.2 Re-run the contrast property test; add any new pairs.
   - [ ]* 12.3 Headless screenshots at 375 px and 1280 px for `docs/`.
   - _Requirements: 10_
-- [ ] 13. README
+- [x] 13. README
   - "Why this exists", "Limitations", a guide to the new features, and updated pipeline conventions.
   - _Requirements: 11_
 - [ ] 14. Final checkpoint
