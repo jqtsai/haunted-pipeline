@@ -3,13 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Haunted Pipeline</title>
+    <meta name="description" content="Browser-only MIPS simulator that shows every pipeline hazard as a ghost." />
+    <meta name="color-scheme" content="dark" />
+    <title>Haunted Pipeline: a MIPS pipeline simulator</title>
   </head>
   <body>
-    <main id="app">
-      <h1>Haunted Pipeline</h1>
-      <p>A browser-only MIPS simulator. The interface is under construction.</p>
+    <a class="skip-link" href="#editor-input">Skip to the program editor</a>
+    <a class="skip-link" href="#timeline-section">Skip to the pipeline timeline</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-ghost" aria-hidden="true"></span>
+        <div>
+          <h1>Haunted Pipeline</h1>
+          <p class="tagline">Paste your MIPS program, press Run, and see why the 5-stage pipeline stalls.</p>
+        </div>
+      </div>
+      <div id="examples-mount" class="examples"></div>
+    </header>
+
+    <main id="main" class="layout">
+      <section class="panel panel-editor" aria-labelledby="h-editor">
+        <h2 id="h-editor">Program</h2>
+        <div id="editor-mount"></div>
+        <div id="errors-mount"></div>
+      </section>
+
+      <section class="panel panel-controls" aria-labelledby="h-controls">
+        <h2 id="h-controls">Controls</h2>
+        <div id="controls-mount"></div>
+      </section>
+
+      <section class="panel panel-registers" aria-labelledby="h-registers">
+        <h2 id="h-registers">Registers</h2>
+        <div id="registers-mount"></div>
+      </section>
+
+      <section class="panel panel-memory" aria-labelledby="h-memory">
+        <h2 id="h-memory">Memory</h2>
+        <div id="memory-mount"></div>
+      </section>
+
+      <section class="panel panel-console" aria-labelledby="h-console">
+        <h2 id="h-console">Console</h2>
+        <div id="console-mount"></div>
+      </section>
+
+      <section class="panel panel-totals" aria-labelledby="h-totals">
+        <h2 id="h-totals">Cycles</h2>
+        <div id="totals-mount"></div>
+      </section>
+
+      <section class="panel panel-timeline" id="timeline-section" aria-labelledby="h-timeline" tabindex="-1">
+        <h2 id="h-timeline">Pipeline timeline</h2>
+        <div id="timeline-mount"></div>
+      </section>
+
+      <section class="panel panel-hazards" aria-labelledby="h-hazards">
+        <h2 id="h-hazards">Ghosts (hazards)</h2>
+        <div id="hazards-mount"></div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <p>
+        Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline:
+        branches and jumps resolve in ID, predict not-taken, no delayed branches. MIT licensed.
+      </p>
+    </footer>
+
+    <div id="live-status" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="live-alert" class="visually-hidden" role="alert" aria-live="assertive"></div>
+
+    <noscript><p class="noscript">Haunted Pipeline needs JavaScript to run the simulator.</p></noscript>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>
 </html>

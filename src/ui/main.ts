@@ -1,7 +1,12 @@
-// Entry point for the browser UI. Panels are added in tasks 17-22.
-export const APP_NAME = 'Haunted Pipeline';
+// Browser entry point.
+import './theme.css';
+import { applyTokens } from './tokens';
+import { createAnnouncer } from './announcer';
 
-const app = document.getElementById('app');
-if (app) {
-  app.dataset['ready'] = 'true';
-}
+applyTokens(document.documentElement);
+
+const announcer = createAnnouncer(
+  document.getElementById('live-status')!,
+  document.getElementById('live-alert')!,
+);
+announcer.status('Haunted Pipeline is ready.');

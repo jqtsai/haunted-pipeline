@@ -166,10 +166,10 @@ Conventions for every task:
   - [x] 16.6 Run both fixtures and the three built-in examples through the `runProgram` helper from 14.4 and assert the P18 invariant (identical final state with forwarding on, off, and in the Machine alone); also assert the pipeline totals formula `N + 4 + Σ cyclesLost` and that at least one Hazard of each of `raw`, `load-use`, `branch-data` and `control` appears across the fixtures.
     - _Requirements: 10.5, 10.6, 15.3_
 
-- [ ] 17. UI foundation: theme, tokens, accessibility base
-  - [ ] 17.1 Create `tokens.ts`, `theme.css`, `contrast.ts`, the page landmarks and headings, skip link, focus-visible style, `announcer.ts` (polite and assertive live regions), and reduced-motion rules. Bundle system font stacks only.
+- [x] 17. UI foundation: theme, tokens, accessibility base
+  - [x] 17.1 Create `tokens.ts`, `theme.css`, `contrast.ts`, the page landmarks and headings, skip link, focus-visible style, `announcer.ts` (polite and assertive live regions), and reduced-motion rules. Bundle system font stacks only.
     - _Requirements: 13.1, 13.2, 13.4, 13.6, 13.8, 13.10, 14.2_
-  - [ ] 17.2 **PBT (P20):** contrast ratio function matches known WCAG values; every declared text/background token pair >= 4.5 and every non-text pair >= 3 (fast-check over the token pair list, plus fixed known-answer tests such as black on white = 21).
+  - [x] 17.2 **PBT (P20):** contrast ratio function matches known WCAG values; every declared text/background token pair >= 4.5 and every non-text pair >= 3 (fast-check over the token pair list, plus fixed known-answer tests such as black on white = 21).
     - _Requirements: 13.2_
 
 - [ ] 18. UI: editor, assemble, errors, controls
