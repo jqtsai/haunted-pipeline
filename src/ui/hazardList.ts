@@ -1,10 +1,11 @@
 // Hazard list (R9.7, R11.9): every ghost's sentence as visible text, no hovering needed.
-// Lists the hazards on the current timeline page and states the total for the whole run.
-
+// v2 R2: identical ghosts are grouped into one entry with a count ("x9"); previous and next
+// buttons walk through the individual instances (and move the timeline to the right page).
 import type { Hazard, PipelineResult } from '../core/pipeline';
 import { h, plural } from './dom';
 import { ghostSprite } from './ghosts';
 import { KIND_BADGE } from './ghostText';
+import { groupHazards, type HazardGroup } from './hazardGroups';
 import type { PageWindow } from './timelinePage';
 
 export interface HazardListView {
@@ -13,15 +14,16 @@ export interface HazardListView {
   selected: number | null;
   forwarding: boolean;
   sentence: (h: Hazard) => string;
+  /** One-sentence exorcism hint for a group, or null. */
+  hint?: (group: HazardGroup) => string | null;
 }
 
 export function createHazardList(mount: HTMLElement, select: (index: number) => void): { render(view: HazardListView): void } {
   const summary = h('p', {});
   const list = h('ol', { class: 'hazard-list', 'aria-labelledby': 'h-hazards' });
   mount.append(summary, list);
-
   return {
-    render({ result, window, selected, forwarding, sentence }) {
+    render({ result, selected, forwarding, sentence, hint }) {
       if (result === null || result.instructions === 0) {
         summary.textContent = 'Ghosts appear here when the pipeline stalls or flushes.';
         list.replaceChildren();
@@ -33,16 +35,38 @@ export function createHazardList(mount: HTMLElement, select: (index: number) => 
         list.replaceChildren();
         return;
       }
-      const onPage = result.hazards
-        .map((hz, i) => [hz, i] as const)
-        .filter(([hz]) => window === null || (hz.consumerSeq >= window.firstRow && hz.consumerSeq <= window.lastRow));
+      const groups = groupHazards(result.hazards);
       summary.textContent = `${plural(result.hazards.length, 'ghost')} in total ${setting}` +
-        (window !== null && window.pageCount > 1 ? `; ${onPage.length} on this page of the timeline.` : '.');
-      list.replaceChildren(...onPage.map(([hz, i]) =>
-        h('li', { class: i === selected ? 'is-selected' : '' },
-          ghostSprite(hz.kind),
-          h('span', { class: 'hazard-kind' }, KIND_BADGE[hz.kind]),
-          h('button', { type: 'button', class: 'link', 'aria-pressed': String(i === selected), onclick: () => select(i) }, sentence(hz)))));
+        (groups.length < result.hazards.length ? `, in ${plural(groups.length, 'group')} of identical ghosts.` : '.');
+      list.replaceChildren(...groups.map((g) => {
+        const pos = selected === null ? -1 : g.indices.indexOf(selected);
+        const isSelected = pos >= 0;
+        const count = g.indices.length;
+        const tip = hint?.(g) ?? null;
+        const nav = (label: string, glyph: string, to: number) => h('button', {
+          type: 'button',
+          class: 'link ghost-nav',
+          'aria-label': `${label} ghost, ${to + 1} of ${count}`,
+          onclick: () => select(g.indices[to]!),
+        }, glyph);
+        return h('li', { class: isSelected ? 'is-selected' : '' },
+          ghostSprite(g.first.kind),
+          h('span', { class: 'hazard-kind' }, KIND_BADGE[g.first.kind]),
+          count > 1 ? h('span', { class: 'ghost-count' }, `x${count}`) : null,
+          h('button', {
+            type: 'button',
+            class: 'link',
+            'aria-pressed': String(isSelected),
+            onclick: () => select(isSelected ? selected! : g.indices[0]!),
+          }, sentence(g.first)),
+          count > 1
+            ? h('span', { class: 'ghost-nav-group' },
+              nav('Previous', '◀', (Math.max(pos, 0) + count - 1) % count),
+              h('span', { class: 'note' }, ` ${isSelected ? pos + 1 : '–'} of ${count} `),
+              nav('Next', '▶', isSelected ? (pos + 1) % count : 0))
+            : null,
+          tip === null ? null : h('p', { class: 'coach-hint' }, tip));
+      }));
     },
   };
 }

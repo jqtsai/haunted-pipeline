@@ -688,6 +688,7 @@ td.is-changed {
 
 .hazard-list li {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: flex-start;
   padding: 0.35rem 0;
@@ -709,6 +710,24 @@ td.is-changed {
   text-align: center;
 }
 
+/* v2 R2: grouped ghosts */
+.ghost-count {
+  flex: none;
+  font-weight: 700;
+  color: var(--accent);
+}
+.ghost-nav-group {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.hazard-list li .coach-hint {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 1.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
 /* R13.6: no ghost animation when the user asks for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
