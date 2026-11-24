@@ -52,6 +52,12 @@ export interface AppState {
 export interface App {
   readonly store: Store<AppState>;
   loadSource(source: string, hint?: string): void;
+  /** Runs the loaded program (assembling first) and resolves when the run has stopped. Used by the tour. */
+  runToEnd(): Promise<void>;
+  setForwarding(on: boolean): void;
+  /** Selects the first ghost of the current setting, if any. Returns whether there was one. */
+  selectFirstGhost(): boolean;
+  announce(message: string): void;
 }
 
 export function mountApp(initialSource: string, initialHint: string | null = null): App {
@@ -340,5 +346,27 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   editor.setValue(initialSource);
   render();
 
-  return { store, loadSource };
+  function runToEnd(): Promise<void> {
+    return new Promise((resolve) => {
+      const s = store.get();
+      if (s.machine?.isStopped === true) store.set({ machine: null }); // run again from the start
+      run();
+      if (!store.get().running) return resolve();
+      const off = store.subscribe((st) => {
+        if (!st.running) {
+          off();
+          resolve();
+        }
+      });
+    });
+  }
+  function setForwarding(on: boolean): void {
+    if (store.get().forwarding !== on) toggleForwarding();
+  }
+  function selectFirstGhost(): boolean {
+    if (currentHazards().length === 0) return false;
+    store.set({ selected: 0, page: pageOfRow(currentHazards()[0]!.consumerSeq) });
+    return true;
+  }
+  return { store, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m) };
 }

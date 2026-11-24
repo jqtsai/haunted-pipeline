@@ -7,9 +7,9 @@ Conventions for every task:
 - Sub-tasks marked `*` are optional and skipped.
 - Priority order follows the owner's list.
 ## Tasks
-- [ ] 1. Guided tour
-  - [ ] 1.1 `src/ui/tour/steps.ts` (pure) and **PBT (T1)**.
-  - [ ] 1.2 `tour.ts`, `TourHost` in `app.ts`, header button, CSS, live announcements.
+- [x] 1. Guided tour
+  - [x] 1.1 `src/ui/tour/steps.ts` (pure) and **PBT (T1)**.
+  - [x] 1.2 `tour.ts`, `TourHost` in `app.ts`, header button, CSS, live announcements.
   - _Requirements: 1_
 - [ ] 2. Accessibility pass and e2e
   - [ ] 2.1 Landmarks, headings, timeline table names, equal-width columns, 200% zoom fixes.

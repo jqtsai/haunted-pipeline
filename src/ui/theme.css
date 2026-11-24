@@ -848,3 +848,56 @@ td.is-changed {
 .challenge-detail h3 {
   margin: 0.25rem 0;
 }
+/* ---------- Guided tour (v3 R1) ---------- */
+.tour-button {
+  white-space: nowrap;
+}
+.tour-card {
+  position: fixed;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(56rem, calc(100vw - 1.5rem));
+  background: var(--surface2);
+  color: var(--text);
+  border: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem 1rem;
+  font-size: 1.15rem; /* readable in a 1280x720 recording */
+  line-height: 1.45;
+}
+.tour-card h2 {
+  margin: 0.1rem 0 0.35rem;
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+.tour-card p {
+  margin: 0.2rem 0;
+}
+.tour-card .tour-count {
+  color: var(--muted);
+  font-size: 1rem;
+}
+/* Leaves room so the last panel can scroll above the card. */
+body.tour-open {
+  padding-bottom: 13rem;
+}
+.tour-highlight {
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+  scroll-margin-top: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-highlight {
+    transition: outline-color 0.3s ease;
+  }
+}
+@media (forced-colors: active) {
+  .tour-highlight {
+    outline-color: Highlight;
+  }
+  .tour-card {
+    border-color: CanvasText;
+  }
+}
