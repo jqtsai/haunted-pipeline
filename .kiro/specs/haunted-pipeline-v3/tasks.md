@@ -42,8 +42,8 @@ Conventions for every task:
   - [x] 10.1 Catalogue and switch; convert UI modules, ghost sentences, coach, challenges, examples, tour.
   - [x] 10.2 **PBT (I1 to I3)**.
   - _Requirements: 8_
-- [ ] 11. Checkpoint: students' daily use
+- [x] 11. Checkpoint: students' daily use
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.
-- [ ] 12. README and final checkpoint
+- [x] 12. README and final checkpoint
   - README sections for tour, CLI, MCP, offline install, language switch. Clean `npm ci`, all checks, final acceptance entry.
   - _Requirements: 9_

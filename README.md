@@ -38,12 +38,58 @@ Tab is never captured by the editor, so keyboard focus can always leave it. In t
 - **Share link.** Puts your program in the URL hash (deflate-compressed, no server). Open the link to load it. Very long links may be cut by chat apps.
 - **Export page as SVG** saves the visible timeline page as a standalone `.svg` file for reports and slides.
 - Ghosts float in and fade out when a setting removes them. This is turned off when your system asks for reduced motion.
+## New in v3
+### Guided tour
+Press **Take the tour** in the header. Seven steps highlight one panel each, with one short caption: pick or paste a program, Run, read a ghost, turn forwarding on, the coach hint, a challenge, the share link. The tour loads the examples it needs and puts your own program and forwarding setting back when it ends.
+- **Next** and **Back** are buttons, and also the Right and Left arrow keys. **Esc** closes it, and focus returns to the "Take the tour" button.
+- It is a non-modal dialog: the page stays readable behind it. Captions are 18 px or larger so they read at 1280x720.
+- With "reduce motion" set in your system, nothing scrolls smoothly or animates. There is no audio.
+### Language
+The **Language** selector in the header switches between English (default) and 繁體中文. The choice is stored in your browser (`localStorage`, key `haunted-pipeline.lang`) and sets `<html lang>`. It covers labels, buttons, status messages, ghost sentences, coach hints, challenge text, example titles and the tour. MIPS mnemonics, register names and the RAW, LOAD, BRANCH and FLUSH badges stay as they are.
+Switching keeps your program and the forwarding and branch settings, drops a finished run (press Run again), and closes the tour if it is open. Assembler and runtime error text, the SVG export, the CLI and the MCP server are English only.
+### Open and save files
+**Open .s/.asm** picks a file, and you can also drop a file on the editor. Only text files up to 200 KB are accepted (`.s`, `.asm`, `.txt` or no extension). **Download .s** saves the editor text as `program.s`. Files are read in your browser and never uploaded.
+### Install and use offline
+The site is an installable web app. After one visit a service worker (`sw.js`, hand-written, no libraries) has cached every built file, so it loads and runs with no network. In Chrome or Edge, use the install icon in the address bar. The manifest and worker use the same base path as the site (`/haunted-pipeline/`). If you rename the repository, change `base` in `vite.config.ts` and nothing else. After a new deploy, the next visit while online installs the new version, and it takes effect on the following reload.
+### Command line
+```sh
+node bin/haunted-pipeline.mjs file.s [--input "1 2 3"] [--no-forwarding] [--branch ID|MEM] [--json]
+```
+It assembles and runs the program with the same engine as the web app, then prints the console output, the cycle totals (forwarding on and off) and the grouped ghosts. `--input` feeds syscall 5, `--no-forwarding` and `--branch MEM` pick the pipeline setting, and `--json` prints one JSON document instead of text.
+Exit code **0** means the program exited normally. Exit code **1** means an assembly error (`file:line:column: message` on stderr), a runtime error, the step limit, missing input for syscall 5, an unreadable file or a bad option. That makes it usable in a course autograder:
+```sh
+node bin/haunted-pipeline.mjs tests/fixtures/quicksort.s --input "8 5 3 9 -1 0 3 7 2"   # prints -1 0 2 3 3 5 7 9
+```
+The file is a committed single-file bundle that needs only Node.js 20 or later. Rebuild it with `npm run build:tools` after changing `src/core`, `src/cli` or `src/ui`. A test fails if the committed bundle is stale.
+### MCP server
+`mcp/server.mjs` is a Model Context Protocol server over stdio with three tools, built on the same engine:
+| Tool | Input | Returns |
+|---|---|---|
+| `assemble` | `source` | instruction count, data size and labels, or errors with line and column |
+| `run_program` | `source`, optional `input` (`"1 2 3"` or `[1, 2, 3]`), `forwarding`, `branch` | outcome, console output, cycle totals, grouped ghosts |
+| `explain_hazards` | same as `run_program` | the same report, to read the ghost sentences |
+To use it in Kiro, add this to `.kiro/settings/mcp.json` (workspace) or `~/.kiro/settings/mcp.json` (all workspaces), with the absolute path to your clone:
+```json
+{
+  "mcpServers": {
+    "haunted-pipeline": {
+      "command": "node",
+      "args": ["/absolute/path/to/haunted-pipeline/mcp/server.mjs"]
+    }
+  }
+}
+```
+The official `@modelcontextprotocol/sdk` is a dev dependency bundled into the script, so the server runs without `npm install`. It writes no files and makes no network calls.
+### Accessibility
+The page is tested against WCAG 2.2 AA with axe in a real browser (see below). The rules are in [`.kiro/steering/accessibility.md`](.kiro/steering/accessibility.md).
 ## Limitations
 - No floating point (`$f` registers, `l.d`, `add.d`, syscalls 3 and 7).
 - `mult`, `div`, `mul`, `mfhi` and `mflo` take 1 cycle in EX, a simplification. Real hardware takes longer.
 - No delayed branches (the MARS default). Branches are predicted not-taken.
 - The coach has no memory alias analysis, so it never moves a store past a load or store.
 - A run stops after 100,000 instructions, and the editor is limited to 200 KB.
+- The Chinese text was not reviewed by a native reader, and error messages from the assembler and the simulator are English only.
+- The accessibility checks are automated (axe, keyboard and structure tests). A manual pass with a screen reader has not been done.
 ## Supported MIPS subset
 
 The source of truth is [`.kiro/steering/mips-subset.md`](.kiro/steering/mips-subset.md). It covers the programs an intro course assigns (summation loops, string reverse, Fibonacci arrays, bubble sort, recursive factorial, quicksort) without edits.
@@ -78,7 +124,7 @@ Total cycles = instructions + 4 + stall cycles + flush cycles. Forwarding change
 
 ## Run locally
 
-Requires Node.js 22 or later.
+Requires Node.js 22 or later (the CLI and MCP bundles need only Node.js 20).
 
 ```sh
 npm install
@@ -99,7 +145,7 @@ The tests include property-based tests over randomly generated MIPS programs, a 
 
 1. Push the repository to GitHub as `haunted-pipeline`. If you use another name, change `base` in `vite.config.ts` to `/<repo-name>/`.
 2. In the repository settings, open **Pages** and set **Source** to **GitHub Actions**.
-3. Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds and publishes `dist/`.
+3. Every push to `main` runs `.github/workflows/pages.yml`: `build` (tests and build) and `e2e` (Playwright) run first, and `deploy` publishes `dist/` only if both pass.
 
 ## Project layout
 
@@ -109,15 +155,22 @@ src/core/cpu/         functional simulator: registers, memory, ALU, syscalls, Ma
 src/core/pipeline/    5-stage timing model and hazard records (sees only the trace)
 src/ui/               editor, controls, panels, timeline, ghosts (plain DOM)
 src/examples/         built-in example programs
+src/cli/              report used by the CLI and the MCP server
+src/mcp/              MCP server source
+src/pwa/              manifest and precache helpers
+src/ui/i18n/          English and Traditional Chinese messages
+bin/, mcp/            committed single-file bundles (CLI and MCP server)
+scripts/              tool bundler, service worker template, icon generator
+tests/e2e/            Playwright tests
 tests/                unit and property-based tests, mirroring src/
 ```
 
 ## Kiro artifacts
 
-- Steering: [`.kiro/steering/`](.kiro/steering/). `mips-subset.md` is the source of truth for the ISA and pipeline rules.
-- Specs: [`.kiro/specs/haunted-pipeline-mvp/`](.kiro/specs/haunted-pipeline-mvp/) and [`.kiro/specs/haunted-pipeline-v2/`](.kiro/specs/haunted-pipeline-v2/) (requirements, design, tasks).
+- Steering: [`.kiro/steering/`](.kiro/steering/). `mips-subset.md` is the source of truth for the ISA and pipeline rules, and `accessibility.md` holds the WCAG rules.
+- Specs: [`.kiro/specs/haunted-pipeline-mvp/`](.kiro/specs/haunted-pipeline-mvp/) [`haunted-pipeline-v2`](.kiro/specs/haunted-pipeline-v2/) and [`haunted-pipeline-v3`](.kiro/specs/haunted-pipeline-v3/) (requirements, design, tasks).
 - Acceptance record: [`docs/acceptance.md`](docs/acceptance.md).
-- Hooks: [`.kiro/hooks/`](.kiro/hooks/) run `npm test` when files under `src/` or `tests/` are saved, and update this README when steering or specs change.
+- Hooks: [`.kiro/hooks/`](.kiro/hooks/) run `npm test` when files under `src/` or `tests/` are saved, run `npm run e2e` when a file under `tests/e2e/` is saved, and update this README when steering or specs change.
 
 ## License
 
