@@ -64,7 +64,7 @@ Conventions for every task:
   - [x] 6.4 **PBT (P6):** for generated programs with branches over varying distances, every resolved branch satisfies `target = (pc + 4) + offset * 4` and points to the labeled instruction.
     - _Requirements: 1.11, 2.7_
 
-- [ ] 7. Checkpoint: assembler
+- [x] 7. Checkpoint: assembler
   - Run `npm test` and `npm run build`. Ask the user if questions arise.
 
 - [ ] 8. Functional simulator: registers, memory, ALU
