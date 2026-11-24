@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run npm test on src/tests save",
+      "trigger": "PostFileSave",
+      "description": "Runs the full headless test suite when a file under src/ or tests/ is saved.",
+      "matcher": "(^|/)(src|tests)/.*",
+      "action": {
+        "type": "command",
+        "command": "npm test",
+        "timeout": 300
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Update README when steering or specs change",
+      "trigger": "PostFileSave",
+      "description": "Asks the agent to refresh README.md when a steering or spec markdown file is saved.",
+      "matcher": "(^|/)\\.kiro/(steering|specs)/.*\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A steering or spec file changed. Compare it with README.md and update only the README sections it affects (supported instruction subset, pipeline conventions, shortcuts, run/test/build/deploy). Keep the README accurate and short. Do not edit files under .kiro/."
+      }
+    }
+  ]
+}

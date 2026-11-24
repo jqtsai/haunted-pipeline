@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+# NOTE: never ignore /.kiro — Kiroween requires it in the repo.
