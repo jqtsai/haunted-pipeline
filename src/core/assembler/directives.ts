@@ -33,6 +33,7 @@ export interface LabelDef {
   name: string;
   line: number;
   column: number;
+  section: 'text' | 'data';
 }
 
 export interface LayoutResult {
@@ -130,7 +131,8 @@ export function layout(statements: readonly Statement[]): LayoutResult {
   let autoAlign = true;
 
   const placePending = (): void => {
-    for (const l of pending) dataLabels.set(l.name, data.size);
+    // Keep the first definition; duplicates are reported by resolve.ts.
+    for (const l of pending) if (!dataLabels.has(l.name)) dataLabels.set(l.name, data.size);
     pending = [];
   };
 
@@ -205,7 +207,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
   for (const s of statements) {
     try {
       if (s.kind === 'label') {
-        labelDefs.push({ name: s.name, line: s.line, column: s.column });
+        labelDefs.push({ name: s.name, line: s.line, column: s.column, section });
         if (section === 'data') pending.push(s);
         else textItems.push(s);
         continue;

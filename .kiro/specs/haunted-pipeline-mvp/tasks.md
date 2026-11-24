@@ -53,15 +53,15 @@ Conventions for every task:
   - [x] 5.3 **PBT (P23, assembler level):** for any data-segment address in the 64 KB area `0x10010000..0x1001ffff`, the emitted `hi` and `lo` satisfy `(hi << 16) + signExtend16(lo) = address`, with the `+1` adjustment applied exactly when bit 15 of the address is set.
     - _Requirements: 1.7a_
 
-- [ ] 6. Assembler: label resolution, entry point, errors
-  - [ ] 6.1 Implement `resolve.ts` and `errors.ts`: address assignment after expansion, forward references, PC-relative branch offsets with range check, `j/jal` targets, entry selection (`main` or first instruction), duplicate and undefined labels, immediate range checks, and the 50-error cap.
+- [x] 6. Assembler: label resolution, entry point, errors
+  - [x] 6.1 Implement `resolve.ts` and `errors.ts`: address assignment after expansion, forward references, PC-relative branch offsets with range check, `j/jal` targets, entry selection (`main` or first instruction), duplicate and undefined labels, immediate range checks, and the 50-error cap.
     - Cite the "Branch targets" rule.
     - _Requirements: 1.8, 1.9, 1.11, 2.7, 3.2, 3.3, 3.5_
-  - [ ] 6.2 Unit tests: one test per error type in R3.2 asserting exact line, column and message, and an error inside a pseudo-instruction reporting the pseudo's line.
+  - [x] 6.2 Unit tests: one test per error type in R3.2 asserting exact line, column and message, and an error inside a pseudo-instruction reporting the pseudo's line.
     - _Requirements: 3.1, 3.2, 3.5_
-  - [ ] 6.3 **PBT (P2):** take a known-valid program, replace one token on a random line k with a bad one (unknown mnemonic, bad register, undefined label), and assert an error is reported on line k.
+  - [x] 6.3 **PBT (P2):** take a known-valid program, replace one token on a random line k with a bad one (unknown mnemonic, bad register, undefined label), and assert an error is reported on line k.
     - _Requirements: 3.1_
-  - [ ] 6.4 **PBT (P6):** for generated programs with branches over varying distances, every resolved branch satisfies `target = (pc + 4) + offset * 4` and points to the labeled instruction.
+  - [x] 6.4 **PBT (P6):** for generated programs with branches over varying distances, every resolved branch satisfies `target = (pc + 4) + offset * 4` and points to the labeled instruction.
     - _Requirements: 1.11, 2.7_
 
 - [ ] 7. Checkpoint: assembler

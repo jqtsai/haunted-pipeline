@@ -4,14 +4,14 @@
 // never crash on bad input. assemble() returns a Program or a non-empty error list, never both (R1.1),
 // and never throws (R3.4).
 //
-// Passes so far: parse (task 3), data layout (task 4), expansion (task 5). Label
-// resolution and the text segment are added in task 6.
+// Passes: parse (parser.ts) -> data layout (directives.ts) -> expansion (pseudo.ts) and
+// address/label resolution (resolve.ts).
 
 import type { Instr } from '../isa';
 import { layout } from './directives';
-import { asmError, finalizeErrors, quote, type AsmError } from './errors';
+import { asmError, finalizeErrors, type AsmError } from './errors';
 import { parse } from './parser';
-import { expand, type InstrTemplate } from './pseudo';
+import { resolve } from './resolve';
 
 export type { AsmError } from './errors';
 
@@ -23,6 +23,7 @@ export interface Program {
   text: Instr[];
   textBase: number;
   data: { base: number; bytes: Uint8Array };
+  /** Label -> absolute byte address, for both .text and .data labels. */
   labels: Map<string, number>;
   /** Byte address of the first instruction to execute. */
   entry: number;
@@ -35,41 +36,29 @@ export function assemble(source: string): AsmResult {
   try {
     const parsed = parse(source);
     const laid = layout(parsed.statements);
-    const errors: AsmError[] = [...parsed.errors, ...laid.errors];
 
-    const labels = new Map<string, number>();
-    for (const [name, offset] of laid.dataLabels) labels.set(name, DATA_BASE + offset);
+    const dataLabels = new Map<string, number>();
+    for (const [name, offset] of laid.dataLabels) dataLabels.set(name, DATA_BASE + offset);
 
-    const bytes = laid.dataBytes;
-    for (const f of laid.wordFixups) {
-      const addr = labels.get(f.name);
-      if (addr === undefined) {
-        errors.push(asmError(f.line, f.column, `Undefined label ${quote(f.name)}`));
-        continue;
-      }
-      bytes[f.offset] = addr & 0xff;
-      bytes[f.offset + 1] = (addr >>> 8) & 0xff;
-      bytes[f.offset + 2] = (addr >>> 16) & 0xff;
-      bytes[f.offset + 3] = (addr >>> 24) & 0xff;
-    }
+    const resolved = resolve({
+      textBase: TEXT_BASE,
+      textItems: laid.textItems,
+      dataLabels,
+      labelDefs: laid.labelDefs,
+      dataBytes: laid.dataBytes,
+      wordFixups: laid.wordFixups,
+    });
 
-    const templates: InstrTemplate[] = [];
-    for (const item of laid.textItems) {
-      if (item.kind !== 'instr') continue;
-      const r = expand(item);
-      if (r.ok) templates.push(...r.templates);
-      else errors.push(r.error);
-    }
-
+    const errors: AsmError[] = [...parsed.errors, ...laid.errors, ...resolved.errors];
     if (errors.length > 0) return { ok: false, errors: finalizeErrors(errors) };
     return {
       ok: true,
       program: {
-        text: [],
+        text: resolved.text,
         textBase: TEXT_BASE,
-        data: { base: DATA_BASE, bytes },
-        labels,
-        entry: TEXT_BASE,
+        data: { base: DATA_BASE, bytes: laid.dataBytes },
+        labels: resolved.labels,
+        entry: resolved.entry,
         sourceLines: parsed.sourceLines,
       },
     };
