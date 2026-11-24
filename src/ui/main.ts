@@ -11,6 +11,7 @@ import { ghostSprite } from './ghosts';
 import { byId, h } from './dom';
 import { DEFAULT_EXAMPLE_ID, EXAMPLES, findExample } from '../examples';
 import { CHALLENGES } from '../examples/challenges';
+import { createFileControls } from './fileButtons';
 import { createTour, type TourHost } from './tour/tour';
 
 applyTokens(document.documentElement);
@@ -38,6 +39,12 @@ async function initialProgram(): Promise<{ source: string; hint: string }> {
 const start = await initialProgram();
 const app = mountApp(start.source, start.hint);
 createExamplesPicker(byId('examples-mount'), EXAMPLES, (e) => app.loadSource(e.source, hintFor(e.title)));
+createFileControls(byId('files-mount'), byId('editor-mount'), {
+  getSource: () => app.store.get().source,
+  load: (text, name) => app.loadSource(text, `Opened ${name}. Press Run (F5 or Alt+R) to run it.`),
+  announce: (m) => app.announce(m),
+  announceError: (m) => app.announceError(m),
+});
 createShareControl(byId('share-mount'), () => app.store.get().source);
 createChallengesPanel(byId('challenges-mount'), {
   levels: CHALLENGES,

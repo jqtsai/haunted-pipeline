@@ -912,3 +912,8 @@ body.tour-open {
     border-color: CanvasText;
   }
 }
+/* ---------- File drop (v3 R6) ---------- */
+#editor-mount.is-dropping {
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+}

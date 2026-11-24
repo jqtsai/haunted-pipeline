@@ -58,6 +58,7 @@ export interface App {
   /** Selects the first ghost of the current setting, if any. Returns whether there was one. */
   selectFirstGhost(): boolean;
   announce(message: string): void;
+  announceError(message: string): void;
 }
 
 export function mountApp(initialSource: string, initialHint: string | null = null): App {
@@ -368,5 +369,5 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ selected: 0, page: pageOfRow(currentHazards()[0]!.consumerSeq) });
     return true;
   }
-  return { store, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m) };
+  return { store, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m), announceError: (m) => announcer.error(m) };
 }

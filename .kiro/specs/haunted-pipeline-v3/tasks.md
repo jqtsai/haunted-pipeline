@@ -31,8 +31,8 @@ Conventions for every task:
   - _Requirements: 5_
 - [x] 7. Checkpoint: beyond the browser
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md` (mention the steering file and the hook).
-- [ ] 8. Open and save files
-  - [ ] 8.1 `files.ts`, `fileButtons.ts`, drop target; **PBT (F1)**.
+- [x] 8. Open and save files
+  - [x] 8.1 `files.ts`, `fileButtons.ts`, drop target; **PBT (F1)**.
   - _Requirements: 6_
 - [ ] 9. Installable offline app
   - [ ] 9.1 Manifest, icons, `sw-template.js`, Vite plugin, registration.
