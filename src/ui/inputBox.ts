@@ -3,23 +3,8 @@
 
 import { h, plural } from './dom';
 
-export type ParsedInput = { ok: true; values: number[] } | { ok: false; message: string };
-
-export function parseIntegers(text: string): ParsedInput {
-  const parts = text.trim().split(/[\s,]+/).filter((p) => p !== '');
-  if (parts.length === 0) return { ok: false, message: 'Type a whole number, for example 42 or -7.' };
-  const values: number[] = [];
-  for (const p of parts) {
-    if (!/^[+-]?\d+$/.test(p)) return { ok: false, message: `"${p}" is not a whole number.` };
-    const v = Number(p);
-    if (v < -2147483648 || v > 2147483647) {
-      return { ok: false, message: `${p} does not fit in 32 bits (use -2147483648 to 2147483647).` };
-    }
-    values.push(v);
-  }
-  return { ok: true, values };
-}
-
+export { parseIntegers, type ParsedInput } from './parseInput';
+import { parseIntegers } from './parseInput';
 export interface InputBox {
   render(view: { awaiting: boolean; pending: number }): void;
   focus(): void;

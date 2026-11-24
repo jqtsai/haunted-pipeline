@@ -1,0 +1,78 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { cli } from '../helpers/cliRun';
+const fx = (n: string) => resolve(__dirname, '../fixtures', n);
+const ex = (n: string) => resolve(__dirname, '../../src/examples', n);
+const tmp = (name: string, text: string) => {
+  const p = join(mkdtempSync(join(tmpdir(), 'hp-cli-')), name);
+  writeFileSync(p, text);
+  return p;
+};
+describe('CLI', () => {
+  it('runs loop-sum: prints 55, totals and grouped ghosts, exit 0', () => {
+    const r = cli([ex('loop-sum.s')]);
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^55\n/);
+    expect(r.out).toMatch(/forwarding on: 71, forwarding off: 106/);
+    expect(r.out).toMatch(/\[BRANCH\] x10 /);
+    expect(r.err).toBe('');
+  });
+  it('--json gives one parseable document', () => {
+    const r = cli([ex('loop-sum.s'), '--json']);
+    const j = JSON.parse(r.out);
+    expect(r.code).toBe(0);
+    expect(j.outcome).toBe('exited');
+    expect(j.console).toBe('55');
+    expect(j.totals.forwardingOn).toBe(71);
+    expect(j.ghosts.groups.length).toBe(2);
+  });
+  it('--no-forwarding and --branch MEM change the cycle count, not the output', () => {
+    const base = JSON.parse(cli([ex('loop-sum.s'), '--json']).out);
+    const off = JSON.parse(cli([ex('loop-sum.s'), '--json', '--no-forwarding']).out);
+    const mem = JSON.parse(cli([ex('loop-sum.s'), '--json', '--branch', 'MEM']).out);
+    expect(off.console).toBe(base.console);
+    expect(off.totals.cycles).toBe(base.totals.forwardingOff);
+    expect(mem.console).toBe(base.console);
+    expect(mem.settings.branch).toBe('MEM');
+    expect(mem.totals.cycles).toBeGreaterThan(base.totals.cycles);
+  });
+  it('runs the course fixtures', () => {
+    const q = cli([fx('quicksort.s'), '--input', '8 5 3 9 -1 0 3 7 2']);
+    expect(q.code).toBe(0);
+    expect(q.out).toMatch(/^-1 0 2 3 3 5 7 9 \n/);
+    expect(q.out).toMatch(/Cycles/);
+    const f = cli([fx('fact-comb.s'), '--input', '6 2']);
+    expect(f.code).toBe(0);
+    for (const e of ['array-copy.s', 'load-use.s']) expect(cli([ex(e)]).code).toBe(0);
+  });
+  it('passes --input to syscall 5 and exits 1 without it', () => {
+    const p = tmp('in.s', '.text\nmain: li $v0, 5\nsyscall\nmove $a0, $v0\nli $v0, 1\nsyscall\nli $v0, 10\nsyscall\n');
+    const ok = cli([p, '--input', '41']);
+    expect(ok.code).toBe(0);
+    expect(ok.out).toMatch(/^41\n/);
+    const missing = cli([p]);
+    expect(missing.code).toBe(1);
+    expect(missing.err).toMatch(/--input/);
+  });
+  it('exits 1 with file:line:column for an assembly error', () => {
+    const p = tmp('bad.s', '.text\nmain: frobnicate $t0\n');
+    const r = cli([p]);
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/bad\.s:2:\d+: /);
+  });
+  it('exits 1 for a runtime error naming the line', () => {
+    const p = tmp('div.s', '.text\nmain: li $t0, 1\nli $t1, 0\ndiv $t2, $t0, $t1\nli $v0, 10\nsyscall\n');
+    const r = cli([p]);
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/Line 4/);
+  });
+  it('exits 1 for a missing file and for bad options', () => {
+    expect(cli(['/nonexistent/x.s']).code).toBe(1);
+    expect(cli([]).code).toBe(1);
+    expect(cli([ex('loop-sum.s'), '--branch', 'WB']).code).toBe(1);
+    expect(cli([ex('loop-sum.s'), '--bogus']).code).toBe(1);
+    expect(cli([ex('loop-sum.s'), '--input', 'x']).code).toBe(1);
+  });
+});

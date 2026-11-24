@@ -18,9 +18,9 @@ Conventions for every task:
   - _Requirements: 2_
 - [x] 3. Checkpoint: demo and judging
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.
-- [ ] 4. CLI
-  - [ ] 4.1 `src/cli/report.ts`, `src/cli/main.ts`, `scripts/build-tools.mjs`, `bin/haunted-pipeline.mjs`.
-  - [ ] 4.2 Tests on fixtures and error cases; **PBT (C1, C2)**.
+- [x] 4. CLI
+  - [x] 4.1 `src/cli/report.ts`, `src/cli/main.ts`, `scripts/build-tools.mjs`, `bin/haunted-pipeline.mjs`.
+  - [x] 4.2 Tests on fixtures and error cases; **PBT (C1, C2)**.
   - _Requirements: 3_
 - [ ] 5. MCP server
   - [ ] 5.1 `src/mcp/server.ts` -> `mcp/server.mjs`.
