@@ -1,0 +1,244 @@
+// Layout pass: walks parsed statements, builds the data image and collects .text items.
+//
+// mips-subset.md, "Assembler":
+//   - Sections: `.data`, `.text`.
+//   - Directives: `.word`, `.byte`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored).
+// mips-subset.md, "Semantics": Byte order: little-endian (MARS default).
+//
+// MARS conventions followed here:
+//   - The assembler starts in .text.
+//   - `.word` is aligned to 4 automatically; `.align 0` turns that off for the next data directive.
+//   - A label that is followed directly by an aligned directive gets the aligned address.
+//   - Strings are stored as UTF-8 bytes (ASCII programs are unaffected).
+
+import { fits32 } from '../isa';
+import { asmError, quote, type AsmError } from './errors';
+import type { Token } from './lexer';
+import type { DirectiveStatement, InstrStatement, LabelStatement, Statement } from './parser';
+
+/** Hard cap on the data image, so `.space 999999999` is an error instead of an out-of-memory crash. */
+export const MAX_DATA_BYTES = 4 * 1024 * 1024;
+
+export type TextItem = LabelStatement | InstrStatement;
+
+export interface WordFixup {
+  /** Byte offset in the data image. */
+  offset: number;
+  name: string;
+  line: number;
+  column: number;
+}
+
+export interface LabelDef {
+  name: string;
+  line: number;
+  column: number;
+}
+
+export interface LayoutResult {
+  dataBytes: Uint8Array;
+  /** Data label -> byte offset from the start of the data segment. */
+  dataLabels: Map<string, number>;
+  /** Every label definition in source order, for duplicate checks. */
+  labelDefs: LabelDef[];
+  textItems: TextItem[];
+  /** `.word label` entries, resolved once all label addresses are known. */
+  wordFixups: WordFixup[];
+  errors: AsmError[];
+}
+
+class DirectiveError extends Error {
+  constructor(readonly error: AsmError) {
+    super(error.message);
+  }
+}
+
+const err = (t: { line: number; column: number }, message: string): never => {
+  throw new DirectiveError(asmError(t.line, t.column, message));
+};
+
+class DataImage {
+  private buf = new Uint8Array(1024);
+  size = 0;
+
+  private ensure(extra: number, at: { line: number; column: number }): void {
+    const need = this.size + extra;
+    if (need > MAX_DATA_BYTES) err(at, `Data segment is larger than ${MAX_DATA_BYTES} bytes`);
+    if (need <= this.buf.length) return;
+    let cap = this.buf.length;
+    while (cap < need) cap *= 2;
+    const next = new Uint8Array(Math.min(cap, MAX_DATA_BYTES));
+    next.set(this.buf.subarray(0, this.size));
+    this.buf = next;
+  }
+
+  pushByte(v: number, at: { line: number; column: number }): void {
+    this.ensure(1, at);
+    this.buf[this.size++] = v & 0xff;
+  }
+
+  /** Little-endian (mips-subset.md, "Byte order"). */
+  pushWord(v: number, at: { line: number; column: number }): void {
+    this.ensure(4, at);
+    const u = v >>> 0;
+    this.buf[this.size++] = u & 0xff;
+    this.buf[this.size++] = (u >>> 8) & 0xff;
+    this.buf[this.size++] = (u >>> 16) & 0xff;
+    this.buf[this.size++] = (u >>> 24) & 0xff;
+  }
+
+  zeros(n: number, at: { line: number; column: number }): void {
+    this.ensure(n, at);
+    this.size += n; // new bytes are already 0
+  }
+
+  alignTo(pow: number, at: { line: number; column: number }): void {
+    const unit = 2 ** pow;
+    const pad = (unit - (this.size % unit)) % unit;
+    this.zeros(pad, at);
+  }
+
+  bytes(): Uint8Array {
+    return this.buf.slice(0, this.size);
+  }
+}
+
+function requireArgs(d: DirectiveStatement, min: number, max: number): void {
+  const n = d.args.length;
+  if (n < min || n > max) {
+    const want = min === max ? `${min}` : max === Infinity ? `at least ${min}` : `${min} to ${max}`;
+    const largest = max === Infinity ? min : max;
+    err(d.args[max] ?? d, `${d.name} expects ${want} argument${largest === 1 ? '' : 's'}, found ${n}`);
+  }
+}
+
+function numberArg(t: Token, what: string): number {
+  if (t.kind !== 'number') err(t, `${what} must be a number, found ${quote(t.text)}`);
+  return t.value!;
+}
+
+export function layout(statements: readonly Statement[]): LayoutResult {
+  const data = new DataImage();
+  const dataLabels = new Map<string, number>();
+  const labelDefs: LabelDef[] = [];
+  const textItems: TextItem[] = [];
+  const wordFixups: WordFixup[] = [];
+  const errors: AsmError[] = [];
+
+  let section: 'text' | 'data' = 'text';
+  let pending: LabelStatement[] = [];
+  let autoAlign = true;
+
+  const placePending = (): void => {
+    for (const l of pending) dataLabels.set(l.name, data.size);
+    pending = [];
+  };
+
+  const dataDirective = (d: DirectiveStatement): void => {
+    switch (d.name) {
+      case '.word': {
+        requireArgs(d, 1, Infinity);
+        if (autoAlign) data.alignTo(2, d);
+        placePending();
+        for (const a of d.args) {
+          if (a.kind === 'ident') {
+            wordFixups.push({ offset: data.size, name: a.text, line: a.line, column: a.column });
+            data.pushWord(0, a);
+          } else {
+            const v = numberArg(a, '.word value');
+            if (!fits32(v)) err(a, `Value ${a.text} does not fit in 32 bits`);
+            data.pushWord(v, a);
+          }
+        }
+        break;
+      }
+      case '.byte': {
+        requireArgs(d, 1, Infinity);
+        placePending();
+        for (const a of d.args) {
+          const v = numberArg(a, '.byte value');
+          if (!Number.isInteger(v) || v < -128 || v > 255) err(a, `Value ${a.text} does not fit in a byte`);
+          data.pushByte(v, a);
+        }
+        break;
+      }
+      case '.ascii':
+      case '.asciiz': {
+        requireArgs(d, 1, Infinity);
+        placePending();
+        const encoder = new TextEncoder();
+        for (const a of d.args) {
+          if (a.kind !== 'string') err(a, `${d.name} expects a string in double quotes, found ${quote(a.text)}`);
+          for (const b of encoder.encode(a.str!)) data.pushByte(b, a);
+          if (d.name === '.asciiz') data.pushByte(0, a);
+        }
+        break;
+      }
+      case '.space': {
+        requireArgs(d, 1, 1);
+        const a = d.args[0]!;
+        const n = numberArg(a, '.space size');
+        if (!Number.isInteger(n) || n < 0) err(a, `.space size must be a non-negative integer, found ${a.text}`);
+        placePending();
+        data.zeros(n, a);
+        break;
+      }
+      case '.align': {
+        requireArgs(d, 1, 1);
+        const a = d.args[0]!;
+        const n = numberArg(a, '.align amount');
+        if (!Number.isInteger(n) || n < 0 || n > 3) err(a, `.align amount must be 0, 1, 2 or 3, found ${a.text}`);
+        if (n === 0) {
+          autoAlign = false;
+          return; // keep autoAlign off for the next directive only
+        }
+        data.alignTo(n, a);
+        placePending();
+        break;
+      }
+      default:
+        err(d, `Unknown directive ${quote(d.name)}`);
+    }
+    autoAlign = true;
+  };
+
+  for (const s of statements) {
+    try {
+      if (s.kind === 'label') {
+        labelDefs.push({ name: s.name, line: s.line, column: s.column });
+        if (section === 'data') pending.push(s);
+        else textItems.push(s);
+        continue;
+      }
+      if (s.kind === 'instr') {
+        if (section !== 'text') err(s, `Instruction ${quote(s.mnemonic)} is outside .text`);
+        textItems.push(s);
+        continue;
+      }
+      // Directives
+      if (s.name === '.text' || s.name === '.data') {
+        requireArgs(s, 0, 0);
+        if (section === 'data') placePending();
+        section = s.name === '.text' ? 'text' : 'data';
+        autoAlign = true;
+        continue;
+      }
+      if (s.name === '.globl') {
+        requireArgs(s, 1, Infinity);
+        continue; // accepted, ignored
+      }
+      if (section === 'text') {
+        const known = ['.word', '.byte', '.ascii', '.asciiz', '.space', '.align'].includes(s.name);
+        err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
+      }
+      dataDirective(s);
+    } catch (e) {
+      if (!(e instanceof DirectiveError)) throw e;
+      errors.push(e.error);
+      if (s.kind === 'directive') autoAlign = true;
+    }
+  }
+  placePending();
+
+  return { dataBytes: data.bytes(), dataLabels, labelDefs, textItems, wordFixups, errors };
+}

@@ -4,11 +4,12 @@
 // never crash on bad input. assemble() returns a Program or a non-empty error list, never both (R1.1),
 // and never throws (R3.4).
 //
-// Passes so far: parse (task 3). Data directives, pseudo expansion and label resolution
-// are added in tasks 4-6.
+// Passes so far: parse (task 3), data layout (task 4). Pseudo expansion and label
+// resolution are added in tasks 5-6.
 
 import type { Instr } from '../isa';
-import { asmError, finalizeErrors, type AsmError } from './errors';
+import { layout } from './directives';
+import { asmError, finalizeErrors, quote, type AsmError } from './errors';
 import { parse } from './parser';
 
 export type { AsmError } from './errors';
@@ -32,14 +33,33 @@ export type AsmResult = { ok: true; program: Program } | { ok: false; errors: As
 export function assemble(source: string): AsmResult {
   try {
     const parsed = parse(source);
-    if (parsed.errors.length > 0) return { ok: false, errors: finalizeErrors(parsed.errors) };
+    const laid = layout(parsed.statements);
+    const errors: AsmError[] = [...parsed.errors, ...laid.errors];
+
+    const labels = new Map<string, number>();
+    for (const [name, offset] of laid.dataLabels) labels.set(name, DATA_BASE + offset);
+
+    const bytes = laid.dataBytes;
+    for (const f of laid.wordFixups) {
+      const addr = labels.get(f.name);
+      if (addr === undefined) {
+        errors.push(asmError(f.line, f.column, `Undefined label ${quote(f.name)}`));
+        continue;
+      }
+      bytes[f.offset] = addr & 0xff;
+      bytes[f.offset + 1] = (addr >>> 8) & 0xff;
+      bytes[f.offset + 2] = (addr >>> 16) & 0xff;
+      bytes[f.offset + 3] = (addr >>> 24) & 0xff;
+    }
+
+    if (errors.length > 0) return { ok: false, errors: finalizeErrors(errors) };
     return {
       ok: true,
       program: {
         text: [],
         textBase: TEXT_BASE,
-        data: { base: DATA_BASE, bytes: new Uint8Array(0) },
-        labels: new Map(),
+        data: { base: DATA_BASE, bytes },
+        labels,
         entry: TEXT_BASE,
         sourceLines: parsed.sourceLines,
       },

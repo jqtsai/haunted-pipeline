@@ -35,13 +35,13 @@ Conventions for every task:
   - [x] 3.3 **PBT (P1):** `assemble(anyString)` never throws; every error has `1 <= line <= lineCount` and `column >= 1`. Use `fc.string()`, `fc.string({ unit: 'binary' })` (fast-check 4 removed `fullUnicodeString`), very long lines and strings built from MIPS-like fragments.
     - _Requirements: 3.1, 3.4_
 
-- [ ] 4. Assembler: data directives
-  - [ ] 4.1 Implement `directives.ts`: `.word`, `.byte`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl`; data labels; little-endian layout.
+- [x] 4. Assembler: data directives
+  - [x] 4.1 Implement `directives.ts`: `.word`, `.byte`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl`; data labels; little-endian layout.
     - Cite the "Directives" and "Byte order" rules.
     - _Requirements: 1.2, 1.3, 1.10_
-  - [ ] 4.2 Unit tests for each directive, escapes (`\n`, `\t`, `\"`, `\\`), and the malformed-string error.
+  - [x] 4.2 Unit tests for each directive, escapes (`\n`, `\t`, `\"`, `\\`), and the malformed-string error.
     - _Requirements: 3.2_
-  - [ ] 4.3 **PBT (P3):** for arbitrary int32 lists, `.word` bytes equal the little-endian bytes of each value; `.asciiz` occupies length + 1 bytes ending in 0; `.align n` leaves the next address a multiple of 2^n.
+  - [x] 4.3 **PBT (P3):** for arbitrary int32 lists, `.word` bytes equal the little-endian bytes of each value; `.asciiz` occupies length + 1 bytes ending in 0; `.align n` leaves the next address a multiple of 2^n.
     - _Requirements: 1.10_
 
 - [ ] 5. Assembler: pseudo-instruction expansion
