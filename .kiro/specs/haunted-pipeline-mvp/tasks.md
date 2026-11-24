@@ -117,7 +117,7 @@ Conventions for every task:
   - [x] 11.4 **PBT (P21):** for generated programs (and for an infinite loop that hits the step limit), repeated `run(budget)` calls with any generated budget sequence produce the same trace, registers, memory, console and final status as one uninterrupted `run()`.
     - _Requirements: 5.5, 5.9_
 
-- [ ] 12. Checkpoint: functional simulator
+- [x] 12. Checkpoint: functional simulator
   - Run `npm test` and `npm run build`. Ask the user if questions arise.
 
 - [ ] 13. Pipeline model: timing and totals
