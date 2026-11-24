@@ -87,6 +87,19 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **New Kiro artifacts:** steering file `.kiro/steering/accessibility.md` (`inclusion: always`, WCAG 2.2 AA rules) and hook `.kiro/hooks/e2e-on-save.json` (runs `npm run e2e` when a file under `tests/e2e/` is saved). The existing `test-on-save` hook also matches `tests/e2e/`, so such a save runs `npm test` as well.
 - **Build:** passes. JS 90.25 kB (30.83 kB gzip).
 - **Gaps:** the CLI and MCP always answer in English. The MCP server was tested with the SDK client, not inside Kiro itself.
+### Checkpoint, task 11: students' daily use
+- **Tasks covered:** 8 (open, drag-and-drop and download `.s` files), 9 (installable offline app), 10 (Traditional Chinese UI).
+- **Tests:** 52 test files, 453 tests, 89 properties. New: F1 (`validateFile`: over 200 KB or a NUL byte is rejected, valid text comes back unchanged), P1 (every precache entry starts with the base and exists in the build; manifest `start_url`, `scope` and icons are under the base), I1 (both languages have the same message keys), I2 (every message, ghost sentence templates included, keeps the same placeholders in both languages), I3 (`t` with an unknown key returns the key and never throws). Also: every literal `t('...')` key in `src/ui` exists in the catalogue, example and challenge text exists in both languages, and every Chinese ghost sentence is complete (no unfilled placeholder).
+- **e2e:** 24 Chromium tests, all passing (`npm run e2e`): axe, structure, keyboard, files, language, offline.
+- **axe (serious or critical):** 0 violations in English (first load, after Run, forwarding off, tour open, challenge loaded) and in Chinese (first load, after Run, forwarding off, tour open, challenge loaded).
+- **Offline:** the build writes `manifest.webmanifest` and `sw.js` under `/haunted-pipeline/`. An e2e test loads the site once, cuts the network, reloads, runs loop-sum and gets `55`. This found a real bug: cache lookups missed for module scripts because of the `Vary` header, so the offline page had no JavaScript. The worker now matches with `ignoreVary`. The no-network scan still passes, with one narrow allowance for `fetch(event.request)` in `sw.js` only.
+- **Language:** English default, 繁體中文 on request. The choice is stored in `localStorage` and sets `<html lang>` (`en` or `zh-Hant`). Switching rebuilds the panels at once: the program text, forwarding and branch settings stay, a finished run is dropped, and focus returns to the switch. An open tour is closed first.
+- **Build:** passes. JS 122.94 kB (42.65 kB gzip), CSS 12.11 kB. The JS grew by about 30 kB, mostly the two message catalogues.
+- **Gaps:**
+  - Assembler and runtime error text from `src/core` stays in English, as does the SVG export, the CLI and the MCP server.
+  - A language switch drops a finished run, so the student presses Run again.
+  - The Chinese wording was written by the assistant and has not been reviewed by a native reader.
+  - Still no manual pass with a real screen reader.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks) and `haunted-pipeline-v2`. Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.
