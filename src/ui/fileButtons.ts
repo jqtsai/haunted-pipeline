@@ -1,6 +1,7 @@
 // "Open .s/.asm" button, drag-and-drop onto the editor, and "Download .s" (v3 R6). No network:
 // files are read with File.text() and saved through a Blob URL.
 import { h } from './dom';
+import { t } from './i18n';
 import { MAX_FILE_BYTES, validateFile } from './files';
 export interface FileDeps {
   getSource(): string;
@@ -12,8 +13,8 @@ export interface FileDeps {
 export function createFileControls(mount: HTMLElement, dropTarget: HTMLElement, deps: FileDeps): void {
   const status = h('p', { class: 'note', id: 'file-status' });
   const input = h('input', { type: 'file', id: 'file-input', accept: '.s,.asm,.txt,text/plain', class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' });
-  const open = h('button', { type: 'button', id: 'open-file', onclick: () => input.click() }, 'Open .s/.asm');
-  const save = h('button', { type: 'button', id: 'download-file', onclick: download }, 'Download .s');
+  const open = h('button', { type: 'button', id: 'open-file', onclick: () => input.click() }, t('file.open'));
+  const save = h('button', { type: 'button', id: 'download-file', onclick: download }, t('file.download'));
   mount.append(h('div', { class: 'button-row' }, open, save, input), status);
   input.addEventListener('change', () => {
     const f = input.files?.[0];
@@ -43,13 +44,13 @@ export function createFileControls(mount: HTMLElement, dropTarget: HTMLElement, 
     try {
       text = await file.text();
     } catch {
-      return fail(`"${file.name}" could not be read.`);
+      return fail(t('file.unreadable', { name: file.name }));
     }
     const check = validateFile(file.name, file.size, text);
     if (!check.ok) return fail(check.reason);
     deps.load(check.text, file.name);
-    status.textContent = `Opened ${file.name}.`;
-    deps.announce(`Opened ${file.name}. Press Run to run it.`);
+    status.textContent = t('file.opened', { name: file.name });
+    deps.announce(t('file.openedAnnounce', { name: file.name }));
   }
   function validateFileReason(name: string, size: number): string {
     const r = validateFile(name, size, '');
@@ -62,7 +63,7 @@ export function createFileControls(mount: HTMLElement, dropTarget: HTMLElement, 
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 0);
-    status.textContent = 'Downloaded program.s.';
-    deps.announce('Downloaded program.s.');
+    status.textContent = t('file.downloaded');
+    deps.announce(t('file.downloaded'));
   }
 }

@@ -1,7 +1,7 @@
 // Browser entry point.
 import './theme.css';
 import { applyTokens } from './tokens';
-import { mountApp } from './app';
+import { mountApp, type App } from './app';
 import { createChallengesPanel } from './challenges';
 import { createExamplesPicker } from './examplesPicker';
 import { browserStorage } from './progress';
@@ -13,95 +13,127 @@ import { DEFAULT_EXAMPLE_ID, EXAMPLES, findExample } from '../examples';
 import { CHALLENGES } from '../examples/challenges';
 import { registerServiceWorker } from './pwa';
 import { createFileControls } from './fileButtons';
-import { createTour, type TourHost } from './tour/tour';
-
+import { createTour, type Tour, type TourHost } from './tour/tour';
+import { loadLang, onLangChange, setLang, t } from './i18n';
+import { applyStatic, createLanguageSwitch } from './i18n/apply';
+const storage = browserStorage();
+setLang(loadLang(storage));
 applyTokens(document.documentElement);
 registerServiceWorker();
 byId('brand-ghost').append(ghostSprite('decorative'));
-
-const hintFor = (title: string): string =>
-  `The "${title}" example is loaded. Press Run (F5 or Alt+R) to run it and see the ghosts, or paste your own program.`;
-
+const hintFor = (id: string): string => t('hint.example', { title: t(`example.${id}.title`) });
 // R12.7: first visit starts with the loop sum example and a hint.
 const first = findExample(DEFAULT_EXAMPLE_ID)!;
-
 /** v2 R8: a share link in the URL hash replaces the default example. A bad link falls back to it. */
 async function initialProgram(): Promise<{ source: string; hint: string }> {
-  const fallback = { source: first.source, hint: hintFor(first.title) };
+  const fallback = { source: first.source, hint: hintFor(first.id) };
   const payload = payloadFromHash(window.location.hash);
   if (payload === null) return fallback;
   try {
-    return { source: await decodeShare(payload), hint: 'Loaded the program from the share link. Press Run (F5 or Alt+R) to run it.' };
+    return { source: await decodeShare(payload), hint: t('hint.shareLoaded') };
   } catch (e) {
-    const why = e instanceof Error ? e.message : 'It could not be read.';
-    return { source: first.source, hint: `The share link could not be opened. ${why} Showing the default example.` };
+    const why = e instanceof Error ? e.message : t('hint.shareUnreadable');
+    return { source: first.source, hint: t('hint.shareFailed', { why }) };
   }
 }
-
+/** Panels whose contents are built by script. Replaced by an empty clone on a language change, which also drops their listeners. */
+const MOUNTS = ['examples-mount', 'tour-mount', 'lang-mount', 'files-mount', 'share-mount', 'editor-mount', 'errors-mount', 'controls-mount',
+  'registers-mount', 'memory-mount', 'console-mount', 'totals-mount', 'timeline-mount', 'hazards-mount', 'challenges-mount'];
+function freshMounts(): void {
+  for (const id of MOUNTS) {
+    const old = byId(id);
+    old.replaceWith(old.cloneNode(false));
+  }
+}
+let app: App | null = null;
+let tour: Tour | null = null;
+/** Builds every panel in the current language. `carry` keeps the program and the pipeline settings across a language change. */
+function build(source: string, hint: string | null, carry: { forwarding: boolean; branchResolution: 'ID' | 'MEM' } | null): void {
+  applyStatic();
+  const a = mountApp(source, hint);
+  app = a;
+  if (carry !== null) {
+    a.setForwarding(carry.forwarding);
+    a.store.set({ branchResolution: carry.branchResolution });
+  }
+  createExamplesPicker(byId('examples-mount'), EXAMPLES, (e) => a.loadSource(e.source, hintFor(e.id)));
+  createFileControls(byId('files-mount'), byId('editor-mount'), {
+    getSource: () => a.store.get().source,
+    load: (text, name) => a.loadSource(text, t('hint.opened', { name })),
+    announce: (m) => a.announce(m),
+    announceError: (m) => a.announceError(m),
+  });
+  createShareControl(byId('share-mount'), () => a.store.get().source);
+  createChallengesPanel(byId('challenges-mount'), {
+    levels: CHALLENGES,
+    storage,
+    getSource: () => a.store.get().source,
+    loadLevel: (level) => a.loadSource(level.source, t('hint.level', { title: t(`challenge.${level.id}.title`), goal: t(`challenge.${level.id}.goal`) })),
+  });
+  // v3 R1: guided tour. The host puts the user's program and forwarding setting back when it ends.
+  const tourButton = h('button', { type: 'button', id: 'tour-button', class: 'tour-button', 'aria-controls': 'tour-card', 'aria-expanded': 'false' }, t('tour.button'));
+  byId('tour-mount').append(tourButton);
+  let saved: { source: string; forwarding: boolean } | null = null;
+  const tourHost: TourHost = {
+    begin: () => {
+      const s = a.store.get();
+      saved = { source: s.source, forwarding: s.forwarding };
+    },
+    restore: () => {
+      if (saved === null) return;
+      a.setForwarding(saved.forwarding);
+      if (a.store.get().source !== saved.source) a.loadSource(saved.source);
+      saved = null;
+    },
+    announce: (m) => a.announce(m),
+    async setup(kind) {
+      const example = (id: string): void => {
+        const e = findExample(id);
+        if (e !== undefined && a.store.get().source !== e.source) a.loadSource(e.source, hintFor(e.id));
+      };
+      switch (kind) {
+        case 'default-example':
+          example(DEFAULT_EXAMPLE_ID);
+          break;
+        case 'run-forwarding-off':
+          example(DEFAULT_EXAMPLE_ID);
+          a.setForwarding(false);
+          await a.runToEnd();
+          break;
+        case 'show-ghost':
+          a.selectFirstGhost();
+          break;
+        case 'forwarding-on':
+          a.setForwarding(true);
+          break;
+        case 'load-use-example':
+          example('load-use');
+          a.setForwarding(true);
+          await a.runToEnd();
+          break;
+        case 'challenge':
+          document.querySelector<HTMLButtonElement>('#challenges-mount .challenge-list button')?.click();
+          break;
+        case 'none':
+          break;
+      }
+    },
+  };
+  tour = createTour(tourButton, tourHost);
+  createLanguageSwitch(byId('lang-mount'), storage);
+}
 const start = await initialProgram();
-const app = mountApp(start.source, start.hint);
-createExamplesPicker(byId('examples-mount'), EXAMPLES, (e) => app.loadSource(e.source, hintFor(e.title)));
-createFileControls(byId('files-mount'), byId('editor-mount'), {
-  getSource: () => app.store.get().source,
-  load: (text, name) => app.loadSource(text, `Opened ${name}. Press Run (F5 or Alt+R) to run it.`),
-  announce: (m) => app.announce(m),
-  announceError: (m) => app.announceError(m),
+build(start.source, start.hint, null);
+// v3 R8: a language change rebuilds the panels in the new language. The program text and the
+// forwarding and branch settings stay; a finished run is dropped, so the student presses Run again.
+onLangChange(() => {
+  const old = app;
+  if (old === null) return;
+  tour?.close(); // puts the student's own program back before it is read
+  const s = old.store.get();
+  old.destroy();
+  freshMounts();
+  build(s.source, null, { forwarding: s.forwarding, branchResolution: s.branchResolution });
+  byId('lang-select').focus();
+  app?.announce(t('lang.changed'));
 });
-createShareControl(byId('share-mount'), () => app.store.get().source);
-createChallengesPanel(byId('challenges-mount'), {
-  levels: CHALLENGES,
-  storage: browserStorage(),
-  getSource: () => app.store.get().source,
-  loadLevel: (level) => app.loadSource(level.source, `${level.title} is loaded. ${level.goal}`),
-});
-
-// v3 R1: guided tour. The host puts the user's program and forwarding setting back when it ends.
-const tourButton = h('button', { type: 'button', id: 'tour-button', class: 'tour-button', 'aria-controls': 'tour-card', 'aria-expanded': 'false' }, 'Take the tour');
-byId('tour-mount').append(tourButton);
-let saved: { source: string; forwarding: boolean } | null = null;
-const tourHost: TourHost = {
-  begin: () => {
-    const s = app.store.get();
-    saved = { source: s.source, forwarding: s.forwarding };
-  },
-  restore: () => {
-    if (saved === null) return;
-    app.setForwarding(saved.forwarding);
-    if (app.store.get().source !== saved.source) app.loadSource(saved.source);
-    saved = null;
-  },
-  announce: (m) => app.announce(m),
-  async setup(kind) {
-    const example = (id: string): void => {
-      const e = findExample(id);
-      if (e !== undefined && app.store.get().source !== e.source) app.loadSource(e.source, hintFor(e.title));
-    };
-    switch (kind) {
-      case 'default-example':
-        example(DEFAULT_EXAMPLE_ID);
-        break;
-      case 'run-forwarding-off':
-        example(DEFAULT_EXAMPLE_ID);
-        app.setForwarding(false);
-        await app.runToEnd();
-        break;
-      case 'show-ghost':
-        app.selectFirstGhost();
-        break;
-      case 'forwarding-on':
-        app.setForwarding(true);
-        break;
-      case 'load-use-example':
-        example('load-use');
-        app.setForwarding(true);
-        await app.runToEnd();
-        break;
-      case 'challenge':
-        document.querySelector<HTMLButtonElement>('#challenges-mount .challenge-list button')?.click();
-        break;
-      case 'none':
-        break;
-    }
-  },
-};
-createTour(tourButton, tourHost);

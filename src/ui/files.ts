@@ -1,4 +1,5 @@
 // Open and save program files (v3 R6). Pure validation; the DOM wiring is in fileButtons.ts.
+import { t } from './i18n';
 export const MAX_FILE_BYTES = 200 * 1024;
 export const ALLOWED_EXTENSIONS: readonly string[] = ['s', 'asm', 'txt'];
 export type FileCheck = { ok: true; text: string } | { ok: false; reason: string };
@@ -10,11 +11,11 @@ const extensionOf = (name: string): string => {
 export function validateFile(name: string, size: number, text: string): FileCheck {
   const ext = extensionOf(name);
   if (ext !== '' && !ALLOWED_EXTENSIONS.includes(ext)) {
-    return { ok: false, reason: `"${name}" is not a MIPS source file. Use .s, .asm or .txt.` };
+    return { ok: false, reason: t('file.badType', { name }) };
   }
   if (size > MAX_FILE_BYTES || text.length > MAX_FILE_BYTES) {
-    return { ok: false, reason: `"${name}" is larger than ${MAX_FILE_BYTES / 1024} KB.` };
+    return { ok: false, reason: t('file.tooBig', { name, kb: MAX_FILE_BYTES / 1024 }) };
   }
-  if (text.includes('\u0000')) return { ok: false, reason: `"${name}" is not a text file.` };
+  if (text.includes('\u0000')) return { ok: false, reason: t('file.notText', { name }) };
   return { ok: true, text };
 }

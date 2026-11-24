@@ -4,6 +4,7 @@
 import { assemble } from '../core/assembler';
 import { formatRuntimeError } from '../core/cpu/errors';
 import { Machine } from '../core/cpu/machine';
+import { t } from './i18n';
 import { simulatePipeline, type PipelineConfig } from '../core/pipeline';
 import type { Challenge } from '../examples/challenges';
 
@@ -24,14 +25,14 @@ export function evaluateChallenge(level: Pick<Challenge, 'expectedOutput' | 'tar
   const asm = assemble(source);
   if (!asm.ok) {
     const e = asm.errors[0]!;
-    return { status: 'asm-error', cycles: null, output: '', message: `Line ${e.line}, column ${e.column}: ${e.message}` };
+    return { status: 'asm-error', cycles: null, output: '', message: t('ch.asmError', { line: e.line, column: e.column, message: e.message }) };
   }
   const m = new Machine(asm.program);
   m.run();
   const output = m.consoleText;
   if (m.status !== 'exited') {
-    const why = m.error === null ? `the program stopped with status ${m.status}` : formatRuntimeError(m.error);
-    return { status: 'run-error', cycles: null, output, message: `The program did not finish: ${why}.` };
+    const why = m.error === null ? t('ch.stopped', { status: m.status }) : formatRuntimeError(m.error);
+    return { status: 'run-error', cycles: null, output, message: t('ch.runError', { why }) };
   }
   const cycles = simulatePipeline(m.trace, CHALLENGE_CONFIG).totalCycles;
   if (output !== level.expectedOutput) {
@@ -39,7 +40,7 @@ export function evaluateChallenge(level: Pick<Challenge, 'expectedOutput' | 'tar
       status: 'wrong-output',
       cycles,
       output,
-      message: `The program printed "${output}" but the level expects "${level.expectedOutput}". Reordering must not change the result.`,
+      message: t('ch.wrong', { output, expected: level.expectedOutput }),
     };
   }
   if (cycles > level.targetCycles) {
@@ -48,8 +49,8 @@ export function evaluateChallenge(level: Pick<Challenge, 'expectedOutput' | 'tar
       status: 'slow',
       cycles,
       output,
-      message: `Correct output, but ${cycles} cycles is ${over} over the target of ${level.targetCycles}. Look at the ghosts that are left.`,
+      message: t('ch.slow', { cycles, over, target: level.targetCycles }),
     };
   }
-  return { status: 'pass', cycles, output, message: `Exorcised: ${cycles} cycles, target ${level.targetCycles}.` };
+  return { status: 'pass', cycles, output, message: t('ch.pass', { cycles, target: level.targetCycles }) };
 }

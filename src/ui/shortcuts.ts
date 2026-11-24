@@ -13,15 +13,16 @@ export interface ShortcutActions {
 export interface Shortcut {
   keys: string;
   action: keyof ShortcutActions;
+  /** Message key of the label (v3 R8). */
   label: string;
 }
 
 export const SHORTCUTS: readonly Shortcut[] = [
-  { keys: 'Ctrl+Enter (⌘+Enter)', action: 'assemble', label: 'Assemble' },
-  { keys: 'F10 or Alt+S', action: 'step', label: 'Step one instruction' },
-  { keys: 'F5 or Alt+R', action: 'runOrPause', label: 'Run / Pause' },
-  { keys: 'Shift+F5 or Alt+E', action: 'reset', label: 'Reset' },
-  { keys: 'Alt+F', action: 'toggleForwarding', label: 'Forwarding on/off' },
+  { keys: 'Ctrl+Enter (⌘+Enter)', action: 'assemble', label: 'sc.assemble' },
+  { keys: 'F10 / Alt+S', action: 'step', label: 'sc.step' },
+  { keys: 'F5 / Alt+R', action: 'runOrPause', label: 'sc.run' },
+  { keys: 'Shift+F5 / Alt+E', action: 'reset', label: 'sc.reset' },
+  { keys: 'Alt+F', action: 'toggleForwarding', label: 'sc.forwarding' },
 ];
 
 export function matchShortcut(e: Pick<KeyboardEvent, 'key' | 'code' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>): keyof ShortcutActions | null {

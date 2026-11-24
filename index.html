@@ -12,15 +12,15 @@
     <title>Haunted Pipeline: a MIPS pipeline simulator</title>
   </head>
   <body>
-    <a class="skip-link" href="#editor-input">Skip to the program editor</a>
-    <a class="skip-link" href="#timeline-section">Skip to the pipeline timeline</a>
+    <a class="skip-link" href="#editor-input" data-i18n="skip.editor">Skip to the program editor</a>
+    <a class="skip-link" href="#timeline-section" data-i18n="skip.timeline">Skip to the pipeline timeline</a>
 
     <header class="site-header">
       <div class="brand">
         <span class="brand-ghost" id="brand-ghost" aria-hidden="true"></span>
         <div>
           <h1>Haunted Pipeline</h1>
-          <p class="tagline">Paste your MIPS program, press Run, and see why the 5-stage pipeline stalls.</p>
+          <p class="tagline" data-i18n="tagline">Paste your MIPS program, press Run, and see why the 5-stage pipeline stalls.</p>
         </div>
       </div>
       <svg class="haunt-art" viewBox="0 0 180 64" aria-hidden="true" focusable="false">
@@ -35,11 +35,12 @@
       </svg>
       <div id="examples-mount" class="examples"></div>
       <div id="tour-mount" class="tour-mount"></div>
+      <div id="lang-mount" class="lang-mount"></div>
     </header>
 
     <main id="main" class="layout">
       <section class="panel panel-editor" aria-labelledby="h-editor">
-        <h2 id="h-editor">Program</h2>
+        <h2 id="h-editor" data-i18n="h.editor">Program</h2>
         <div id="editor-mount"></div>
         <div id="files-mount"></div>
         <div id="share-mount"></div>
@@ -47,47 +48,47 @@
       </section>
 
       <section class="panel panel-controls" aria-labelledby="h-controls">
-        <h2 id="h-controls">Controls</h2>
+        <h2 id="h-controls" data-i18n="h.controls">Controls</h2>
         <div id="controls-mount"></div>
       </section>
 
       <section class="panel panel-registers" aria-labelledby="h-registers">
-        <h2 id="h-registers">Registers</h2>
+        <h2 id="h-registers" data-i18n="h.registers">Registers</h2>
         <div id="registers-mount"></div>
       </section>
 
       <section class="panel panel-memory" aria-labelledby="h-memory">
-        <h2 id="h-memory">Memory</h2>
+        <h2 id="h-memory" data-i18n="h.memory">Memory</h2>
         <div id="memory-mount"></div>
       </section>
 
       <section class="panel panel-console" aria-labelledby="h-console">
-        <h2 id="h-console">Console</h2>
+        <h2 id="h-console" data-i18n="h.console">Console</h2>
         <div id="console-mount"></div>
       </section>
 
       <section class="panel panel-totals" aria-labelledby="h-totals">
-        <h2 id="h-totals">Cycles</h2>
+        <h2 id="h-totals" data-i18n="h.totals">Cycles</h2>
         <div id="totals-mount"></div>
       </section>
 
       <section class="panel panel-timeline" id="timeline-section" aria-labelledby="h-timeline" tabindex="-1">
-        <h2 id="h-timeline">Pipeline timeline</h2>
+        <h2 id="h-timeline" data-i18n="h.timeline">Pipeline timeline</h2>
         <div id="timeline-mount"></div>
       </section>
 
       <section class="panel panel-hazards" aria-labelledby="h-hazards">
-        <h2 id="h-hazards">Ghosts (hazards)</h2>
+        <h2 id="h-hazards" data-i18n="h.hazards">Ghosts (hazards)</h2>
         <div id="hazards-mount"></div>
       </section>
       <section class="panel panel-challenges" aria-labelledby="h-challenges">
-        <h2 id="h-challenges">Exorcism challenges</h2>
+        <h2 id="h-challenges" data-i18n="h.challenges">Exorcism challenges</h2>
         <div id="challenges-mount"></div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>
+      <p data-i18n="footer">
         Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline:
         branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, no delayed branches. MIT licensed.
       </p>

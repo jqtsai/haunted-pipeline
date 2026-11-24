@@ -9,7 +9,8 @@ import { Machine } from '../core/cpu/machine';
 import { formatRuntimeError } from '../core/cpu/errors';
 import { createAnnouncer, type Announcer } from './announcer';
 import { createControls, type Controls, type Tone } from './controls';
-import { byId, plural } from './dom';
+import { byId } from './dom';
+import { t, tn } from './i18n';
 import { createEditor, type Editor } from './editor';
 import { renderErrors } from './errorsList';
 import { createInputBox, type InputBox } from './inputBox';
@@ -51,6 +52,8 @@ export interface AppState {
 
 export interface App {
   readonly store: Store<AppState>;
+  /** Stops a running program and removes the document-level shortcut listener (used when the language changes). */
+  destroy(): void;
   loadSource(source: string, hint?: string): void;
   /** Runs the loaded program (assembling first) and resolves when the run has stopped. Used by the tour. */
   runToEnd(): Promise<void>;
@@ -111,12 +114,12 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (!result.ok) {
       store.set({ program: null, machine: null, errors: result.errors, running: false, edited: false, ...fresh });
       const first = result.errors[0]!;
-      announcer.error(`${plural(result.errors.length, 'assembly error')}. First: line ${first.line}, column ${first.column}: ${first.message}`);
+      announcer.error(t('status.asmFirst', { count: tn('unit.asmError', result.errors.length), line: first.line, column: first.column, message: first.message }));
       return null;
     }
     const machine = new Machine(result.program);
     store.set({ program: result.program, machine, errors: [], running: false, edited: false, ...fresh });
-    announcer.status(`Assembled ${plural(result.program.text.length, 'instruction')}. Press Step or Run.`);
+    announcer.status(t('status.assembled', { count: tn('unit.instruction', result.program.text.length) }));
     return machine;
   }
 
@@ -156,7 +159,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       },
     });
     store.set({ running: true });
-    announcer.status('Running.');
+    announcer.status(t('status.running'));
     runner.start();
   }
 
@@ -166,7 +169,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (m === null) return;
     m.reset();
     store.set({ machine: m, running: false, ...fresh });
-    announcer.status('Reset. Press Step or Run.');
+    announcer.status(t('status.reset'));
   }
 
   function submitInput(values: number[]): void {
@@ -175,7 +178,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     const wasWaiting = m.status === 'awaiting-input';
     for (const v of values) m.provideInput(v);
     store.set({ machine: m });
-    announcer.status(`${plural(values.length, 'input value')} received.`);
+    announcer.status(t('status.inputReceived', { values: tn('unit.inputValue', values.length) }));
     if (wasWaiting && !store.get().running) run();
   }
 
@@ -204,7 +207,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (result === null || s.machine === null || result.rows.length === 0) return;
     const window = pageWindow(result, s.page);
     downloadSvg(svgFileName(window.page), timelineSvg({ program: s.program, trace: s.machine.trace, result, window }));
-    announcer.status(`Exported rows ${window.firstRow + 1} to ${window.lastRow + 1} of the timeline as ${svgFileName(window.page)}.`);
+    announcer.status(t('status.exported', { from: window.firstRow + 1, to: window.lastRow + 1, file: svgFileName(window.page) }));
   }
   function setPage(page: number): void {
     store.set({ page: Math.max(0, page) });
@@ -215,12 +218,12 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ forwarding: !store.get().forwarding, selected: null });
     const on = store.get().forwarding;
     // R10.2: recomputed from the existing trace; the program is not run again.
-    announcer.status(`Forwarding ${on ? 'on' : 'off'}. ${lastSummary ?? ''}`.trim());
+    announcer.status(t('status.forwarding', { state: t(on ? 'state.on' : 'state.off'), summary: lastSummary ?? '' }).trim());
   }
 
   function setBranchResolution(value: BranchResolution): void {
     store.set({ branchResolution: value, selected: null });
-    announcer.status(`Branches and jumps are decided in ${value}. ${lastSummary ?? ''}`.trim());
+    announcer.status(t('status.branch', { where: value, summary: lastSummary ?? '' }).trim());
   }
   function currentResult(s: AppState = store.get()): PipelineResult | null {
     const p = pipelines(s.machine, s.branchResolution);
@@ -235,26 +238,26 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
 
   function statusOf(s: AppState): { text: string; tone: Tone } {
     if (s.errors.length > 0) {
-      return { text: `${plural(s.errors.length, 'assembly error')}. Fix them and assemble again.`, tone: 'error' };
+      return { text: t('status.asmErrors', { count: tn('unit.asmError', s.errors.length) }), tone: 'error' };
     }
     const m = s.machine;
     if (m === null) {
       return s.edited
-        ? { text: 'Program changed. Press Assemble, Step or Run to assemble it again.', tone: 'neutral' }
-        : { text: s.hint ?? 'Press Run to assemble and run the program, or Step to go one instruction at a time.', tone: 'neutral' };
+        ? { text: t('status.edited'), tone: 'neutral' }
+        : { text: s.hint ?? t('status.pressRun'), tone: 'neutral' };
     }
-    const n = plural(m.trace.length, 'instruction');
+    const n = tn('unit.instruction', m.trace.length);
     switch (m.status) {
-      case 'ready': return { text: `Assembled ${plural(m.program.text.length, 'instruction')}. Press Step or Run.`, tone: 'neutral' };
+      case 'ready': return { text: t('status.assembled', { count: tn('unit.instruction', m.program.text.length) }), tone: 'neutral' };
       case 'running':
         return s.running
-          ? { text: `Running… ${n} so far.`, tone: 'neutral' }
-          : { text: `Paused after ${n}. Next: line ${m.currentLine ?? '?'}.`, tone: 'neutral' };
-      case 'awaiting-input': return { text: 'Waiting for input: type an integer for syscall 5.', tone: 'wait' };
-      case 'exited': return { text: `Program exited after ${n}.`, tone: 'ok' };
+          ? { text: t('status.runningSoFar', { n }), tone: 'neutral' }
+          : { text: t('status.paused', { n, line: m.currentLine ?? '?' }), tone: 'neutral' };
+      case 'awaiting-input': return { text: t('status.awaiting'), tone: 'wait' };
+      case 'exited': return { text: t('status.exited', { n }), tone: 'ok' };
       case 'error':
       case 'limit':
-        return { text: `${formatRuntimeError(m.error!)} (after ${n}).`, tone: 'error' };
+        return { text: t('status.runtimeError', { error: formatRuntimeError(m.error!), n }), tone: 'error' };
     }
   }
 
@@ -280,7 +283,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
   const totals = createTotals(byId('totals-mount'));
 
-  bindShortcuts(document, {
+  const unbindShortcuts = bindShortcuts(document, {
     assemble: () => void doAssemble(),
     step,
     runOrPause: run,
@@ -334,7 +337,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       if (!s.forwarding || g.first.kind !== 'load-use' || s.program === null || s.machine === null || result === null || both === null) return null;
       if (!both.coach.has(g.key)) {
         const found = suggestExorcism(s.program, s.machine.trace, g.indices.map((i) => result.hazards[i]!), result.config);
-        both.coach.set(g.key, found?.text ?? null);
+        both.coach.set(g.key, found === null ? null : t('coach.move', { move: found.moveLine, text: found.moveText, after: found.afterLine, before: found.beforeLine }));
       }
       return both.coach.get(g.key)!;
     };
@@ -369,5 +372,5 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ selected: 0, page: pageOfRow(currentHazards()[0]!.consumerSeq) });
     return true;
   }
-  return { store, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m), announceError: (m) => announcer.error(m) };
+  return { store, destroy: () => { stopRunner(); unbindShortcuts(); }, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m), announceError: (m) => announcer.error(m) };
 }

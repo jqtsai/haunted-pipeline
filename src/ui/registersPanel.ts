@@ -4,6 +4,7 @@
 
 import { HI, LO, REGISTER_NAMES } from '../core/isa';
 import { h } from './dom';
+import { t } from './i18n';
 import { hex32 } from './format';
 
 export interface RegistersView {
@@ -41,10 +42,10 @@ export function createRegistersPanel(mount: HTMLElement): { render(view: Registe
   mount.append(
     h('div', { class: 'scroll-x scroll-y registers-wrap', tabindex: '0', role: 'region', 'aria-labelledby': 'h-registers' },
       h('table', {},
-        h('caption', {}, 'Values after the last executed instruction. "● changed" marks registers it wrote.'),
+        h('caption', {}, t('reg.caption')),
         h('thead', {}, h('tr', {},
-          h('th', { scope: 'col' }, 'Register'), h('th', { scope: 'col' }, 'Number'),
-          h('th', { scope: 'col' }, 'Signed'), h('th', { scope: 'col' }, 'Unsigned'), h('th', { scope: 'col' }, 'Hex'))),
+          h('th', { scope: 'col' }, t('reg.register')), h('th', { scope: 'col' }, t('reg.number')),
+          h('th', { scope: 'col' }, t('reg.signed')), h('th', { scope: 'col' }, t('reg.unsigned')), h('th', { scope: 'col' }, t('reg.hex')))),
         tbody)),
   );
 
@@ -56,7 +57,7 @@ export function createRegistersPanel(mount: HTMLElement): { render(view: Registe
         row.signed.textContent = v === null ? '–' : String(v | 0);
         row.unsigned.textContent = v === null ? '–' : String(v >>> 0);
         row.hex.textContent = v === null ? '–' : hex32(v);
-        row.tag.textContent = isChanged ? '● changed' : '';
+        row.tag.textContent = isChanged ? t('reg.changed') : '';
         row.tr.classList.toggle('is-changed', isChanged);
       }
     },

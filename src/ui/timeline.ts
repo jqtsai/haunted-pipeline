@@ -8,7 +8,8 @@
 import type { Program } from '../core/assembler';
 import type { TraceEntry } from '../core/cpu/trace';
 import type { ForwardUse, Hazard, PipelineResult } from '../core/pipeline';
-import { h, plural } from './dom';
+import { h } from './dom';
+import { t, tn } from './i18n';
 import { disassemble, labelsByAddress, pseudoMnemonic } from './format';
 import { forwardShort, forwardTitle } from './forwardText';
 import { ghostSprite } from './ghosts';
@@ -31,6 +32,11 @@ function forwardArrow(): SVGElement {
   return svg;
 }
 
+/** Stage text for a cell: stage names stay as they are, "stall" and "flush" are translated. */
+function stageText(stage: string | undefined): string {
+  if (stage === undefined) return '';
+  return stage === 'stall' || stage === 'flush' ? t(`stage.${stage}`) : stage;
+}
 export interface TimelineView {
   program: Program | null;
   trace: readonly TraceEntry[];
@@ -54,16 +60,16 @@ export interface Timeline {
 }
 
 export function createTimeline(mount: HTMLElement, actions: TimelineActions): Timeline {
-  const prev = h('button', { type: 'button', onclick: () => actions.setPage(current - 1) }, '◀ Previous rows');
-  const next = h('button', { type: 'button', onclick: () => actions.setPage(current + 1) }, 'Next rows ▶');
-  const exportButton = h('button', { type: 'button', id: 'export-svg', onclick: () => actions.exportSvg() }, 'Export page as SVG');
+  const prev = h('button', { type: 'button', onclick: () => actions.setPage(current - 1) }, t('tl.prev'));
+  const next = h('button', { type: 'button', onclick: () => actions.setPage(current + 1) }, t('tl.next'));
+  const exportButton = h('button', { type: 'button', id: 'export-svg', onclick: () => actions.exportSvg() }, t('tl.export'));
   const indicator = h('span', { 'aria-live': 'polite' });
   const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-labelledby': 'h-timeline' });
   mount.append(
     h('p', { class: 'note' },
-      'Classic 5-stage pipeline. Registers are written in the first half of WB and read in the second half of ID. ',
-      h('strong', {}, 'mult, div and mul take 1 cycle in EX in this model'),
-      ' (a simplification; real hardware takes longer).'),
+      t('tl.note1'),
+      h('strong', {}, t('tl.noteStrong')),
+      t('tl.note2')),
     h('div', { class: 'timeline-nav' }, prev, next, exportButton, indicator),
     wrap,
   );
@@ -141,7 +147,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         exportButton.disabled = true;
         indicator.textContent = '';
         wrap.replaceChildren(h('p', { class: 'note', style: 'padding: 0.5rem' },
-          view.program === null ? 'Run or step the program to see the pipeline.' : 'No instructions have run yet. Press Step or Run.'));
+          t(view.program === null ? 'tl.emptyRun' : 'tl.emptyNone')));
         return null;
       }
       const w = pageWindow(view.result, view.page);
@@ -150,7 +156,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       prev.disabled = w.page === 0;
       next.disabled = w.page >= w.pageCount - 1;
       const total = view.result.rows.length;
-      indicator.textContent = `Rows ${(w.firstRow + 1).toLocaleString('en-US')}–${(w.lastRow + 1).toLocaleString('en-US')} of ${total.toLocaleString('en-US')} (page ${w.page + 1} of ${w.pageCount})`;
+      indicator.textContent = t('tl.rows', { from: (w.firstRow + 1).toLocaleString('en-US'), to: (w.lastRow + 1).toLocaleString('en-US'), total: total.toLocaleString('en-US'), page: w.page + 1, pages: w.pageCount });
 
       // Ghost placement: stall hazards in their first stall cell, control hazards in the flush cell.
       const ghostAt = new Map<string, number>();
@@ -175,8 +181,8 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       const cycles: number[] = [];
       for (let c = w.firstCycle; c <= w.lastCycle; c++) cycles.push(c);
       const head = h('tr', {},
-        h('th', { scope: 'col' }, 'Instruction'),
-        ...cycles.map((c) => h('th', { scope: 'col', 'aria-label': `Cycle ${c}` }, String(c))));
+        h('th', { scope: 'col' }, t('tl.instruction')),
+        ...cycles.map((c) => h('th', { scope: 'col', 'aria-label': t('tl.cycle', { n: c }) }, String(c))));
 
       const body = w.rows.map((row, ri) => {
         const entry = view.trace[row.seq]!;
@@ -189,7 +195,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         const label = h('th', { scope: 'row', 'data-r': ri, 'data-c': 0, tabindex: '-1', title: entry.instr.fromPseudo ?? '' },
           h('span', { class: 'mono' }, `L${entry.line} `),
           disassemble(entry.instr, labelAt),
-          pseudo === null ? null : h('span', { class: 'pseudo-tag' }, ` (from ${pseudo})`),
+          pseudo === null ? null : h('span', { class: 'pseudo-tag' }, t('tl.from', { pseudo })),
           gone);
         const byCycle = new Map(row.cells.map((c) => [c.cycle, c.stage]));
         const fwdAt = new Map<number, ForwardUse[]>();
@@ -205,19 +211,19 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
               class: arrivedBefore.has(`${row.seq}:${cycle}`) ? 'ghost-button' : 'ghost-button ghost-arrive',
               tabindex: '-1',
               // axe label-content-name-mismatch: the name must start with the visible text ("stall").
-              'aria-label': `${stage ?? ''}, ${view.sentence(hz)}`,
+              'aria-label': `${stageText(stage)}, ${view.sentence(hz)}`,
               'aria-pressed': String(hi === view.selected),
               title: view.sentence(hz),
               onclick: () => actions.selectHazard(hi),
-            }, ghostSprite(hz.kind), h('span', {}, stage ?? '')));
+            }, ghostSprite(hz.kind), h('span', {}, stageText(stage))));
           } else if (stage !== undefined) {
             const uses = fwdAt.get(cycle);
-            if (uses === undefined) td.textContent = stage;
+            if (uses === undefined) td.textContent = stageText(stage);
             else {
               // v2 R4: the forwarding path used to deliver the value, as text plus a small arrow.
               // Narrow cell: a short visible label, the full path in the tooltip and the accessible name.
               const full = forwardTitle(uses, view.trace);
-              td.append(h('span', {}, stage), h('span', { class: 'fwd', 'aria-hidden': 'true' }, forwardArrow(), forwardShort(uses)),
+              td.append(h('span', {}, stageText(stage)), h('span', { class: 'fwd', 'aria-hidden': 'true' }, forwardArrow(), forwardShort(uses)),
                 h('span', { class: 'visually-hidden' }, `. ${full}`));
               td.classList.add('has-forward');
               td.setAttribute('title', full);
@@ -237,7 +243,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         'aria-rowcount': String(total + 1),
         'aria-describedby': 'timeline-help',
       },
-      h('caption', { class: 'visually-hidden' }, `Pipeline timeline, ${plural(total, 'instruction')}, cycles ${w.firstCycle} to ${w.lastCycle} on this page.`),
+      h('caption', { class: 'visually-hidden' }, t('tl.caption', { count: tn('unit.instruction', total), from: w.firstCycle, to: w.lastCycle })),
       colgroup,
       h('thead', {}, head),
       h('tbody', {}, ...body));
@@ -246,7 +252,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       const hadFocus = wrap.contains(document.activeElement);
       wrap.replaceChildren(
         h('p', { id: 'timeline-help', class: 'visually-hidden' },
-          'Use the arrow keys to move between cells. Press Enter on a ghost to explain it.'),
+          t('tl.help')),
         table);
 
       // Restore the roving tabindex (and focus, if the grid had it).

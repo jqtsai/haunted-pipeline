@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildManifest, precacheList } from './src/pwa/precache';
 // GitHub Pages project page: https://<user>.github.io/haunted-pipeline/
 // Change `base` if the repository is renamed (design.md §12, decision 8).
@@ -37,7 +38,7 @@ function offlineApp(): Plugin {
         .update(files.filter((f) => f !== 'sw.js').map((f) => f + readFileSync(join(outDir, f)).toString('base64')).join('|'))
         .digest('hex')
         .slice(0, 12);
-      const template = readFileSync(resolve(__dirname, 'scripts/sw-template.js'), 'utf8');
+      const template = readFileSync(fileURLToPath(new URL('./scripts/sw-template.js', import.meta.url)), 'utf8');
       writeFileSync(
         join(outDir, 'sw.js'),
         template.replace('__VERSION__', version).replace('__BASE__', base).replace('__PRECACHE__', JSON.stringify(list, null, 2)),

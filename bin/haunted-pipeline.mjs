@@ -5,16 +5,606 @@ import { createRequire as __cr } from 'node:module'; const require = __cr(import
 // src/cli/main.ts
 import { readFileSync } from "node:fs";
 
+// src/ui/i18n/en.ts
+var en = {
+  // ---- page (static HTML, filled by applyStatic) ----
+  "doc.title": "Haunted Pipeline: a MIPS pipeline simulator",
+  "skip.editor": "Skip to the program editor",
+  "skip.timeline": "Skip to the pipeline timeline",
+  tagline: "Paste your MIPS program, press Run, and see why the 5-stage pipeline stalls.",
+  "h.editor": "Program",
+  "h.controls": "Controls",
+  "h.registers": "Registers",
+  "h.memory": "Memory",
+  "h.console": "Console",
+  "h.totals": "Cycles",
+  "h.timeline": "Pipeline timeline",
+  "h.hazards": "Ghosts (hazards)",
+  "h.challenges": "Exorcism challenges",
+  footer: "Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, no delayed branches. MIT licensed.",
+  "lang.label": "Language",
+  "lang.changed": "Language changed to English. The program text was kept; press Run to run it again.",
+  // ---- units ----
+  "unit.instruction.one": "{n} instruction",
+  "unit.instruction.other": "{n} instructions",
+  "unit.cycle.one": "{n} cycle",
+  "unit.cycle.other": "{n} cycles",
+  "unit.ghost.one": "{n} ghost",
+  "unit.ghost.other": "{n} ghosts",
+  "unit.group.one": "{n} group",
+  "unit.group.other": "{n} groups",
+  "unit.level.one": "{n} level",
+  "unit.level.other": "{n} levels",
+  "unit.asmError.one": "{n} assembly error",
+  "unit.asmError.other": "{n} assembly errors",
+  "unit.inputValue.one": "{n} input value",
+  "unit.inputValue.other": "{n} input values",
+  "unit.queuedValue.one": "{n} value",
+  "unit.queuedValue.other": "{n} values",
+  "state.on": "on",
+  "state.off": "off",
+  "state.On": "On",
+  "state.Off": "Off",
+  // ---- examples ----
+  "example.label": "Example program",
+  "example.load": "Load example",
+  "example.loop-sum.title": "Loop sum (1 to 10)",
+  "example.loop-sum.desc": "A counting loop; shows branch and control ghosts.",
+  "example.array-copy.title": "Array copy",
+  "example.array-copy.desc": "Copies an array with lw and sw; shows a load-use ghost.",
+  "example.load-use.title": "Load-use hazard demo",
+  "example.load-use.desc": "One load-use ghost and how to exorcise it by reordering.",
+  "hint.example": 'The "{title}" example is loaded. Press Run (F5 or Alt+R) to run it and see the ghosts, or paste your own program.',
+  "hint.shareLoaded": "Loaded the program from the share link. Press Run (F5 or Alt+R) to run it.",
+  "hint.shareFailed": "The share link could not be opened. {why} Showing the default example.",
+  "hint.shareUnreadable": "It could not be read.",
+  "hint.opened": "Opened {name}. Press Run (F5 or Alt+R) to run it.",
+  "hint.level": "{title} is loaded. {goal}",
+  // ---- editor ----
+  "editor.label": "MIPS assembly source",
+  "editor.help": "Paste the program you wrote for class, or load an example. Tab moves to the next control; the editor does not insert tabs. Up to 200 KB.",
+  // ---- controls ----
+  "ctl.assemble": "Assemble",
+  "ctl.step": "Step",
+  "ctl.run": "Run",
+  "ctl.pause": "Pause",
+  "ctl.reset": "Reset",
+  "ctl.shortcuts": "Keyboard shortcuts",
+  "sc.assemble": "Assemble",
+  "sc.step": "Step one instruction",
+  "sc.run": "Run / Pause",
+  "sc.reset": "Reset",
+  "sc.forwarding": "Forwarding on/off",
+  // ---- status and announcements ----
+  "status.asmErrors": "{count}. Fix them and assemble again.",
+  "status.asmFirst": "{count}. First: line {line}, column {column}: {message}",
+  "status.edited": "Program changed. Press Assemble, Step or Run to assemble it again.",
+  "status.pressRun": "Press Run to assemble and run the program, or Step to go one instruction at a time.",
+  "status.assembled": "Assembled {count}. Press Step or Run.",
+  "status.runningSoFar": "Running\u2026 {n} so far.",
+  "status.paused": "Paused after {n}. Next: line {line}.",
+  "status.awaiting": "Waiting for input: type an integer for syscall 5.",
+  "status.exited": "Program exited after {n}.",
+  "status.runtimeError": "{error} (after {n}).",
+  "status.running": "Running.",
+  "status.reset": "Reset. Press Step or Run.",
+  "status.inputReceived": "{values} received.",
+  "status.forwarding": "Forwarding {state}. {summary}",
+  "status.branch": "Branches and jumps are decided in {where}. {summary}",
+  "status.exported": "Exported rows {from} to {to} of the timeline as {file}.",
+  "status.errorsShown": "Showing the first 50 errors.",
+  "status.errorLine": "Line {line}, column {column}: {message}",
+  // ---- forwarding, branch setting and totals ----
+  "fwd.label": "Forwarding",
+  "fwd.help": "EX/MEM \u2192 EX and MEM/WB \u2192 EX. Changes timing only, never results.",
+  "branch.label": "Branch decided in",
+  "branch.idDefault": "ID (default)",
+  "branch.help": "ID: 1 flushed instruction on a taken branch or jump. MEM: 3 flushed instructions, and branches read their registers in EX.",
+  "summary.same": "Forwarding makes no difference for this program.",
+  "summary.done": "Forwarding exorcised {ghosts} and saved {cycles}.",
+  "summary.todo": "Turn forwarding on to exorcise {ghosts} and save {cycles}.",
+  "tot.none": "Cycle counts appear after the first instruction runs.",
+  "tot.whole": "for the whole run",
+  "tot.sofar": "so far",
+  "tot.aria": "Totals with forwarding {state}",
+  "tot.cycles": "Total cycles",
+  "tot.instructions": "Instructions",
+  "tot.stall": "Stall cycles",
+  "tot.flush": "Flush cycles",
+  "tot.cpi": "CPI",
+  "tot.current": " (current)",
+  "tot.caption": "Both settings, {scope}",
+  "tot.colForwarding": "Forwarding",
+  "tot.colCycles": "Cycles",
+  "tot.colLost": "Lost",
+  "tot.colGhosts": "Ghosts",
+  "tot.note": "With forwarding {state}, {scope}. Totals = instructions + 4 + stall and flush cycles.",
+  "tot.diff": "Difference: {cycles} ({off} without forwarding, {on} with).",
+  // ---- input box ----
+  "input.label": "Input for syscall 5",
+  "input.submit": "Submit",
+  "input.helpWaiting": "The program is waiting for an integer (syscall 5). Several values can be typed at once, separated by spaces.",
+  "input.helpQueued": "{values} queued for syscall 5.",
+  "input.helpIdle": "Values typed here are read by syscall 5. You can queue them before running.",
+  "input.empty": "Type a whole number, for example 42 or -7.",
+  "input.notInteger": '"{text}" is not a whole number.',
+  "input.range": "{text} does not fit in 32 bits (use -2147483648 to 2147483647).",
+  // ---- console, registers, memory ----
+  "console.label": "Program output",
+  "console.empty": "No output yet.",
+  "reg.caption": 'Values after the last executed instruction. "\u25CF changed" marks registers it wrote.',
+  "reg.register": "Register",
+  "reg.number": "Number",
+  "reg.signed": "Signed",
+  "reg.unsigned": "Unsigned",
+  "reg.hex": "Hex",
+  "reg.changed": "\u25CF changed",
+  "mem.start": "Start address",
+  "mem.show": "Show",
+  "mem.badAddress": "Enter an address such as 0x10010000.",
+  "mem.region": "Memory words",
+  "mem.little": "Little-endian",
+  "mem.captionRest": ': byte +0 is the least significant byte of the word. "*" marks bytes the last instruction wrote.',
+  "mem.colAddress": "Address",
+  "mem.colWordHex": "Word (hex)",
+  "mem.colWordSigned": "Word (signed)",
+  // ---- errors ----
+  "errors.heading": "\u2716 {count}",
+  // ---- timeline ----
+  "tl.prev": "\u25C0 Previous rows",
+  "tl.next": "Next rows \u25B6",
+  "tl.export": "Export page as SVG",
+  "tl.note1": "Classic 5-stage pipeline. Registers are written in the first half of WB and read in the second half of ID. ",
+  "tl.noteStrong": "mult, div and mul take 1 cycle in EX in this model",
+  "tl.note2": " (a simplification; real hardware takes longer).",
+  "tl.emptyRun": "Run or step the program to see the pipeline.",
+  "tl.emptyNone": "No instructions have run yet. Press Step or Run.",
+  "tl.rows": "Rows {from}\u2013{to} of {total} (page {page} of {pages})",
+  "tl.instruction": "Instruction",
+  "tl.cycle": "Cycle {n}",
+  "tl.caption": "Pipeline timeline, {count}, cycles {from} to {to} on this page.",
+  "tl.help": "Use the arrow keys to move between cells. Press Enter on a ghost to explain it.",
+  "tl.from": " (from {pseudo})",
+  "tl.forwarded": "Forwarded {reg} from line {line} via {path}",
+  "stage.stall": "stall",
+  "stage.flush": "flush",
+  // ---- ghost list ----
+  "hl.empty": "Ghosts appear here when the pipeline stalls or flushes.",
+  "hl.withOn": "with forwarding on",
+  "hl.withOff": "with forwarding off",
+  "hl.none": "No ghosts {setting}: the pipeline never stalled or flushed.",
+  "hl.total": "{ghosts} in total {setting}.",
+  "hl.totalGrouped": "{ghosts} in total {setting}, in {groups} of identical ghosts.",
+  "hl.prev": "Previous ghost, {to} of {count}",
+  "hl.next": "Next ghost, {to} of {count}",
+  "hl.pos": " {pos} of {count} ",
+  // ---- ghost sentences ----
+  "g.kind.raw": "Data hazard",
+  "g.kind.load-use": "Load-use hazard",
+  "g.kind.branch-data": "Branch data hazard",
+  "g.kind.control": "Control hazard",
+  "g.the.branch": "the branch on line {line}",
+  "g.the.jr": "the jr on line {line}",
+  "g.the.store": "the store on line {line}",
+  "g.the.syscall": "the syscall on line {line}",
+  "g.the.jump": "the jump on line {line}",
+  "g.the.line": "line {line}",
+  "g.src": "line {line}",
+  "g.srcPseudo": "line {line} (an earlier instruction from the same pseudo-instruction)",
+  "g.fix": "; forwarding would fix this",
+  "g.fixShorten": "; forwarding would shorten this to 1 cycle but not remove it",
+  "g.raw": "{label}: {subject} needs {reg} from {source} before it is written back, so the pipeline waited {lost}{fix}.",
+  "g.needsStore": "needs the loaded value of {reg} in EX",
+  "g.uses": "uses {reg}",
+  "g.loaduseOn": "{label}: {subject} {needs} right after the load on {source}, and even with forwarding the value is not ready yet, so the pipeline waited {lost}.",
+  "g.loaduseOff": "{label}: {subject} {needs}, but the load on {source} has not written it back yet, so the pipeline waited {lost}{tail}.",
+  "g.purposeDecide": "to decide in ID",
+  "g.purposeJr": "to know where to jump in ID",
+  "g.branchData": "{label}: {subject} needs {reg} from {source} {purpose}, so the pipeline waited {lost}{fix}.",
+  "g.taken": "was taken",
+  "g.changedPc": "changed the PC",
+  "g.thrown.one": "the instruction fetched after it was thrown away",
+  "g.thrown.other": "the {n} instructions fetched after it were thrown away",
+  "g.control": "{label}: {subject} {what}, so {thrown} ({lost} lost) and execution continued at line {line}.",
+  "coach.move": "Move line {move} ({text}) up between line {after} and line {before}: it does not depend on either, so the load-use stall goes away.",
+  // ---- challenges ----
+  "ch.intro": "Each level is a program with too many ghosts. Edit the code in the editor, then press Check. Cycles are counted with forwarding on and branches decided in ID.",
+  "ch.levels": "Challenge levels",
+  "ch.progress": "{done} of {levels} exorcised.",
+  "ch.done": "Exorcised (best {best} cycles, target {target})",
+  "ch.todo": "Not yet (target {target} cycles)",
+  "ch.load": "Load",
+  "ch.reload": "Reload",
+  "ch.loadAria": "Load {title}",
+  "ch.reloadAria": "Reload {title}",
+  "ch.pick": "Pick a level to load its program into the editor.",
+  "ch.target": 'Target: output "{output}" in at most {cycles}.',
+  "ch.hint": "Hint",
+  "ch.check": "Check my solution",
+  "ch.asmError": "Line {line}, column {column}: {message}",
+  "ch.runError": "The program did not finish: {why}.",
+  "ch.stopped": "the program stopped with status {status}",
+  "ch.wrong": 'The program printed "{output}" but the level expects "{expected}". Reordering must not change the result.',
+  "ch.slow": "Correct output, but {cycles} cycles is {over} over the target of {target}. Look at the ghosts that are left.",
+  "ch.pass": "Exorcised: {cycles} cycles, target {target}.",
+  "challenge.level-1-load-use.title": "Level 1: Load-use",
+  "challenge.level-1-load-use.goal": "The add right after the load has to wait. Reorder the code so no ghost appears; the output must stay 19.",
+  "challenge.level-1-load-use.hint": "Some line below the add does not need the loaded value. Let it run while the load finishes.",
+  "challenge.level-2-branch-data.title": "Level 2: Branch data",
+  "challenge.level-2-branch-data.goal": "The loop branch waits for the counter every time around. Reorder the loop body so the branch does not wait; the output must stay 24.",
+  "challenge.level-2-branch-data.hint": "A branch decides in ID, so it needs its register one instruction earlier than an add would.",
+  "challenge.level-3-loop.title": "Level 3: Array loop",
+  "challenge.level-3-loop.goal": "Summing an array stalls twice per trip around the loop. Reorder the loop body to remove both ghosts; the output must stay 36.",
+  "challenge.level-3-loop.hint": "One ghost is a load-use, the other is the branch waiting for the counter. Each has a line that can move.",
+  "challenge.level-4-two-loads.title": "Level 4: Two loads",
+  "challenge.level-4-two-loads.goal": "Both loads are used right away. Interleave the lines so neither add waits; the output must stay 18.",
+  "challenge.level-4-two-loads.hint": "Start both loads first, then use them in the same order.",
+  "challenge.level-5-string-length.title": "Level 5: String length",
+  "challenge.level-5-string-length.goal": "The loop tests a byte it has only just loaded and jumps back every time. Restructure it to wait less; the output must stay 14.",
+  "challenge.level-5-string-length.hint": "Do the counting while the load finishes, then test the byte at the bottom of the loop. Fix the count afterwards.",
+  // ---- share ----
+  "share.button": "Share link",
+  "share.unsupported": "Share links are not available: this browser has no CompressionStream.",
+  "share.copied": "Link copied to the clipboard.",
+  "share.ready": "Link ready: press Ctrl+C (or \u2318+C) to copy it.",
+  "share.long": " The link is {n} characters long, and some apps cut long links.",
+  "share.failed": "The link could not be created.",
+  "share.err.base64": "The link is damaged (not valid base64url).",
+  "share.err.big": "The link expands to more than 1 MiB, which is more than this app accepts.",
+  "share.err.cannotCreate": "This browser cannot create share links (no CompressionStream).",
+  "share.err.cannotOpen": "This browser cannot open share links (no DecompressionStream).",
+  "share.err.version": "The link is damaged or from a newer version.",
+  "share.err.inflate": "The link is damaged (it could not be decompressed).",
+  "share.err.utf8": "The link is damaged (the text is not valid UTF-8).",
+  "share.err.odd": "The link is damaged (odd length).",
+  // ---- files ----
+  "file.open": "Open .s/.asm",
+  "file.download": "Download .s",
+  "file.opened": "Opened {name}.",
+  "file.openedAnnounce": "Opened {name}. Press Run to run it.",
+  "file.downloaded": "Downloaded program.s.",
+  "file.unreadable": '"{name}" could not be read.',
+  "file.badType": '"{name}" is not a MIPS source file. Use .s, .asm or .txt.',
+  "file.tooBig": '"{name}" is larger than {kb} KB.',
+  "file.notText": '"{name}" is not a text file.',
+  // ---- tour ----
+  "tour.button": "Take the tour",
+  "tour.count": "Step {i} of {n}",
+  "tour.back": "Back",
+  "tour.next": "Next",
+  "tour.done": "Done",
+  "tour.close": "Close (Esc)",
+  "tour.closed": "Tour closed.",
+  "tour.announce": "Step {i} of {n}: {title}. {caption}",
+  "tour.program.title": "Pick or paste a program",
+  "tour.program.caption": "Paste the MIPS you wrote for class, or pick an example from the header. The loop sum example is loaded.",
+  "tour.run.title": "Press Run",
+  "tour.run.caption": "Run assembles and runs the program, then draws the pipeline. Forwarding is off here so the hazards show up.",
+  "tour.ghost.title": "Read a ghost",
+  "tour.ghost.caption": "Each ghost is one hazard. The sentence names the two source lines and the register. Selecting one marks both lines.",
+  "tour.forwarding.title": "Turn forwarding on",
+  "tour.forwarding.caption": "With forwarding on, most ghosts leave and the cycle count drops. The totals show both settings side by side.",
+  "tour.coach.title": "Read the coach hint",
+  "tour.coach.caption": "A load-use ghost stays even with forwarding. The coach suggests an instruction to move so the ghost can be exorcised.",
+  "tour.challenge.title": "Try a challenge",
+  "tour.challenge.caption": "Each level is a program with too many ghosts. Edit the code until it hits the cycle target, then press Check.",
+  "tour.share.title": "Share your program",
+  "tour.share.caption": "Share link puts your program in the page address. Anyone who opens it sees the same code. Nothing is uploaded."
+};
+
+// src/ui/i18n/zhTW.ts
+var zhTW = {
+  // ---- 頁面 ----
+  "doc.title": "\u9B27\u9B3C\u7BA1\u7DDA\uFF1AMIPS \u7BA1\u7DDA\u6A21\u64EC\u5668",
+  "skip.editor": "\u8DF3\u5230\u7A0B\u5F0F\u7DE8\u8F2F\u5340",
+  "skip.timeline": "\u8DF3\u5230\u7BA1\u7DDA\u6642\u9593\u7DDA",
+  tagline: "\u8CBC\u4E0A\u4F60\u7684 MIPS \u7A0B\u5F0F\uFF0C\u6309\u4E0B\u57F7\u884C\uFF0C\u5C31\u80FD\u770B\u898B\u4E94\u7D1A\u7BA1\u7DDA\u70BA\u4EC0\u9EBC\u6703\u505C\u9813\u3002",
+  "h.editor": "\u7A0B\u5F0F",
+  "h.controls": "\u63A7\u5236",
+  "h.registers": "\u66AB\u5B58\u5668",
+  "h.memory": "\u8A18\u61B6\u9AD4",
+  "h.console": "\u4E3B\u63A7\u53F0",
+  "h.totals": "\u9031\u671F",
+  "h.timeline": "\u7BA1\u7DDA\u6642\u9593\u7DDA",
+  "h.hazards": "\u5E7D\u9748\uFF08\u5371\u969C\uFF09",
+  "h.challenges": "\u9A45\u9B54\u6311\u6230",
+  footer: "\u5B8C\u5168\u5728\u700F\u89BD\u5668\u5167\u57F7\u884C\uFF0C\u96E2\u7DDA\u4E5F\u80FD\u4F7F\u7528\u3002\u63A1\u7528\u8AB2\u672C\u7684\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\uFF1A\u5206\u652F\u8207\u8DF3\u8E8D\u9810\u8A2D\u5728 ID \u968E\u6BB5\u6C7A\u5B9A\uFF08\u53EF\u6539\u70BA MEM\uFF09\uFF0C\u9810\u6E2C\u4E0D\u8DF3\uFF0C\u6C92\u6709\u5EF6\u9072\u5206\u652F\u3002MIT \u6388\u6B0A\u3002",
+  "lang.label": "\u8A9E\u8A00",
+  "lang.changed": "\u5DF2\u5207\u63DB\u70BA\u7E41\u9AD4\u4E2D\u6587\u3002\u7A0B\u5F0F\u6587\u5B57\u5DF2\u4FDD\u7559\uFF1B\u8ACB\u518D\u6309\u4E00\u6B21\u57F7\u884C\u3002",
+  // ---- 單位 ----
+  "unit.instruction.one": "{n} \u689D\u6307\u4EE4",
+  "unit.instruction.other": "{n} \u689D\u6307\u4EE4",
+  "unit.cycle.one": "{n} \u500B\u9031\u671F",
+  "unit.cycle.other": "{n} \u500B\u9031\u671F",
+  "unit.ghost.one": "{n} \u500B\u5E7D\u9748",
+  "unit.ghost.other": "{n} \u500B\u5E7D\u9748",
+  "unit.group.one": "{n} \u7D44",
+  "unit.group.other": "{n} \u7D44",
+  "unit.level.one": "{n} \u500B\u95DC\u5361",
+  "unit.level.other": "{n} \u500B\u95DC\u5361",
+  "unit.asmError.one": "{n} \u500B\u7D44\u8B6F\u932F\u8AA4",
+  "unit.asmError.other": "{n} \u500B\u7D44\u8B6F\u932F\u8AA4",
+  "unit.inputValue.one": "{n} \u500B\u8F38\u5165\u503C",
+  "unit.inputValue.other": "{n} \u500B\u8F38\u5165\u503C",
+  "unit.queuedValue.one": "{n} \u500B\u6578\u503C",
+  "unit.queuedValue.other": "{n} \u500B\u6578\u503C",
+  "state.on": "\u958B\u555F",
+  "state.off": "\u95DC\u9589",
+  "state.On": "\u958B\u555F",
+  "state.Off": "\u95DC\u9589",
+  // ---- 範例 ----
+  "example.label": "\u7BC4\u4F8B\u7A0B\u5F0F",
+  "example.load": "\u8F09\u5165\u7BC4\u4F8B",
+  "example.loop-sum.title": "\u8FF4\u5708\u52A0\u7E3D\uFF081 \u5230 10\uFF09",
+  "example.loop-sum.desc": "\u8A08\u6578\u8FF4\u5708\uFF1B\u6703\u51FA\u73FE\u5206\u652F\u8207\u63A7\u5236\u5E7D\u9748\u3002",
+  "example.array-copy.title": "\u9663\u5217\u8907\u88FD",
+  "example.array-copy.desc": "\u7528 lw \u8207 sw \u8907\u88FD\u9663\u5217\uFF1B\u6703\u51FA\u73FE\u8F09\u5165\u5F8C\u4F7F\u7528\u7684\u5E7D\u9748\u3002",
+  "example.load-use.title": "\u8F09\u5165\u5F8C\u4F7F\u7528\u5371\u969C\u793A\u7BC4",
+  "example.load-use.desc": "\u4E00\u500B\u8F09\u5165\u5F8C\u4F7F\u7528\u7684\u5E7D\u9748\uFF0C\u4EE5\u53CA\u5982\u4F55\u9760\u8ABF\u6574\u9806\u5E8F\u9A45\u9664\u5B83\u3002",
+  "hint.example": "\u5DF2\u8F09\u5165\u300C{title}\u300D\u7BC4\u4F8B\u3002\u6309\u4E0B\u57F7\u884C\uFF08F5 \u6216 Alt+R\uFF09\u5C31\u80FD\u770B\u5230\u5E7D\u9748\uFF0C\u4E5F\u53EF\u4EE5\u8CBC\u4E0A\u81EA\u5DF1\u7684\u7A0B\u5F0F\u3002",
+  "hint.shareLoaded": "\u5DF2\u5F9E\u5206\u4EAB\u9023\u7D50\u8F09\u5165\u7A0B\u5F0F\u3002\u6309\u4E0B\u57F7\u884C\uFF08F5 \u6216 Alt+R\uFF09\u5373\u53EF\u57F7\u884C\u3002",
+  "hint.shareFailed": "\u7121\u6CD5\u958B\u555F\u9019\u500B\u5206\u4EAB\u9023\u7D50\u3002{why} \u6539\u70BA\u986F\u793A\u9810\u8A2D\u7BC4\u4F8B\u3002",
+  "hint.shareUnreadable": "\u7121\u6CD5\u8B80\u53D6\u5167\u5BB9\u3002",
+  "hint.opened": "\u5DF2\u958B\u555F {name}\u3002\u6309\u4E0B\u57F7\u884C\uFF08F5 \u6216 Alt+R\uFF09\u5373\u53EF\u57F7\u884C\u3002",
+  "hint.level": "\u5DF2\u8F09\u5165{title}\u3002{goal}",
+  // ---- 編輯器 ----
+  "editor.label": "MIPS \u7D44\u5408\u8A9E\u8A00\u539F\u59CB\u78BC",
+  "editor.help": "\u8CBC\u4E0A\u4F60\u70BA\u8AB2\u5802\u5BEB\u7684\u7A0B\u5F0F\uFF0C\u6216\u8F09\u5165\u7BC4\u4F8B\u3002Tab \u9375\u6703\u79FB\u5230\u4E0B\u4E00\u500B\u63A7\u5236\u9805\uFF0C\u7DE8\u8F2F\u5668\u4E0D\u6703\u63D2\u5165 Tab \u5B57\u5143\u3002\u4E0A\u9650 200 KB\u3002",
+  // ---- 控制 ----
+  "ctl.assemble": "\u7D44\u8B6F",
+  "ctl.step": "\u55AE\u6B65",
+  "ctl.run": "\u57F7\u884C",
+  "ctl.pause": "\u66AB\u505C",
+  "ctl.reset": "\u91CD\u8A2D",
+  "ctl.shortcuts": "\u9375\u76E4\u5FEB\u901F\u9375",
+  "sc.assemble": "\u7D44\u8B6F",
+  "sc.step": "\u57F7\u884C\u4E00\u689D\u6307\u4EE4",
+  "sc.run": "\u57F7\u884C\uFF0F\u66AB\u505C",
+  "sc.reset": "\u91CD\u8A2D",
+  "sc.forwarding": "\u8F49\u9001\u958B\uFF0F\u95DC",
+  // ---- 狀態與播報 ----
+  "status.asmErrors": "{count}\u3002\u8ACB\u4FEE\u6B63\u5F8C\u518D\u7D44\u8B6F\u3002",
+  "status.asmFirst": "{count}\u3002\u7B2C\u4E00\u500B\uFF1A\u7B2C {line} \u884C\uFF0C\u7B2C {column} \u6B04\uFF1A{message}",
+  "status.edited": "\u7A0B\u5F0F\u5DF2\u4FEE\u6539\u3002\u8ACB\u6309\u7D44\u8B6F\u3001\u55AE\u6B65\u6216\u57F7\u884C\u91CD\u65B0\u7D44\u8B6F\u3002",
+  "status.pressRun": "\u6309\u4E0B\u57F7\u884C\u5373\u53EF\u7D44\u8B6F\u4E26\u57F7\u884C\u7A0B\u5F0F\uFF0C\u6216\u6309\u55AE\u6B65\u4E00\u6B21\u57F7\u884C\u4E00\u689D\u6307\u4EE4\u3002",
+  "status.assembled": "\u5DF2\u7D44\u8B6F {count}\u3002\u8ACB\u6309\u55AE\u6B65\u6216\u57F7\u884C\u3002",
+  "status.runningSoFar": "\u57F7\u884C\u4E2D\u2026 \u76EE\u524D\u5DF2\u57F7\u884C {n}\u3002",
+  "status.paused": "\u5DF2\u5728\u57F7\u884C {n}\u5F8C\u66AB\u505C\u3002\u4E0B\u4E00\u884C\uFF1A\u7B2C {line} \u884C\u3002",
+  "status.awaiting": "\u7B49\u5F85\u8F38\u5165\uFF1A\u8ACB\u70BA syscall 5 \u8F38\u5165\u4E00\u500B\u6574\u6578\u3002",
+  "status.exited": "\u7A0B\u5F0F\u5728\u57F7\u884C {n}\u5F8C\u7D50\u675F\u3002",
+  "status.runtimeError": "{error}\uFF08\u57F7\u884C {n}\u5F8C\uFF09\u3002",
+  "status.running": "\u57F7\u884C\u4E2D\u3002",
+  "status.reset": "\u5DF2\u91CD\u8A2D\u3002\u8ACB\u6309\u55AE\u6B65\u6216\u57F7\u884C\u3002",
+  "status.inputReceived": "\u5DF2\u6536\u5230 {values}\u3002",
+  "status.forwarding": "\u8F49\u9001\u5DF2{state}\u3002{summary}",
+  "status.branch": "\u5206\u652F\u8207\u8DF3\u8E8D\u6539\u5728 {where} \u968E\u6BB5\u6C7A\u5B9A\u3002{summary}",
+  "status.exported": "\u5DF2\u5C07\u6642\u9593\u7DDA\u7B2C {from} \u5230 {to} \u5217\u532F\u51FA\u70BA {file}\u3002",
+  "status.errorsShown": "\u53EA\u986F\u793A\u524D 50 \u500B\u932F\u8AA4\u3002",
+  "status.errorLine": "\u7B2C {line} \u884C\uFF0C\u7B2C {column} \u6B04\uFF1A{message}",
+  // ---- 轉送、分支設定與總計 ----
+  "fwd.label": "\u8F49\u9001",
+  "fwd.help": "EX/MEM \u2192 EX \u8207 MEM/WB \u2192 EX\u3002\u53EA\u5F71\u97FF\u6642\u9593\uFF0C\u4E0D\u6703\u6539\u8B8A\u7D50\u679C\u3002",
+  "branch.label": "\u5206\u652F\u6C7A\u5B9A\u65BC",
+  "branch.idDefault": "ID\uFF08\u9810\u8A2D\uFF09",
+  "branch.help": "ID\uFF1A\u5206\u652F\u6210\u7ACB\u6216\u8DF3\u8E8D\u6642\u6E05\u9664 1 \u689D\u6307\u4EE4\u3002MEM\uFF1A\u6E05\u9664 3 \u689D\u6307\u4EE4\uFF0C\u4E14\u5206\u652F\u5728 EX \u968E\u6BB5\u8B80\u53D6\u66AB\u5B58\u5668\u3002",
+  "summary.same": "\u8F49\u9001\u5C0D\u9019\u500B\u7A0B\u5F0F\u6C92\u6709\u5F71\u97FF\u3002",
+  "summary.done": "\u8F49\u9001\u9A45\u9664\u4E86 {ghosts}\uFF0C\u4E26\u7BC0\u7701 {cycles}\u3002",
+  "summary.todo": "\u958B\u555F\u8F49\u9001\u53EF\u9A45\u9664 {ghosts}\uFF0C\u4E26\u7BC0\u7701 {cycles}\u3002",
+  "tot.none": "\u7B2C\u4E00\u689D\u6307\u4EE4\u57F7\u884C\u5F8C\u624D\u6703\u986F\u793A\u9031\u671F\u6578\u3002",
+  "tot.whole": "\u6574\u500B\u57F7\u884C\u904E\u7A0B",
+  "tot.sofar": "\u76EE\u524D\u70BA\u6B62",
+  "tot.aria": "\u8F49\u9001{state}\u6642\u7684\u7E3D\u8A08",
+  "tot.cycles": "\u7E3D\u9031\u671F\u6578",
+  "tot.instructions": "\u6307\u4EE4\u6578",
+  "tot.stall": "\u505C\u9813\u9031\u671F",
+  "tot.flush": "\u6E05\u9664\u9031\u671F",
+  "tot.cpi": "CPI",
+  "tot.current": "\uFF08\u76EE\u524D\uFF09",
+  "tot.caption": "\u5169\u7A2E\u8A2D\u5B9A\uFF0C{scope}",
+  "tot.colForwarding": "\u8F49\u9001",
+  "tot.colCycles": "\u9031\u671F",
+  "tot.colLost": "\u640D\u5931",
+  "tot.colGhosts": "\u5E7D\u9748",
+  "tot.note": "\u8F49\u9001{state}\uFF0C{scope}\u3002\u7E3D\u8A08 = \u6307\u4EE4\u6578 + 4 + \u505C\u9813\u8207\u6E05\u9664\u9031\u671F\u3002",
+  "tot.diff": "\u5DEE\u7570\uFF1A{cycles}\uFF08\u4E0D\u8F49\u9001 {off}\uFF0C\u8F49\u9001 {on}\uFF09\u3002",
+  // ---- 輸入框 ----
+  "input.label": "syscall 5 \u7684\u8F38\u5165",
+  "input.submit": "\u9001\u51FA",
+  "input.helpWaiting": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u4E00\u500B\u6574\u6578\uFF08syscall 5\uFF09\u3002\u53EF\u4EE5\u4E00\u6B21\u8F38\u5165\u591A\u500B\u503C\uFF0C\u4EE5\u7A7A\u683C\u5206\u9694\u3002",
+  "input.helpQueued": "\u5DF2\u70BA syscall 5 \u6392\u5165 {values}\u3002",
+  "input.helpIdle": "\u5728\u9019\u88E1\u8F38\u5165\u7684\u503C\u6703\u7531 syscall 5 \u8B80\u53D6\u3002\u53EF\u4EE5\u5728\u57F7\u884C\u524D\u5148\u6392\u5165\u3002",
+  "input.empty": "\u8ACB\u8F38\u5165\u6574\u6578\uFF0C\u4F8B\u5982 42 \u6216 -7\u3002",
+  "input.notInteger": "\u300C{text}\u300D\u4E0D\u662F\u6574\u6578\u3002",
+  "input.range": "{text} \u8D85\u51FA 32 \u4F4D\u5143\u7BC4\u570D\uFF08\u8ACB\u4F7F\u7528 -2147483648 \u5230 2147483647\uFF09\u3002",
+  // ---- 主控台、暫存器、記憶體 ----
+  "console.label": "\u7A0B\u5F0F\u8F38\u51FA",
+  "console.empty": "\u5C1A\u7121\u8F38\u51FA\u3002",
+  "reg.caption": "\u6700\u5F8C\u4E00\u689D\u5DF2\u57F7\u884C\u6307\u4EE4\u4E4B\u5F8C\u7684\u503C\u3002\u300C\u25CF \u5DF2\u8B8A\u66F4\u300D\u8868\u793A\u8A72\u6307\u4EE4\u5BEB\u5165\u7684\u66AB\u5B58\u5668\u3002",
+  "reg.register": "\u66AB\u5B58\u5668",
+  "reg.number": "\u7DE8\u865F",
+  "reg.signed": "\u6709\u865F",
+  "reg.unsigned": "\u7121\u865F",
+  "reg.hex": "\u5341\u516D\u9032\u4F4D",
+  "reg.changed": "\u25CF \u5DF2\u8B8A\u66F4",
+  "mem.start": "\u8D77\u59CB\u4F4D\u5740",
+  "mem.show": "\u986F\u793A",
+  "mem.badAddress": "\u8ACB\u8F38\u5165\u4F4D\u5740\uFF0C\u4F8B\u5982 0x10010000\u3002",
+  "mem.region": "\u8A18\u61B6\u9AD4\u5B57\u7D44",
+  "mem.little": "\u5C0F\u7AEF\u5E8F",
+  "mem.captionRest": "\uFF1A\u4F4D\u5143\u7D44 +0 \u662F\u5B57\u7D44\u4E2D\u6700\u4F4E\u6709\u6548\u7684\u4F4D\u5143\u7D44\u3002\u300C*\u300D\u8868\u793A\u6700\u5F8C\u4E00\u689D\u6307\u4EE4\u5BEB\u5165\u7684\u4F4D\u5143\u7D44\u3002",
+  "mem.colAddress": "\u4F4D\u5740",
+  "mem.colWordHex": "\u5B57\u7D44\uFF08\u5341\u516D\u9032\u4F4D\uFF09",
+  "mem.colWordSigned": "\u5B57\u7D44\uFF08\u6709\u865F\uFF09",
+  // ---- 錯誤 ----
+  "errors.heading": "\u2716 {count}",
+  // ---- 時間線 ----
+  "tl.prev": "\u25C0 \u4E0A\u4E00\u9801",
+  "tl.next": "\u4E0B\u4E00\u9801 \u25B6",
+  "tl.export": "\u5C07\u6B64\u9801\u532F\u51FA\u70BA SVG",
+  "tl.note1": "\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\u3002\u66AB\u5B58\u5668\u5728 WB \u7684\u524D\u534A\u9031\u671F\u5BEB\u5165\uFF0C\u5728 ID \u7684\u5F8C\u534A\u9031\u671F\u8B80\u53D6\u3002",
+  "tl.noteStrong": "\u6B64\u6A21\u578B\u4E2D mult\u3001div \u8207 mul \u5728 EX \u53EA\u9700 1 \u500B\u9031\u671F",
+  "tl.note2": "\uFF08\u7C21\u5316\uFF1B\u771F\u5BE6\u786C\u9AD4\u9700\u8981\u66F4\u4E45\uFF09\u3002",
+  "tl.emptyRun": "\u57F7\u884C\u6216\u55AE\u6B65\u57F7\u884C\u7A0B\u5F0F\u5F8C\uFF0C\u9019\u88E1\u6703\u986F\u793A\u7BA1\u7DDA\u3002",
+  "tl.emptyNone": "\u5C1A\u672A\u57F7\u884C\u4EFB\u4F55\u6307\u4EE4\u3002\u8ACB\u6309\u55AE\u6B65\u6216\u57F7\u884C\u3002",
+  "tl.rows": "\u7B2C {from}\u2013{to} \u5217\uFF0C\u5171 {total} \u5217\uFF08\u7B2C {page} \u9801\uFF0C\u5171 {pages} \u9801\uFF09",
+  "tl.instruction": "\u6307\u4EE4",
+  "tl.cycle": "\u9031\u671F {n}",
+  "tl.caption": "\u7BA1\u7DDA\u6642\u9593\u7DDA\uFF0C{count}\uFF0C\u672C\u9801\u70BA\u9031\u671F {from} \u5230 {to}\u3002",
+  "tl.help": "\u7528\u65B9\u5411\u9375\u5728\u5132\u5B58\u683C\u9593\u79FB\u52D5\u3002\u5728\u5E7D\u9748\u4E0A\u6309 Enter \u53EF\u67E5\u770B\u8AAA\u660E\u3002",
+  "tl.from": "\uFF08\u4F86\u81EA {pseudo}\uFF09",
+  "tl.forwarded": "\u5DF2\u8F49\u9001 {reg}\uFF08\u4F86\u81EA\u7B2C {line} \u884C\uFF09\uFF0C\u8DEF\u5F91 {path}",
+  "stage.stall": "\u505C\u9813",
+  "stage.flush": "\u6E05\u9664",
+  // ---- 幽靈清單 ----
+  "hl.empty": "\u7BA1\u7DDA\u505C\u9813\u6216\u6E05\u9664\u6642\uFF0C\u5E7D\u9748\u6703\u51FA\u73FE\u5728\u9019\u88E1\u3002",
+  "hl.withOn": "\uFF08\u8F49\u9001\u958B\u555F\uFF09",
+  "hl.withOff": "\uFF08\u8F49\u9001\u95DC\u9589\uFF09",
+  "hl.none": "\u6C92\u6709\u5E7D\u9748{setting}\uFF1A\u7BA1\u7DDA\u5F9E\u672A\u505C\u9813\u6216\u6E05\u9664\u3002",
+  "hl.total": "\u5171 {ghosts}{setting}\u3002",
+  "hl.totalGrouped": "\u5171 {ghosts}{setting}\uFF0C\u5206\u6210 {groups}\u76F8\u540C\u7684\u5E7D\u9748\u3002",
+  "hl.prev": "\u4E0A\u4E00\u500B\u5E7D\u9748\uFF0C\u7B2C {to} \u500B\uFF0C\u5171 {count} \u500B",
+  "hl.next": "\u4E0B\u4E00\u500B\u5E7D\u9748\uFF0C\u7B2C {to} \u500B\uFF0C\u5171 {count} \u500B",
+  "hl.pos": " {pos} / {count} ",
+  // ---- 幽靈句子 ----
+  "g.kind.raw": "\u8CC7\u6599\u5371\u969C",
+  "g.kind.load-use": "\u8F09\u5165\u5F8C\u4F7F\u7528\u5371\u969C",
+  "g.kind.branch-data": "\u5206\u652F\u8CC7\u6599\u5371\u969C",
+  "g.kind.control": "\u63A7\u5236\u5371\u969C",
+  "g.the.branch": "\u7B2C {line} \u884C\u7684\u5206\u652F\u6307\u4EE4",
+  "g.the.jr": "\u7B2C {line} \u884C\u7684 jr",
+  "g.the.store": "\u7B2C {line} \u884C\u7684\u5132\u5B58\u6307\u4EE4",
+  "g.the.syscall": "\u7B2C {line} \u884C\u7684 syscall",
+  "g.the.jump": "\u7B2C {line} \u884C\u7684\u8DF3\u8E8D\u6307\u4EE4",
+  "g.the.line": "\u7B2C {line} \u884C",
+  "g.src": "\u7B2C {line} \u884C",
+  "g.srcPseudo": "\u7B2C {line} \u884C\uFF08\u540C\u4E00\u689D\u865B\u64EC\u6307\u4EE4\u4E2D\u8F03\u65E9\u7684\u6307\u4EE4\uFF09",
+  "g.fix": "\uFF1B\u8F49\u9001\u53EF\u4EE5\u89E3\u6C7A\u9019\u500B\u554F\u984C",
+  "g.fixShorten": "\uFF1B\u8F49\u9001\u53EF\u4EE5\u7E2E\u77ED\u70BA 1 \u500B\u9031\u671F\uFF0C\u4F46\u7121\u6CD5\u5B8C\u5168\u6D88\u9664",
+  "g.raw": "{label}\uFF1A{subject}\u9700\u8981{source}\u5BEB\u5165\u7684 {reg}\uFF0C\u4F46\u8A72\u503C\u5C1A\u672A\u5BEB\u56DE\uFF0C\u6240\u4EE5\u7BA1\u7DDA\u7B49\u4E86 {lost}{fix}\u3002",
+  "g.needsStore": "\u5728 EX \u968E\u6BB5\u9700\u8981\u8F09\u5165\u7684 {reg} \u503C",
+  "g.uses": "\u4F7F\u7528 {reg}",
+  "g.loaduseOn": "{label}\uFF1A{subject}{needs}\uFF0C\u800C\u5B83\u7DCA\u63A5\u5728{source}\u7684\u8F09\u5165\u6307\u4EE4\u4E4B\u5F8C\uFF1B\u5373\u4F7F\u6709\u8F49\u9001\uFF0C\u8A72\u503C\u4E5F\u9084\u6C92\u6E96\u5099\u597D\uFF0C\u6240\u4EE5\u7BA1\u7DDA\u7B49\u4E86 {lost}\u3002",
+  "g.loaduseOff": "{label}\uFF1A{subject}{needs}\uFF0C\u4F46{source}\u7684\u8F09\u5165\u6307\u4EE4\u9084\u6C92\u628A\u503C\u5BEB\u56DE\uFF0C\u6240\u4EE5\u7BA1\u7DDA\u7B49\u4E86 {lost}{tail}\u3002",
+  "g.purposeDecide": "\u624D\u80FD\u5728 ID \u968E\u6BB5\u6C7A\u5B9A",
+  "g.purposeJr": "\u624D\u80FD\u5728 ID \u968E\u6BB5\u77E5\u9053\u8981\u8DF3\u5230\u54EA\u88E1",
+  "g.branchData": "{label}\uFF1A{subject}\u9700\u8981{source}\u5BEB\u5165\u7684 {reg}\uFF0C{purpose}\uFF0C\u6240\u4EE5\u7BA1\u7DDA\u7B49\u4E86 {lost}{fix}\u3002",
+  "g.taken": "\u6210\u7ACB\u4E86",
+  "g.changedPc": "\u6539\u8B8A\u4E86 PC",
+  "g.thrown.one": "\u5B83\u4E4B\u5F8C\u88AB\u63D0\u53D6\u7684\u90A3\u689D\u6307\u4EE4\u88AB\u4E1F\u68C4",
+  "g.thrown.other": "\u5B83\u4E4B\u5F8C\u88AB\u63D0\u53D6\u7684 {n} \u689D\u6307\u4EE4\u88AB\u4E1F\u68C4",
+  "g.control": "{label}\uFF1A{subject}{what}\uFF0C\u6240\u4EE5{thrown}\uFF08\u640D\u5931 {lost}\uFF09\uFF0C\u4E26\u5F9E\u7B2C {line} \u884C\u7E7C\u7E8C\u57F7\u884C\u3002",
+  "coach.move": "\u628A\u7B2C {move} \u884C\uFF08{text}\uFF09\u4E0A\u79FB\u5230\u7B2C {after} \u884C\u8207\u7B2C {before} \u884C\u4E4B\u9593\uFF1A\u5B83\u8207\u9019\u5169\u884C\u90FD\u6C92\u6709\u76F8\u4F9D\u95DC\u4FC2\uFF0C\u8F09\u5165\u5F8C\u4F7F\u7528\u7684\u505C\u9813\u5C31\u6703\u6D88\u5931\u3002",
+  // ---- 挑戰 ----
+  "ch.intro": "\u6BCF\u500B\u95DC\u5361\u90FD\u662F\u4E00\u6BB5\u5E7D\u9748\u592A\u591A\u7684\u7A0B\u5F0F\u3002\u5728\u7DE8\u8F2F\u5668\u4E2D\u4FEE\u6539\u7A0B\u5F0F\u78BC\uFF0C\u518D\u6309\u6AA2\u67E5\u3002\u9031\u671F\u6578\u4EE5\u8F49\u9001\u958B\u555F\u3001\u5206\u652F\u5728 ID \u6C7A\u5B9A\u4F86\u8A08\u7B97\u3002",
+  "ch.levels": "\u6311\u6230\u95DC\u5361",
+  "ch.progress": "\u5DF2\u9A45\u9664 {done} / {levels}\u3002",
+  "ch.done": "\u5DF2\u9A45\u9664\uFF08\u6700\u4F73 {best} \u500B\u9031\u671F\uFF0C\u76EE\u6A19 {target}\uFF09",
+  "ch.todo": "\u5C1A\u672A\u5B8C\u6210\uFF08\u76EE\u6A19 {target} \u500B\u9031\u671F\uFF09",
+  "ch.load": "\u8F09\u5165",
+  "ch.reload": "\u91CD\u65B0\u8F09\u5165",
+  "ch.loadAria": "\u8F09\u5165{title}",
+  "ch.reloadAria": "\u91CD\u65B0\u8F09\u5165{title}",
+  "ch.pick": "\u9078\u4E00\u500B\u95DC\u5361\uFF0C\u628A\u5B83\u7684\u7A0B\u5F0F\u8F09\u5165\u7DE8\u8F2F\u5668\u3002",
+  "ch.target": "\u76EE\u6A19\uFF1A\u8F38\u51FA\u300C{output}\u300D\uFF0C\u4E14\u4E0D\u8D85\u904E {cycles}\u3002",
+  "ch.hint": "\u63D0\u793A",
+  "ch.check": "\u6AA2\u67E5\u6211\u7684\u89E3\u7B54",
+  "ch.asmError": "\u7B2C {line} \u884C\uFF0C\u7B2C {column} \u6B04\uFF1A{message}",
+  "ch.runError": "\u7A0B\u5F0F\u6C92\u6709\u57F7\u884C\u5B8C\u7562\uFF1A{why}\u3002",
+  "ch.stopped": "\u7A0B\u5F0F\u4EE5\u72C0\u614B {status} \u505C\u6B62",
+  "ch.wrong": "\u7A0B\u5F0F\u8F38\u51FA\u4E86\u300C{output}\u300D\uFF0C\u4F46\u9019\u500B\u95DC\u5361\u8981\u6C42\u300C{expected}\u300D\u3002\u8ABF\u6574\u9806\u5E8F\u4E0D\u53EF\u4EE5\u6539\u8B8A\u7D50\u679C\u3002",
+  "ch.slow": "\u8F38\u51FA\u6B63\u78BA\uFF0C\u4F46 {cycles} \u500B\u9031\u671F\u6BD4\u76EE\u6A19 {target} \u591A\u4E86 {over}\u3002\u8ACB\u770B\u770B\u9084\u5269\u4E0B\u54EA\u4E9B\u5E7D\u9748\u3002",
+  "ch.pass": "\u9A45\u9B54\u6210\u529F\uFF1A{cycles} \u500B\u9031\u671F\uFF0C\u76EE\u6A19 {target}\u3002",
+  "challenge.level-1-load-use.title": "\u7B2C 1 \u95DC\uFF1A\u8F09\u5165\u5F8C\u4F7F\u7528",
+  "challenge.level-1-load-use.goal": "\u7DCA\u63A5\u5728\u8F09\u5165\u4E4B\u5F8C\u7684 add \u5FC5\u9808\u7B49\u5F85\u3002\u8ACB\u8ABF\u6574\u7A0B\u5F0F\u9806\u5E8F\uFF0C\u8B93\u5E7D\u9748\u6D88\u5931\uFF1B\u8F38\u51FA\u5FC5\u9808\u7DAD\u6301 19\u3002",
+  "challenge.level-1-load-use.hint": "add \u5F8C\u9762\u6709\u4E00\u884C\u4E26\u4E0D\u9700\u8981\u525B\u8F09\u5165\u7684\u503C\u3002\u8B93\u5B83\u5728\u8F09\u5165\u5B8C\u6210\u7684\u540C\u6642\u5148\u57F7\u884C\u3002",
+  "challenge.level-2-branch-data.title": "\u7B2C 2 \u95DC\uFF1A\u5206\u652F\u8CC7\u6599",
+  "challenge.level-2-branch-data.goal": "\u8FF4\u5708\u7684\u5206\u652F\u6BCF\u4E00\u8F2A\u90FD\u8981\u7B49\u8A08\u6578\u5668\u3002\u8ACB\u8ABF\u6574\u8FF4\u5708\u672C\u9AD4\u7684\u9806\u5E8F\uFF0C\u8B93\u5206\u652F\u4E0D\u7528\u7B49\uFF1B\u8F38\u51FA\u5FC5\u9808\u7DAD\u6301 24\u3002",
+  "challenge.level-2-branch-data.hint": "\u5206\u652F\u5728 ID \u968E\u6BB5\u6C7A\u5B9A\uFF0C\u6240\u4EE5\u5B83\u6BD4 add \u66F4\u65E9\u4E00\u689D\u6307\u4EE4\u5C31\u9700\u8981\u66AB\u5B58\u5668\u7684\u503C\u3002",
+  "challenge.level-3-loop.title": "\u7B2C 3 \u95DC\uFF1A\u9663\u5217\u8FF4\u5708",
+  "challenge.level-3-loop.goal": "\u52A0\u7E3D\u9663\u5217\u6642\uFF0C\u6BCF\u8DD1\u4E00\u5708\u6703\u505C\u9813\u5169\u6B21\u3002\u8ACB\u8ABF\u6574\u8FF4\u5708\u672C\u9AD4\u7684\u9806\u5E8F\uFF0C\u6D88\u9664\u5169\u500B\u5E7D\u9748\uFF1B\u8F38\u51FA\u5FC5\u9808\u7DAD\u6301 36\u3002",
+  "challenge.level-3-loop.hint": "\u4E00\u500B\u5E7D\u9748\u662F\u8F09\u5165\u5F8C\u4F7F\u7528\uFF0C\u53E6\u4E00\u500B\u662F\u5206\u652F\u5728\u7B49\u8A08\u6578\u5668\u3002\u5169\u8005\u90FD\u6709\u4E00\u884C\u53EF\u4EE5\u79FB\u52D5\u3002",
+  "challenge.level-4-two-loads.title": "\u7B2C 4 \u95DC\uFF1A\u5169\u6B21\u8F09\u5165",
+  "challenge.level-4-two-loads.goal": "\u5169\u500B\u8F09\u5165\u7684\u503C\u90FD\u99AC\u4E0A\u88AB\u4F7F\u7528\u3002\u8ACB\u4EA4\u932F\u6392\u5217\u9019\u4E9B\u884C\uFF0C\u8B93\u5169\u500B add \u90FD\u4E0D\u7528\u7B49\uFF1B\u8F38\u51FA\u5FC5\u9808\u7DAD\u6301 18\u3002",
+  "challenge.level-4-two-loads.hint": "\u5148\u555F\u52D5\u5169\u500B\u8F09\u5165\uFF0C\u518D\u4F9D\u76F8\u540C\u9806\u5E8F\u4F7F\u7528\u5B83\u5011\u3002",
+  "challenge.level-5-string-length.title": "\u7B2C 5 \u95DC\uFF1A\u5B57\u4E32\u9577\u5EA6",
+  "challenge.level-5-string-length.goal": "\u8FF4\u5708\u6703\u6E2C\u8A66\u4E00\u500B\u525B\u8F09\u5165\u7684\u4F4D\u5143\u7D44\uFF0C\u800C\u4E14\u6BCF\u6B21\u90FD\u8DF3\u56DE\u53BB\u3002\u8ACB\u91CD\u65B0\u5B89\u6392\u7D50\u69CB\u4EE5\u6E1B\u5C11\u7B49\u5F85\uFF1B\u8F38\u51FA\u5FC5\u9808\u7DAD\u6301 14\u3002",
+  "challenge.level-5-string-length.hint": "\u5728\u8F09\u5165\u5B8C\u6210\u7684\u540C\u6642\u5148\u8A08\u6578\uFF0C\u518D\u65BC\u8FF4\u5708\u5E95\u90E8\u6E2C\u8A66\u8A72\u4F4D\u5143\u7D44\u3002\u4E4B\u5F8C\u518D\u4FEE\u6B63\u8A08\u6578\u3002",
+  // ---- 分享 ----
+  "share.button": "\u5206\u4EAB\u9023\u7D50",
+  "share.unsupported": "\u7121\u6CD5\u4F7F\u7528\u5206\u4EAB\u9023\u7D50\uFF1A\u9019\u500B\u700F\u89BD\u5668\u6C92\u6709 CompressionStream\u3002",
+  "share.copied": "\u9023\u7D50\u5DF2\u8907\u88FD\u5230\u526A\u8CBC\u7C3F\u3002",
+  "share.ready": "\u9023\u7D50\u5DF2\u5099\u59A5\uFF1A\u8ACB\u6309 Ctrl+C\uFF08\u6216 \u2318+C\uFF09\u8907\u88FD\u3002",
+  "share.long": " \u9023\u7D50\u9577\u9054 {n} \u500B\u5B57\u5143\uFF0C\u6709\u4E9B\u61C9\u7528\u7A0B\u5F0F\u6703\u622A\u65B7\u904E\u9577\u7684\u9023\u7D50\u3002",
+  "share.failed": "\u7121\u6CD5\u5EFA\u7ACB\u9023\u7D50\u3002",
+  "share.err.base64": "\u9023\u7D50\u5DF2\u640D\u58DE\uFF08\u4E0D\u662F\u6709\u6548\u7684 base64url\uFF09\u3002",
+  "share.err.big": "\u9023\u7D50\u5C55\u958B\u5F8C\u8D85\u904E 1 MiB\uFF0C\u8D85\u51FA\u672C\u61C9\u7528\u7A0B\u5F0F\u53EF\u63A5\u53D7\u7684\u5927\u5C0F\u3002",
+  "share.err.cannotCreate": "\u9019\u500B\u700F\u89BD\u5668\u7121\u6CD5\u5EFA\u7ACB\u5206\u4EAB\u9023\u7D50\uFF08\u6C92\u6709 CompressionStream\uFF09\u3002",
+  "share.err.cannotOpen": "\u9019\u500B\u700F\u89BD\u5668\u7121\u6CD5\u958B\u555F\u5206\u4EAB\u9023\u7D50\uFF08\u6C92\u6709 DecompressionStream\uFF09\u3002",
+  "share.err.version": "\u9023\u7D50\u5DF2\u640D\u58DE\uFF0C\u6216\u4F86\u81EA\u8F03\u65B0\u7684\u7248\u672C\u3002",
+  "share.err.inflate": "\u9023\u7D50\u5DF2\u640D\u58DE\uFF08\u7121\u6CD5\u89E3\u58D3\u7E2E\uFF09\u3002",
+  "share.err.utf8": "\u9023\u7D50\u5DF2\u640D\u58DE\uFF08\u6587\u5B57\u4E0D\u662F\u6709\u6548\u7684 UTF-8\uFF09\u3002",
+  "share.err.odd": "\u9023\u7D50\u5DF2\u640D\u58DE\uFF08\u9577\u5EA6\u70BA\u5947\u6578\uFF09\u3002",
+  // ---- 檔案 ----
+  "file.open": "\u958B\u555F .s/.asm",
+  "file.download": "\u4E0B\u8F09 .s",
+  "file.opened": "\u5DF2\u958B\u555F {name}\u3002",
+  "file.openedAnnounce": "\u5DF2\u958B\u555F {name}\u3002\u6309\u4E0B\u57F7\u884C\u5373\u53EF\u57F7\u884C\u3002",
+  "file.downloaded": "\u5DF2\u4E0B\u8F09 program.s\u3002",
+  "file.unreadable": "\u7121\u6CD5\u8B80\u53D6\u300C{name}\u300D\u3002",
+  "file.badType": "\u300C{name}\u300D\u4E0D\u662F MIPS \u539F\u59CB\u78BC\u6A94\u6848\u3002\u8ACB\u4F7F\u7528 .s\u3001.asm \u6216 .txt\u3002",
+  "file.tooBig": "\u300C{name}\u300D\u8D85\u904E {kb} KB\u3002",
+  "file.notText": "\u300C{name}\u300D\u4E0D\u662F\u6587\u5B57\u6A94\u3002",
+  // ---- 導覽 ----
+  "tour.button": "\u958B\u59CB\u5C0E\u89BD",
+  "tour.count": "\u7B2C {i} \u6B65\uFF0C\u5171 {n} \u6B65",
+  "tour.back": "\u4E0A\u4E00\u6B65",
+  "tour.next": "\u4E0B\u4E00\u6B65",
+  "tour.done": "\u5B8C\u6210",
+  "tour.close": "\u95DC\u9589\uFF08Esc\uFF09",
+  "tour.closed": "\u5C0E\u89BD\u5DF2\u95DC\u9589\u3002",
+  "tour.announce": "\u7B2C {i} \u6B65\uFF0C\u5171 {n} \u6B65\uFF1A{title}\u3002{caption}",
+  "tour.program.title": "\u9078\u64C7\u6216\u8CBC\u4E0A\u7A0B\u5F0F",
+  "tour.program.caption": "\u8CBC\u4E0A\u4F60\u70BA\u8AB2\u5802\u5BEB\u7684 MIPS \u7A0B\u5F0F\uFF0C\u6216\u5F9E\u9801\u9996\u9078\u4E00\u500B\u7BC4\u4F8B\u3002\u76EE\u524D\u5DF2\u8F09\u5165\u8FF4\u5708\u52A0\u7E3D\u7BC4\u4F8B\u3002",
+  "tour.run.title": "\u6309\u4E0B\u57F7\u884C",
+  "tour.run.caption": "\u57F7\u884C\u6703\u7D44\u8B6F\u4E26\u8DD1\u5B8C\u7A0B\u5F0F\uFF0C\u7136\u5F8C\u756B\u51FA\u7BA1\u7DDA\u3002\u9019\u88E1\u5148\u95DC\u9589\u8F49\u9001\uFF0C\u624D\u770B\u5F97\u5230\u5371\u969C\u3002",
+  "tour.ghost.title": "\u8B80\u61C2\u4E00\u500B\u5E7D\u9748",
+  "tour.ghost.caption": "\u6BCF\u500B\u5E7D\u9748\u4EE3\u8868\u4E00\u500B\u5371\u969C\u3002\u53E5\u5B50\u6703\u6307\u51FA\u5169\u884C\u539F\u59CB\u78BC\u8207\u66AB\u5B58\u5668\u3002\u9078\u53D6\u5F8C\u6703\u6A19\u51FA\u9019\u5169\u884C\u3002",
+  "tour.forwarding.title": "\u958B\u555F\u8F49\u9001",
+  "tour.forwarding.caption": "\u958B\u555F\u8F49\u9001\u5F8C\uFF0C\u5927\u591A\u6578\u5E7D\u9748\u6703\u6D88\u5931\uFF0C\u9031\u671F\u6578\u4E5F\u6703\u4E0B\u964D\u3002\u7E3D\u8A08\u6703\u4E26\u5217\u986F\u793A\u5169\u7A2E\u8A2D\u5B9A\u3002",
+  "tour.coach.title": "\u770B\u6559\u7DF4\u63D0\u793A",
+  "tour.coach.caption": "\u8F09\u5165\u5F8C\u4F7F\u7528\u7684\u5E7D\u9748\u5373\u4F7F\u958B\u555F\u8F49\u9001\u4E5F\u4E0D\u6703\u6D88\u5931\u3002\u6559\u7DF4\u6703\u5EFA\u8B70\u79FB\u52D5\u54EA\u4E00\u689D\u6307\u4EE4\uFF0C\u5C31\u80FD\u9A45\u9664\u5B83\u3002",
+  "tour.challenge.title": "\u8A66\u8A66\u6311\u6230",
+  "tour.challenge.caption": "\u6BCF\u500B\u95DC\u5361\u90FD\u662F\u4E00\u6BB5\u5E7D\u9748\u592A\u591A\u7684\u7A0B\u5F0F\u3002\u4FEE\u6539\u7A0B\u5F0F\u78BC\u76F4\u5230\u9054\u5230\u9031\u671F\u76EE\u6A19\uFF0C\u518D\u6309\u6AA2\u67E5\u3002",
+  "tour.share.title": "\u5206\u4EAB\u4F60\u7684\u7A0B\u5F0F",
+  "tour.share.caption": "\u5206\u4EAB\u9023\u7D50\u6703\u628A\u7A0B\u5F0F\u653E\u9032\u7DB2\u5740\u3002\u4EFB\u4F55\u4EBA\u958B\u555F\u90FD\u6703\u770B\u5230\u76F8\u540C\u7684\u7A0B\u5F0F\u78BC\uFF0C\u4E0D\u6703\u4E0A\u50B3\u4EFB\u4F55\u6771\u897F\u3002"
+};
+
+// src/ui/i18n/index.ts
+var DEFAULT_LANG = "en";
+var CATALOGS = { en, "zh-TW": zhTW };
+var current = DEFAULT_LANG;
+function format(template, params) {
+  if (params === void 0) return template;
+  return template.replace(/\{(\w+)\}/g, (whole, name) => name in params ? String(params[name]) : whole);
+}
+function t(key, params) {
+  const template = CATALOGS[current][key] ?? en[key] ?? key;
+  return format(template, params);
+}
+function tn(base, n, params) {
+  return t(`${base}.${n === 1 ? "one" : "other"}`, { ...params, n: n.toLocaleString("en-US") });
+}
+
 // src/ui/parseInput.ts
 function parseIntegers(text) {
   const parts = text.trim().split(/[\s,]+/).filter((p) => p !== "");
-  if (parts.length === 0) return { ok: false, message: "Type a whole number, for example 42 or -7." };
+  if (parts.length === 0) return { ok: false, message: t("input.empty") };
   const values = [];
   for (const p of parts) {
-    if (!/^[+-]?\d+$/.test(p)) return { ok: false, message: `"${p}" is not a whole number.` };
+    if (!/^[+-]?\d+$/.test(p)) return { ok: false, message: t("input.notInteger", { text: p }) };
     const v = Number(p);
     if (v < -2147483648 || v > 2147483647) {
-      return { ok: false, message: `${p} does not fit in 32 bits (use -2147483648 to 2147483647).` };
+      return { ok: false, message: t("input.range", { text: p }) };
     }
     values.push(v);
   }
@@ -84,8 +674,8 @@ function registerName(r) {
   const name = REGISTER_NAMES[r];
   return name === void 0 ? `$?${r}` : `$${name}`;
 }
-function info(op, format, shape, imm) {
-  return imm === void 0 ? { op, format, shape } : { op, format, shape, imm };
+function info(op, format2, shape, imm) {
+  return imm === void 0 ? { op, format: format2, shape } : { op, format: format2, shape, imm };
 }
 var OPS = {
   add: info("add", "R", "rd,rs,rt"),
@@ -173,8 +763,8 @@ var DirectiveError = class extends Error {
   }
   error;
 };
-var err = (t, message) => {
-  throw new DirectiveError(asmError(t.line, t.column, message));
+var err = (t2, message) => {
+  throw new DirectiveError(asmError(t2.line, t2.column, message));
 };
 var DataImage = class {
   buf = new Uint8Array(1024);
@@ -223,9 +813,9 @@ function requireArgs(d, min, max) {
     err(d.args[max] ?? d, `${d.name} expects ${want} argument${largest === 1 ? "" : "s"}, found ${n}`);
   }
 }
-function numberArg(t, what) {
-  if (t.kind !== "number") err(t, `${what} must be a number, found ${quote(t.text)}`);
-  return t.value;
+function numberArg(t2, what) {
+  if (t2.kind !== "number") err(t2, `${what} must be a number, found ${quote(t2.text)}`);
+  return t2.value;
 }
 function layout(statements) {
   const data = new DataImage();
@@ -377,9 +967,9 @@ function isFpRegister(text) {
 }
 function firstFpToken(tokens, start) {
   for (let i = start; i < tokens.length; i++) {
-    const t = tokens[i];
-    if (i === start && t.kind === "ident" && isFpMnemonic(t.text.toLowerCase())) return t;
-    if (t.kind === "register" && isFpRegister(t.text)) return t;
+    const t2 = tokens[i];
+    if (i === start && t2.kind === "ident" && isFpMnemonic(t2.text.toLowerCase())) return t2;
+    if (t2.kind === "register" && isFpRegister(t2.text)) return t2;
   }
   return void 0;
 }
@@ -531,7 +1121,7 @@ function lexLine(text, line) {
 }
 
 // src/core/assembler/parser.ts
-var describe = (t) => t.kind === "comma" ? '","' : quote(t.text);
+var describe = (t2) => t2.kind === "comma" ? '","' : quote(t2.text);
 var LineError = class extends Error {
   constructor(error) {
     super(error.message);
@@ -539,16 +1129,16 @@ var LineError = class extends Error {
   }
   error;
 };
-function fail(t, fallbackLine, fallbackColumn, message) {
-  throw new LineError(asmError(t?.line ?? fallbackLine, t?.column ?? fallbackColumn, message));
+function fail(t2, fallbackLine, fallbackColumn, message) {
+  throw new LineError(asmError(t2?.line ?? fallbackLine, t2?.column ?? fallbackColumn, message));
 }
 function endColumn(tokens) {
   const last = tokens[tokens.length - 1];
   return last === void 0 ? 1 : last.column + last.text.length;
 }
-function parseRegisterToken(t) {
-  const r = parseRegister(t.text);
-  if (r === void 0) fail(t, t.line, t.column, `Unknown register ${quote(t.text)}`);
+function parseRegisterToken(t2) {
+  const r = parseRegister(t2.text);
+  if (r === void 0) fail(t2, t2.line, t2.column, `Unknown register ${quote(t2.text)}`);
   return r;
 }
 function parseBase(tokens, i, lineNo) {
@@ -565,31 +1155,31 @@ function parseBase(tokens, i, lineNo) {
   return { base, next: i + 3 };
 }
 function parseOperand(tokens, i, lineNo) {
-  const t = tokens[i];
+  const t2 = tokens[i];
   const next = tokens[i + 1];
-  switch (t.kind) {
+  switch (t2.kind) {
     case "register":
-      return { op: { kind: "reg", reg: parseRegisterToken(t), tok: t }, next: i + 1 };
+      return { op: { kind: "reg", reg: parseRegisterToken(t2), tok: t2 }, next: i + 1 };
     case "number": {
       if (next?.kind === "lparen") {
         const { base, next: after } = parseBase(tokens, i + 1, lineNo);
-        return { op: { kind: "mem", base, offset: { kind: "imm", value: t.value }, tok: t }, next: after };
+        return { op: { kind: "mem", base, offset: { kind: "imm", value: t2.value }, tok: t2 }, next: after };
       }
-      return { op: { kind: "imm", value: t.value, tok: t }, next: i + 1 };
+      return { op: { kind: "imm", value: t2.value, tok: t2 }, next: i + 1 };
     }
     case "ident": {
       if (next?.kind === "lparen") {
         const { base, next: after } = parseBase(tokens, i + 1, lineNo);
-        return { op: { kind: "mem", base, offset: { kind: "label", name: t.text }, tok: t }, next: after };
+        return { op: { kind: "mem", base, offset: { kind: "label", name: t2.text }, tok: t2 }, next: after };
       }
-      return { op: { kind: "label", name: t.text, tok: t }, next: i + 1 };
+      return { op: { kind: "label", name: t2.text, tok: t2 }, next: i + 1 };
     }
     case "lparen": {
       const { base, next: after } = parseBase(tokens, i, lineNo);
-      return { op: { kind: "mem", base, offset: null, tok: t }, next: after };
+      return { op: { kind: "mem", base, offset: null, tok: t2 }, next: after };
     }
     default:
-      return fail(t, lineNo, t.column, `Unexpected ${describe(t)} in operands`);
+      return fail(t2, lineNo, t2.column, `Unexpected ${describe(t2)} in operands`);
   }
 }
 function parseOperands(tokens, start, lineNo) {
@@ -611,11 +1201,11 @@ function parseDirectiveArgs(tokens, start, lineNo) {
   const args = [];
   let i = start;
   while (i < tokens.length) {
-    const t = tokens[i];
-    if (t.kind !== "number" && t.kind !== "string" && t.kind !== "ident") {
-      fail(t, lineNo, t.column, `Unexpected ${describe(t)} in directive arguments`);
+    const t2 = tokens[i];
+    if (t2.kind !== "number" && t2.kind !== "string" && t2.kind !== "ident") {
+      fail(t2, lineNo, t2.column, `Unexpected ${describe(t2)} in directive arguments`);
     }
-    args.push(t);
+    args.push(t2);
     i += 1;
     const sep = tokens[i];
     if (sep?.kind === "comma") {
@@ -629,14 +1219,14 @@ function parseLine(text, lineNo, out) {
   const tokens = lexLine(text, lineNo);
   let i = 0;
   while (tokens[i]?.kind === "ident" && tokens[i + 1]?.kind === "colon") {
-    const t = tokens[i];
-    if (t.text.startsWith(".")) fail(t, lineNo, t.column, `Label names cannot start with "." (${quote(t.text)})`);
-    out.push({ kind: "label", name: t.text, line: lineNo, column: t.column });
+    const t2 = tokens[i];
+    if (t2.text.startsWith(".")) fail(t2, lineNo, t2.column, `Label names cannot start with "." (${quote(t2.text)})`);
+    out.push({ kind: "label", name: t2.text, line: lineNo, column: t2.column });
     i += 2;
   }
   const fp = firstFpToken(tokens, i);
   if (fp !== void 0) fail(fp, lineNo, fp.column, FP_MESSAGE);
-  const bad = tokens.find((t) => t.kind === "error");
+  const bad = tokens.find((t2) => t2.kind === "error");
   if (bad !== void 0) fail(bad, lineNo, bad.column, bad.message ?? "Invalid token");
   const head = tokens[i];
   if (head === void 0) return;
@@ -970,8 +1560,8 @@ function resolve(input) {
       errors.push(r.error);
       continue;
     }
-    for (const t of r.templates) {
-      placed.push({ t, pc });
+    for (const t2 of r.templates) {
+      placed.push({ t: t2, pc });
       pc += 4;
     }
   }
@@ -991,16 +1581,16 @@ function resolve(input) {
     return addr;
   };
   const text = [];
-  for (const { t, pc: at } of placed) {
-    const instr = { op: t.op, pc: at, line: t.line };
-    if (t.rd !== void 0) instr.rd = t.rd;
-    if (t.rs !== void 0) instr.rs = t.rs;
-    if (t.rt !== void 0) instr.rt = t.rt;
-    if (t.imm !== void 0) instr.imm = t.imm;
-    if (t.shamt !== void 0) instr.shamt = t.shamt;
-    if (t.fromPseudo !== void 0) instr.fromPseudo = t.fromPseudo;
-    if (t.ref !== void 0) {
-      const r = t.ref;
+  for (const { t: t2, pc: at } of placed) {
+    const instr = { op: t2.op, pc: at, line: t2.line };
+    if (t2.rd !== void 0) instr.rd = t2.rd;
+    if (t2.rs !== void 0) instr.rs = t2.rs;
+    if (t2.rt !== void 0) instr.rt = t2.rt;
+    if (t2.imm !== void 0) instr.imm = t2.imm;
+    if (t2.shamt !== void 0) instr.shamt = t2.shamt;
+    if (t2.fromPseudo !== void 0) instr.fromPseudo = t2.fromPseudo;
+    if (t2.ref !== void 0) {
+      const r = t2.ref;
       const addr = lookup(r);
       if (addr !== void 0) {
         switch (r.kind) {
@@ -1832,11 +2422,12 @@ function groupHazards(hazards) {
 
 // src/ui/ghostText.ts
 var KIND_LABEL = {
-  raw: "Data hazard",
-  "load-use": "Load-use hazard",
-  "branch-data": "Branch data hazard",
-  control: "Control hazard"
+  raw: en["g.kind.raw"],
+  "load-use": en["g.kind.load-use"],
+  "branch-data": en["g.kind.branch-data"],
+  control: en["g.kind.control"]
 };
+var kindLabel = (kind) => t(`g.kind.${kind}`);
 var KIND_BADGE = {
   raw: "RAW",
   "load-use": "LOAD",
@@ -1846,48 +2437,44 @@ var KIND_BADGE = {
 var BRANCHES = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez"]);
 var STORES = /* @__PURE__ */ new Set(["sw", "sb"]);
 var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-var cycles = (n) => `${n} cycle${n === 1 ? "" : "s"}`;
 function consumerName(op, line) {
-  if (BRANCHES.has(op)) return `the branch on line ${line}`;
-  if (op === "jr") return `the jr on line ${line}`;
-  if (STORES.has(op)) return `the store on line ${line}`;
-  if (op === "syscall") return `the syscall on line ${line}`;
-  return `line ${line}`;
+  if (BRANCHES.has(op)) return t("g.the.branch", { line });
+  if (op === "jr") return t("g.the.jr", { line });
+  if (STORES.has(op)) return t("g.the.store", { line });
+  if (op === "syscall") return t("g.the.syscall", { line });
+  return t("g.the.line", { line });
 }
 function transferName(op, line) {
-  if (BRANCHES.has(op)) return `the branch on line ${line}`;
-  if (op === "jr") return `the jr on line ${line}`;
-  return `the jump on line ${line}`;
+  if (BRANCHES.has(op)) return t("g.the.branch", { line });
+  if (op === "jr") return t("g.the.jr", { line });
+  return t("g.the.jump", { line });
 }
 function source(h) {
-  return h.producerLine === h.consumerLine ? `line ${h.producerLine} (an earlier instruction from the same pseudo-instruction)` : `line ${h.producerLine}`;
+  return t(h.producerLine === h.consumerLine ? "g.srcPseudo" : "g.src", { line: h.producerLine });
 }
 function ghostText(h, config) {
-  const label2 = KIND_LABEL[h.kind];
+  const label2 = kindLabel(h.kind);
   const subject = cap(consumerName(h.consumerOp, h.consumerLine));
   const reg2 = h.register === null ? "" : registerName(h.register);
-  const lost = cycles(h.cyclesLost);
-  const fix = h.wouldForwardingFix ? "; forwarding would fix this" : "";
+  const lost = tn("unit.cycle", h.cyclesLost);
+  const fix = h.wouldForwardingFix ? t("g.fix") : "";
   switch (h.kind) {
     case "raw":
-      return `${label2}: ${subject} needs ${reg2} from ${source(h)} before it is written back, so the pipeline waited ${lost}${fix}.`;
+      return t("g.raw", { label: label2, subject, reg: reg2, source: source(h), lost, fix });
     case "load-use": {
-      const isStore = STORES.has(h.consumerOp);
-      const needs = isStore ? `needs the loaded value of ${reg2} in EX` : `uses ${reg2}`;
-      if (config.forwarding) {
-        return `${label2}: ${subject} ${needs} right after the load on ${source(h)}, and even with forwarding the value is not ready yet, so the pipeline waited ${lost}.`;
-      }
-      const tail = h.wouldForwardingFix ? fix : "; forwarding would shorten this to 1 cycle but not remove it";
-      return `${label2}: ${subject} ${needs}, but the load on ${source(h)} has not written it back yet, so the pipeline waited ${lost}${tail}.`;
+      const needs = STORES.has(h.consumerOp) ? t("g.needsStore", { reg: reg2 }) : t("g.uses", { reg: reg2 });
+      if (config.forwarding) return t("g.loaduseOn", { label: label2, subject, needs, source: source(h), lost });
+      const tail = h.wouldForwardingFix ? fix : t("g.fixShorten");
+      return t("g.loaduseOff", { label: label2, subject, needs, source: source(h), lost, tail });
     }
     case "branch-data": {
-      const purpose = h.consumerOp === "jr" ? "to know where to jump in ID" : "to decide in ID";
-      return `${label2}: ${subject} needs ${reg2} from ${source(h)} ${purpose}, so the pipeline waited ${lost}${fix}.`;
+      const purpose = t(h.consumerOp === "jr" ? "g.purposeJr" : "g.purposeDecide");
+      return t("g.branchData", { label: label2, subject, reg: reg2, source: source(h), purpose, lost, fix });
     }
     case "control": {
-      const t = cap(transferName(h.producerOp, h.producerLine));
-      const what = BRANCHES.has(h.producerOp) ? "was taken" : "changed the PC";
-      return `${label2}: ${t} ${what}, so ${h.cyclesLost === 1 ? "the instruction fetched after it was" : `the ${h.cyclesLost} instructions fetched after it were`} thrown away (${lost} lost) and execution continued at line ${h.consumerLine}.`;
+      const what = t(BRANCHES.has(h.producerOp) ? "g.taken" : "g.changedPc");
+      const thrown = tn("g.thrown", h.cyclesLost);
+      return t("g.control", { label: label2, subject: cap(transferName(h.producerOp, h.producerLine)), what, thrown, lost, line: h.consumerLine });
     }
   }
 }
@@ -1945,12 +2532,12 @@ function formatText(r, file = "program") {
   const out = [];
   if (r.console !== "") out.push(r.console.endsWith("\n") ? r.console.slice(0, -1) : r.console, "");
   if (r.totals !== null) {
-    const t = r.totals;
+    const t2 = r.totals;
     out.push(
-      `Instructions: ${t.instructions}`,
-      `Cycles (forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}): ${t.cycles}`,
-      `  forwarding on: ${t.forwardingOn}, forwarding off: ${t.forwardingOff}`,
-      `  stall cycles: ${t.stallCycles}, flush cycles: ${t.flushCycles}`,
+      `Instructions: ${t2.instructions}`,
+      `Cycles (forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}): ${t2.cycles}`,
+      `  forwarding on: ${t2.forwardingOn}, forwarding off: ${t2.forwardingOff}`,
+      `  stall cycles: ${t2.stallCycles}, flush cycles: ${t2.flushCycles}`,
       "",
       `Ghosts: ${r.ghosts.total} in ${r.ghosts.groups.length} group${r.ghosts.groups.length === 1 ? "" : "s"}`
     );

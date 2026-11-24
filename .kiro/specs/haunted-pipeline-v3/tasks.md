@@ -38,9 +38,9 @@ Conventions for every task:
   - [x] 9.1 Manifest, icons, `sw-template.js`, Vite plugin, registration.
   - [x] 9.2 Base-path test; **PBT (P1)**; update the no-network scan.
   - _Requirements: 7_
-- [ ] 10. Traditional Chinese UI
-  - [ ] 10.1 Catalogue and switch; convert UI modules, ghost sentences, coach, challenges, examples, tour.
-  - [ ] 10.2 **PBT (I1 to I3)**.
+- [x] 10. Traditional Chinese UI
+  - [x] 10.1 Catalogue and switch; convert UI modules, ghost sentences, coach, challenges, examples, tour.
+  - [x] 10.2 **PBT (I1 to I3)**.
   - _Requirements: 8_
 - [ ] 11. Checkpoint: students' daily use
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.

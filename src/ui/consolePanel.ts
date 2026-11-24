@@ -2,6 +2,7 @@
 // nodes inside a polite live region, so screen readers announce only what is new (R7.9).
 
 import { h } from './dom';
+import { t } from './i18n';
 
 export function createConsolePanel(mount: HTMLElement): { render(chunks: readonly string[] | null): void } {
   const output = h('pre', {
@@ -9,10 +10,10 @@ export function createConsolePanel(mount: HTMLElement): { render(chunks: readonl
     id: 'console-output',
     role: 'log',
     'aria-live': 'polite',
-    'aria-label': 'Program output',
+    'aria-label': t('console.label'),
     tabindex: '0',
   });
-  const empty = h('span', { class: 'console-empty' }, 'No output yet.');
+  const empty = h('span', { class: 'console-empty' }, t('console.empty'));
   output.append(empty);
   mount.prepend(output);
 

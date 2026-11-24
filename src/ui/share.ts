@@ -4,6 +4,7 @@
 //   'b' = UTF-16LE bytes (used when the text has a lone surrogate, which UTF-8 cannot carry),
 // so every JavaScript string round-trips exactly. The format character also lets a later encoding
 // change keep old links readable.
+import { t } from './i18n';
 export const HASH_KEY = '#code=';
 /** Decoding never produces more than this (R8.3): a hostile link cannot inflate to gigabytes. */
 export const MAX_DECODED_BYTES = 1024 * 1024;
@@ -25,7 +26,7 @@ function toBase64Url(bytes: Uint8Array): string {
 }
 
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
-  if (!/^[A-Za-z0-9_-]*$/.test(text) || text.length % 4 === 1) throw new ShareError('The link is damaged (not valid base64url).');
+  if (!/^[A-Za-z0-9_-]*$/.test(text) || text.length % 4 === 1) throw new ShareError(t('share.err.base64'));
   const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
@@ -42,7 +43,7 @@ async function readAll(stream: ReadableStream<Uint8Array>, limit: number): Promi
     total += value.length;
     if (total > limit) {
       await reader.cancel().catch(() => undefined);
-      throw new ShareError('The link expands to more than 1 MiB, which is more than this app accepts.');
+      throw new ShareError(t('share.err.big'));
     }
     chunks.push(value);
   }
@@ -69,7 +70,7 @@ async function pipe(bytes: Uint8Array<ArrayBuffer>, transform: CompressionStream
 }
 
 export async function encodeShare(text: string): Promise<string> {
-  if (!shareSupported()) throw new ShareError('This browser cannot create share links (no CompressionStream).');
+  if (!shareSupported()) throw new ShareError(t('share.err.cannotCreate'));
   let format: 'a' | 'b';
   let bytes: Uint8Array<ArrayBuffer>;
   if (LONE_SURROGATE.test(text)) {
@@ -89,25 +90,25 @@ export async function encodeShare(text: string): Promise<string> {
 }
 
 export async function decodeShare(payload: string): Promise<string> {
-  if (!shareSupported()) throw new ShareError('This browser cannot open share links (no DecompressionStream).');
+  if (!shareSupported()) throw new ShareError(t('share.err.cannotOpen'));
   const format = payload.charAt(0);
-  if (format !== 'a' && format !== 'b') throw new ShareError('The link is damaged or from a newer version.');
+  if (format !== 'a' && format !== 'b') throw new ShareError(t('share.err.version'));
   const packed = fromBase64Url(payload.slice(1));
   let bytes: Uint8Array<ArrayBuffer>;
   try {
     bytes = await pipe(packed, new DecompressionStream('deflate'), MAX_DECODED_BYTES);
   } catch (e) {
     if (e instanceof ShareError) throw e;
-    throw new ShareError('The link is damaged (it could not be decompressed).');
+    throw new ShareError(t('share.err.inflate'));
   }
   if (format === 'a') {
     try {
       return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch {
-      throw new ShareError('The link is damaged (the text is not valid UTF-8).');
+      throw new ShareError(t('share.err.utf8'));
     }
   }
-  if (bytes.length % 2 !== 0) throw new ShareError('The link is damaged (odd length).');
+  if (bytes.length % 2 !== 0) throw new ShareError(t('share.err.odd'));
   let out = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
     const part: number[] = [];

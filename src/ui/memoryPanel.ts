@@ -5,6 +5,7 @@
 import { DATA_BASE } from '../core/assembler';
 import { INITIAL_SP } from '../core/cpu/registers';
 import { h } from './dom';
+import { t } from './i18n';
 import { hex32, hex8 } from './format';
 
 export const MEMORY_ROWS = 16;
@@ -34,14 +35,14 @@ export function createMemoryPanel(mount: HTMLElement): { render(view: MemoryView
   const input = h('input', { type: 'text', id: 'memory-address', value: hex32(start), 'aria-describedby': 'memory-message', size: 12 });
   const message = h('p', { id: 'memory-message', class: 'form-message', 'aria-live': 'polite' });
   const form = h('form', { class: 'memory-form', novalidate: true },
-    h('label', { for: 'memory-address' }, 'Start address'), input, h('button', { type: 'submit' }, 'Show'),
+    h('label', { for: 'memory-address' }, t('mem.start')), input, h('button', { type: 'submit' }, t('mem.show')),
     h('button', { type: 'button', onclick: () => go(DATA_BASE) }, '.data'),
     h('button', { type: 'button', onclick: () => go(last.sp ?? INITIAL_SP) }, '$sp'));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const addr = parseAddress(input.value);
     if (addr === null) {
-      message.textContent = 'Enter an address such as 0x10010000.';
+      message.textContent = t('mem.badAddress');
       input.setAttribute('aria-invalid', 'true');
       return;
     }
@@ -50,13 +51,13 @@ export function createMemoryPanel(mount: HTMLElement): { render(view: MemoryView
 
   const tbody = h('tbody');
   mount.append(form, message,
-    h('div', { class: 'scroll-x', tabindex: '0', role: 'region', 'aria-label': 'Memory words' },
+    h('div', { class: 'scroll-x', tabindex: '0', role: 'region', 'aria-label': t('mem.region') },
       h('table', {},
         h('caption', {},
-          h('strong', {}, 'Little-endian'),
-          ': byte +0 is the least significant byte of the word. "*" marks bytes the last instruction wrote.'),
+          h('strong', {}, t('mem.little')),
+          t('mem.captionRest')),
         h('thead', {}, h('tr', {},
-          h('th', { scope: 'col' }, 'Address'), h('th', { scope: 'col' }, 'Word (hex)'), h('th', { scope: 'col' }, 'Word (signed)'),
+          h('th', { scope: 'col' }, t('mem.colAddress')), h('th', { scope: 'col' }, t('mem.colWordHex')), h('th', { scope: 'col' }, t('mem.colWordSigned')),
           h('th', { scope: 'col' }, '+0'), h('th', { scope: 'col' }, '+1'), h('th', { scope: 'col' }, '+2'), h('th', { scope: 'col' }, '+3'))),
         tbody)));
 

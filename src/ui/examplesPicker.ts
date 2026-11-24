@@ -4,19 +4,21 @@
 
 import type { Example } from '../examples';
 import { h } from './dom';
+import { t } from './i18n';
 
 export function createExamplesPicker(mount: HTMLElement, examples: readonly Example[], load: (e: Example) => void): void {
   const select = h('select', { id: 'example-select', 'aria-describedby': 'example-help' },
-    ...examples.map((e) => h('option', { value: e.id }, e.title)));
+    ...examples.map((e) => h('option', { value: e.id }, t(`example.${e.id}.title`))));
   const help = h('span', { id: 'example-help', class: 'note' });
   const describe = () => {
-    help.textContent = examples.find((e) => e.id === select.value)?.description ?? '';
+    const e = examples.find((x) => x.id === select.value);
+    help.textContent = e === undefined ? '' : t(`example.${e.id}.desc`);
   };
   select.addEventListener('change', describe);
   describe();
   mount.append(
     h('div', { class: 'button-row' },
-      h('label', { for: 'example-select' }, 'Example program'),
+      h('label', { for: 'example-select' }, t('example.label')),
       select,
       h('button', {
         type: 'button',
@@ -24,7 +26,7 @@ export function createExamplesPicker(mount: HTMLElement, examples: readonly Exam
           const e = examples.find((x) => x.id === select.value);
           if (e !== undefined) load(e);
         },
-      }, 'Load example')),
+      }, t('example.load'))),
     help,
   );
 }

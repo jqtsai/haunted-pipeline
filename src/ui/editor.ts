@@ -4,6 +4,7 @@
 // R12.6: accepts pasted or typed programs up to 200 KB.
 
 import { h } from './dom';
+import { t } from './i18n';
 
 export const MAX_SOURCE_CHARS = 200 * 1024;
 
@@ -31,10 +32,10 @@ export function createEditor(mount: HTMLElement, onChange: (value: string) => vo
     'aria-describedby': 'editor-help',
   });
   mount.append(
-    h('label', { for: 'editor-input', class: 'visually-hidden' }, 'MIPS assembly source'),
+    h('label', { for: 'editor-input', class: 'visually-hidden' }, t('editor.label')),
     h('div', { class: 'editor' }, gutter, h('div', { class: 'editor-body' }, bands, textarea)),
     h('p', { id: 'editor-help', class: 'note' },
-      'Paste the program you wrote for class, or load an example. Tab moves to the next control; the editor does not insert tabs. Up to 200 KB.'),
+      t('editor.help')),
   );
 
   let lineCount = 0;

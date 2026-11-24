@@ -3,7 +3,8 @@
 // Progress lives in localStorage only (progress.ts).
 import type { Challenge } from '../examples/challenges';
 import { evaluateChallenge, type ChallengeResult } from './challengeCheck';
-import { h, plural } from './dom';
+import { h } from './dom';
+import { t, tn } from './i18n';
 import { loadProgress, recordPass, type Progress, type StorageLike } from './progress';
 
 export interface ChallengesDeps {
@@ -15,6 +16,7 @@ export interface ChallengesDeps {
   loadLevel(level: Challenge): void;
 }
 
+const title = (level: Challenge): string => t(`challenge.${level.id}.title`);
 export function createChallengesPanel(mount: HTMLElement, deps: ChallengesDeps): void {
   const ids = deps.levels.map((l) => l.id);
   let progress: Progress = loadProgress(deps.storage, ids);
@@ -22,11 +24,11 @@ export function createChallengesPanel(mount: HTMLElement, deps: ChallengesDeps):
   let result: ChallengeResult | null = null;
 
   const summary = h('p', { class: 'challenge-progress' });
-  const list = h('ol', { class: 'challenge-list', 'aria-label': 'Challenge levels' });
+  const list = h('ol', { class: 'challenge-list', 'aria-label': t('ch.levels') });
   const detail = h('div', { class: 'challenge-detail' });
   const outcome = h('p', { class: 'challenge-result', role: 'status' });
   mount.append(
-    h('p', { class: 'note' }, 'Each level is a program with too many ghosts. Edit the code in the editor, then press Check. Cycles are counted with forwarding on and branches decided in ID.'),
+    h('p', { class: 'note' }, t('ch.intro')),
     summary, list, detail, outcome);
 
   function check(): void {
@@ -44,26 +46,26 @@ export function createChallengesPanel(mount: HTMLElement, deps: ChallengesDeps):
   }
 
   function render(): void {
-    summary.textContent = `${progress.done.length} of ${plural(deps.levels.length, 'level')} exorcised.`;
+    summary.textContent = t('ch.progress', { done: progress.done.length, levels: tn('unit.level', deps.levels.length) });
     list.replaceChildren(...deps.levels.map((level) => {
       const done = progress.done.includes(level.id);
       const best = progress.best[level.id];
       return h('li', { class: level === active ? 'is-selected' : '' },
-        h('span', { class: 'challenge-title' }, level.title),
+        h('span', { class: 'challenge-title' }, title(level)),
         h('span', { class: 'challenge-state' },
-          done ? `Exorcised (best ${best ?? '?'} cycles, target ${level.targetCycles})` : `Not yet (target ${level.targetCycles} cycles)`),
-        h('button', { type: 'button', 'aria-label': `${level === active ? 'Reload' : 'Load'} ${level.title}`, onclick: () => start(level) },
-          level === active ? 'Reload' : 'Load'));
+          done ? t('ch.done', { best: best ?? '?', target: level.targetCycles }) : t('ch.todo', { target: level.targetCycles })),
+        h('button', { type: 'button', 'aria-label': t(level === active ? 'ch.reloadAria' : 'ch.loadAria', { title: title(level) }), onclick: () => start(level) },
+          t(level === active ? 'ch.reload' : 'ch.load')));
     }));
     if (active === null) {
-      detail.replaceChildren(h('p', { class: 'note' }, 'Pick a level to load its program into the editor.'));
+      detail.replaceChildren(h('p', { class: 'note' }, t('ch.pick')));
     } else {
       detail.replaceChildren(
-        h('h3', { id: 'h-challenge-active' }, active.title),
-        h('p', {}, active.goal),
-        h('p', { class: 'note' }, `Target: output "${active.expectedOutput}" in at most ${plural(active.targetCycles, 'cycle')}.`),
-        h('details', {}, h('summary', {}, 'Hint'), h('p', {}, active.hint)),
-        h('button', { type: 'button', class: 'primary', onclick: check }, 'Check my solution'));
+        h('h3', { id: 'h-challenge-active' }, title(active)),
+        h('p', {}, t(`challenge.${active.id}.goal`)),
+        h('p', { class: 'note' }, t('ch.target', { output: active.expectedOutput, cycles: tn('unit.cycle', active.targetCycles) })),
+        h('details', {}, h('summary', {}, t('ch.hint')), h('p', {}, t(`challenge.${active.id}.hint`))),
+        h('button', { type: 'button', class: 'primary', onclick: check }, t('ch.check')));
     }
     outcome.textContent = result === null ? '' : result.message;
     outcome.dataset['tone'] = result === null ? '' : result.status === 'pass' ? 'ok' : 'error';

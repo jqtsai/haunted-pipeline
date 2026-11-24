@@ -1,5 +1,6 @@
 // Text for forwarding paths on the timeline and in the SVG export (v2 R4).
 // mips-subset.md, "Pipeline timing model": forwarding is EX/MEM -> EX and MEM/WB -> EX.
+import { t } from './i18n';
 import { registerName } from '../core/isa';
 import type { TraceEntry } from '../core/cpu/trace';
 import type { ForwardUse } from '../core/pipeline';
@@ -12,7 +13,7 @@ export function forwardPathsText(uses: readonly ForwardUse[]): string {
 /** A full description for tooltips and screen readers. */
 export function forwardTitle(uses: readonly ForwardUse[], trace: readonly TraceEntry[]): string {
   return uses
-    .map((u) => `Forwarded ${registerName(u.register)} from line ${trace[u.producerSeq]?.line ?? '?'} via ${u.path}`)
+    .map((u) => t('tl.forwarded', { reg: registerName(u.register), line: trace[u.producerSeq]?.line ?? '?', path: u.path }))
     .join('; ');
 }
 

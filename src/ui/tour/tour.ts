@@ -2,6 +2,7 @@
 // outline on the highlighted panel. Next (Enter / Right arrow), Back (Left arrow), Esc closes.
 // Setup actions go through TourHost so this file knows nothing about the store.
 import { h } from '../dom';
+import { t } from '../i18n';
 import { nextIndex, prevIndex, TOUR_STEPS, type TourSetup, type TourStep } from './steps';
 export interface TourHost {
   /** Called when the tour opens: remember what to restore. */
@@ -53,7 +54,7 @@ export function createTour(button: HTMLElement, host: TourHost, steps: readonly 
     setHighlight(null);
     button.setAttribute('aria-expanded', 'false');
     host.restore();
-    host.announce('Tour closed.');
+    host.announce(t('tour.closed'));
     button.focus();
   }
   function onEscape(e: KeyboardEvent): void {
@@ -83,20 +84,20 @@ export function createTour(button: HTMLElement, host: TourHost, steps: readonly 
     const mine = ++token;
     const step = steps[index]!;
     const last = index === steps.length - 1;
-    const next = h('button', { type: 'button', class: 'primary', id: 'tour-next', onclick: () => (last ? close() : go(nextIndex(index, steps.length))) }, last ? 'Done' : 'Next');
-    const back = h('button', { type: 'button', id: 'tour-back', onclick: () => go(prevIndex(index)) }, 'Back');
+    const next = h('button', { type: 'button', class: 'primary', id: 'tour-next', onclick: () => (last ? close() : go(nextIndex(index, steps.length))) }, t(last ? 'tour.done' : 'tour.next'));
+    const back = h('button', { type: 'button', id: 'tour-back', onclick: () => go(prevIndex(index)) }, t('tour.back'));
     if (index === 0) back.disabled = true;
     const hadFocus = card.contains(document.activeElement) || document.activeElement === button;
     card.replaceChildren(
-      h('p', { class: 'tour-count' }, `Step ${index + 1} of ${steps.length}`),
-      h('h2', { id: 'tour-title' }, step.title),
-      h('p', { id: 'tour-caption' }, step.caption),
-      h('div', { class: 'button-row' }, back, next, h('button', { type: 'button', id: 'tour-close', onclick: close }, 'Close (Esc)')));
+      h('p', { class: 'tour-count' }, t('tour.count', { i: index + 1, n: steps.length })),
+      h('h2', { id: 'tour-title' }, t(`tour.${step.id}.title`)),
+      h('p', { id: 'tour-caption' }, t(`tour.${step.id}.caption`)),
+      h('div', { class: 'button-row' }, back, next, h('button', { type: 'button', id: 'tour-close', onclick: close }, t('tour.close'))));
     if (hadFocus) next.focus();
     await host.setup(step.setup);
     if (mine !== token) return;
     // After the setup, so the announcement is not replaced by the run's own status message.
-    host.announce(`Step ${index + 1} of ${steps.length}: ${step.title}. ${step.caption}`);
+    host.announce(t('tour.announce', { i: index + 1, n: steps.length, title: t(`tour.${step.id}.title`), caption: t(`tour.${step.id}.caption`) }));
     const target = document.querySelector(step.target);
     setHighlight(target);
     target?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
