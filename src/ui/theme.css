@@ -560,6 +560,9 @@ td.is-changed {
 }
 
 .timeline-wrap {
+  /* Contains the absolutely positioned visually-hidden text inside the wide table, so it cannot
+     widen the page (found by a 375 px check: scrollWidth was 4080 after Run). */
+  position: relative;
   max-height: 32rem;
   overflow: auto;
   border: 1px solid var(--border);
@@ -747,6 +750,60 @@ td.is-changed {
   color: var(--muted);
   font-size: 0.85rem;
 }
+/* v2 R10: ghosts float into their cells and fade out when exorcised. Motion only; every ghost
+   keeps its text badge and sentence. Under reduced motion nothing moves and the fading ghost is hidden. */
+.timeline th[scope='row'] .ghost-exorcised {
+  position: absolute;
+  right: 0.2rem;
+  top: 50%;
+  margin-top: -0.55rem;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ghost-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ghost-fade {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-1.2rem) scale(1.3);
+    }
+  }
+  .ghost-button.ghost-arrive .ghost-sprite {
+    animation: ghost-arrive 0.6s ease-out;
+  }
+  .ghost-exorcised {
+    animation: ghost-fade 1.4s ease-in forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-exorcised {
+    display: none;
+  }
+}
+/* v2 R10: header illustration (decorative) */
+.haunt-art {
+  flex: none;
+  width: 9rem;
+  height: auto;
+  max-width: 100%;
+}
+.haunt-art .moon { fill: var(--ghost); }
+.haunt-art .house { fill: var(--surface2); stroke: var(--border); stroke-width: 1; }
+.haunt-art .window { fill: var(--accent); }
+.haunt-art .bat { fill: var(--border); }
+.haunt-art .ground { stroke: var(--border); stroke-width: 1; }
 /* R13.6: no ghost animation when the user asks for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

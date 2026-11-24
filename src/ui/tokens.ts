@@ -33,6 +33,8 @@ export const TEXT_PAIRS: readonly [TokenName, TokenName][] = [
   ['onAccent', 'accent'],
   ['text', 'stall'], ['text', 'flush'], ['text', 'highlight'], ['text', 'current'], ['text', 'changed'],
   ['accent', 'changed'],
+  // v2: the "x9" count and challenge text on a selected (highlighted) list row
+  ['accent', 'highlight'],
 ];
 
 /** Borders, focus rings and ghost sprites against what they sit on. Must be >= 3:1. */

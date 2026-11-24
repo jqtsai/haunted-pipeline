@@ -46,9 +46,9 @@ Conventions for every task:
   - [x] 11.1 `src/ui/timelineSvg.ts` and the download button.
   - [x] 11.2 **PBT (V8):** output is well-formed XML; unit tests for rows, stall, flush, ghost and forwarding labels.
   - _Requirements: 9_
-- [ ] 12. Visual polish
-  - [ ] 12.1 Ghost arrive, float and fade animations (reduced-motion safe), header illustration, 375 px layout.
-  - [ ] 12.2 Re-run the contrast property test; add any new pairs.
+- [x] 12. Visual polish
+  - [x] 12.1 Ghost arrive, float and fade animations (reduced-motion safe), header illustration, 375 px layout.
+  - [x] 12.2 Re-run the contrast property test; add any new pairs.
   - [ ]* 12.3 Headless screenshots at 375 px and 1280 px for `docs/`.
   - _Requirements: 10_
 - [ ] 13. README

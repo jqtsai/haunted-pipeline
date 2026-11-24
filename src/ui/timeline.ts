@@ -39,6 +39,8 @@ export interface TimelineView {
   page: number;
   selected: number | null;
   sentence: (h: Hazard) => string;
+  /** Identifies the pipeline settings; when it changes, ghosts that disappeared fade out (v2 R10). */
+  settings?: string;
 }
 
 export interface TimelineActions {
@@ -71,6 +73,12 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
   let focusKey: string | null = null;
   let labelAt = new Map<number, string>();
   let lastProgram: Program | null = null;
+  // v2 R10: ghosts that are new since the last draw float in; rows that lost their ghost after a
+  // settings change show a ghost fading out. The CSS turns all of it off for reduced motion.
+  let prevGhostKeys = new Set<string>();
+  let prevGhostRows = new Set<number>();
+  let prevSettings: string | undefined;
+  let prevTraceLength = -1;
 
   function onKeyDown(e: KeyboardEvent): void {
     const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-r]');
@@ -156,6 +164,15 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         }
       });
 
+      const nowKeys = new Set<string>(ghostAt.keys());
+      const nowRows = new Set<number>(view.result.hazards.map((hz) => hz.consumerSeq));
+      const sameRun = view.settings !== undefined && prevSettings !== undefined && view.settings !== prevSettings && view.trace.length === prevTraceLength;
+      const exorcised = new Set<number>(sameRun ? [...prevGhostRows].filter((seq) => !nowRows.has(seq)) : []);
+      const arrivedBefore = prevGhostKeys;
+      prevGhostKeys = nowKeys;
+      prevGhostRows = nowRows;
+      prevSettings = view.settings;
+      prevTraceLength = view.trace.length;
       const cycles: number[] = [];
       for (let c = w.firstCycle; c <= w.lastCycle; c++) cycles.push(c);
       const head = h('tr', {},
@@ -165,10 +182,16 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       const body = w.rows.map((row, ri) => {
         const entry = view.trace[row.seq]!;
         const pseudo = pseudoMnemonic(entry.instr);
+        const gone = exorcised.has(row.seq) ? ghostSprite('decorative') : null;
+        if (gone !== null) {
+          gone.classList.add('ghost-exorcised');
+          gone.addEventListener('animationend', () => gone.remove());
+        }
         const label = h('th', { scope: 'row', 'data-r': ri, 'data-c': 0, tabindex: '-1', title: entry.instr.fromPseudo ?? '' },
           h('span', { class: 'mono' }, `L${entry.line} `),
           disassemble(entry.instr, labelAt),
-          pseudo === null ? null : h('span', { class: 'pseudo-tag' }, ` (from ${pseudo})`));
+          pseudo === null ? null : h('span', { class: 'pseudo-tag' }, ` (from ${pseudo})`),
+          gone);
         const byCycle = new Map(row.cells.map((c) => [c.cycle, c.stage]));
         const fwdAt = new Map<number, ForwardUse[]>();
         for (const f of row.forwards) fwdAt.set(f.cycle, [...(fwdAt.get(f.cycle) ?? []), f]);
@@ -180,7 +203,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
             const hz = view.result!.hazards[hi]!;
             td.append(h('button', {
               type: 'button',
-              class: 'ghost-button',
+              class: arrivedBefore.has(`${row.seq}:${cycle}`) ? 'ghost-button' : 'ghost-button ghost-arrive',
               tabindex: '-1',
               'aria-label': view.sentence(hz),
               'aria-pressed': String(hi === view.selected),

@@ -321,7 +321,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     const result = currentResult(s);
     const sentence = (hz: Hazard) => ghostText(hz, { forwarding: s.forwarding });
     const selected = s.selected !== null && result !== null && s.selected < result.hazards.length ? s.selected : null;
-    const win = timeline.render({ program: s.program, trace: s.machine?.trace ?? [], result, page: s.page, selected, sentence });
+    const win = timeline.render({ program: s.program, trace: s.machine?.trace ?? [], result, page: s.page, selected, sentence, settings: `${s.forwarding}|${s.branchResolution}` });
     // v2 R5: exorcism hint for a load-use group (forwarding on only). Never edits the program.
     const hint = (g: HazardGroup): string | null => {
       if (!s.forwarding || g.first.kind !== 'load-use' || s.program === null || s.machine === null || result === null || both === null) return null;
