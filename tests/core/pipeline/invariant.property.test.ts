@@ -10,8 +10,10 @@ import { arbProgram } from '../../helpers/arbProgram';
 import { assembleOk, runSource } from '../../helpers/run';
 import { runProgram } from '../../helpers/runProgram';
 
-const ON = { forwarding: true, branchResolution: 'ID' } as const;
-const OFF = { forwarding: false, branchResolution: 'ID' } as const;
+// v2 R6 (V6): every property below runs with branches decided in ID (default) and in MEM.
+describe.each(['ID', 'MEM'] as const)('branch decided in %s', (mode) => {
+const ON = { forwarding: true, branchResolution: mode } as const;
+const OFF = { forwarding: false, branchResolution: mode } as const;
 
 describe('P16, P17: hazard records match the stalls and flushes', () => {
   it('for generated programs, both settings', () => {
@@ -23,7 +25,8 @@ describe('P16, P17: hazard records match the stalls and flushes', () => {
         const stalls = r.hazards.filter((h) => h.kind !== 'control');
         const flushes = r.hazards.filter((h) => h.kind === 'control');
         expect(stalls.reduce((s, h) => s + h.cyclesLost, 0)).toBe(r.stallCycles);
-        expect(flushes.length).toBe(r.flushCycles);
+        expect(flushes.reduce((n, h) => n + h.cyclesLost, 0)).toBe(r.flushCycles);
+        for (const f of flushes) expect(f.cyclesLost).toBe(mode === 'ID' ? 1 : 3);
         expect(new Set(stalls.map((h) => h.consumerSeq)).size).toBe(stalls.length);
         const stalledRows = r.rows.filter((row) => row.cells.some((c) => c.stage === 'stall')).map((row) => row.seq);
         expect(stalls.map((h) => h.consumerSeq)).toEqual(stalledRows);
@@ -82,4 +85,5 @@ describe('P18: forwarding on, forwarding off and the functional simulator end in
       if (alone.state.status === 'error') expect(['overflow', 'divzero']).toContain(alone.state.error!.kind);
     }), { numRuns: 200 });
   });
+});
 });

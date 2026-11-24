@@ -12,6 +12,9 @@
 //     predict not-taken, 1 flushed instruction if taken. A branch that depends on the immediately
 //     preceding ALU result stalls 1 cycle; on a preceding load, 2 cycles.
 //   - j/jal/jr: resolved in ID, 1 flushed instruction.
+//   - If the course resolves branches in MEM, that is a setting (branchResolution 'MEM'): a taken
+//     branch or jump flushes 3 instructions, and branch/jr operands are read in EX, so branches
+//     get no branch-data stalls beyond the normal EX forwarding rules.
 //   - mult/multu/div/divu/mul/mfhi/mflo: single-cycle in EX; HI and LO are tracked as registers.
 //   - syscall reads $v0 (and $a0 for 1, 4, 11) in EX, like an ALU instruction.
 //
@@ -21,7 +24,7 @@
 import type { Reg } from '../isa';
 import type { TraceEntry } from '../cpu/trace';
 import { controlHazard, stallHazard } from './hazards';
-import type { Cell, ForwardUse, Hazard, PipelineConfig, PipelineResult, RowTiming } from './types';
+import { FLUSH_PENALTY, type Cell, type ForwardUse, type Hazard, type PipelineConfig, type PipelineResult, type RowTiming } from './types';
 
 const isTransfer = (e: TraceEntry): boolean => e.kind === 'branch' || e.kind === 'jump' || e.kind === 'jr';
 
@@ -43,6 +46,7 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
   const rows: RowTiming[] = [];
   let stallCycles = 0;
   let flushCycles = 0;
+  const penalty = FLUSH_PENALTY[config.branchResolution];
 
   for (let i = 0; i < n; i++) {
     const e = trace[i]!;
@@ -50,10 +54,12 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
     const flushed = prev !== undefined && isTransfer(prev) && prev.taken;
     if (flushed) {
       flushAfter[i - 1] = true;
-      flushCycles += 1;
-      hazards.push(controlHazard(prev, e, id[i - 1]!));
+      flushCycles += penalty;
+      hazards.push(controlHazard(prev, e, id[i - 1]!, penalty));
     }
-    base[i] = i === 0 ? 2 : id[i - 1]! + 1 + (flushed ? 1 : 0);
+    base[i] = i === 0 ? 2 : id[i - 1]! + 1 + (flushed ? penalty : 0);
+    // Where this instruction reads its registers: a branch or jr reads in EX when decided in MEM.
+    const stage = config.branchResolution === 'MEM' ? 'EX' : e.readStage;
 
     // The register whose value arrives last sets the stall; ties go to the first in `reads`.
     let start = base[i]!;
@@ -61,7 +67,7 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
     for (const r of e.reads) {
       const p = lastWriter.get(r);
       if (p === undefined) continue;
-      const ready = readyCycle(trace[p]!, id[p]!, e.readStage, config.forwarding);
+      const ready = readyCycle(trace[p]!, id[p]!, stage, config.forwarding);
       if (ready > start) {
         start = ready;
         cause = { reg: r, producer: p };
@@ -72,8 +78,8 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
     if (cause !== null) {
       stallCycles += stalls;
       const producer = trace[cause.producer]!;
-      const fixable = !config.forwarding && readyCycle(producer, id[cause.producer]!, e.readStage, true) <= base[i]!;
-      hazards.push(stallHazard(producer, e, cause.reg, stalls, base[i]!, fixable));
+      const fixable = !config.forwarding && readyCycle(producer, id[cause.producer]!, stage, true) <= base[i]!;
+      hazards.push(stallHazard(producer, e, cause.reg, stalls, base[i]!, fixable, stage));
     }
     // Forwarding paths: a value is forwarded when the consumer reads it before the producer's
     // WB cycle (the register file is only read correctly from the producer's WB cycle on).
@@ -82,8 +88,8 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
       for (const r of e.reads) {
         const p = lastWriter.get(r);
         if (p === undefined || id[i]! >= id[p]! + 3) continue;
-        const at = e.readStage === 'EX' ? id[i]! + 1 : id[i]!;
-        const path = at === id[p]! + 2 ? (e.readStage === 'EX' ? 'EX/MEM -> EX' : 'EX/MEM -> ID') : 'MEM/WB -> EX';
+        const at = stage === 'EX' ? id[i]! + 1 : id[i]!;
+        const path = at === id[p]! + 2 ? (stage === 'EX' ? 'EX/MEM -> EX' : 'EX/MEM -> ID') : 'MEM/WB -> EX';
         forwards.push({ register: r, producerSeq: p, path, cycle: at });
       }
     }
@@ -94,8 +100,9 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
     let ifFirst: number;
     if (i === 0) ifFirst = 1;
     else if (flushed) {
-      ifFirst = id[i - 1]! + 1;
-      cells.push({ cycle: id[i - 1]!, stage: 'flush' }); // the wrong-path fetch this slot lost
+      ifFirst = id[i - 1]! + penalty;
+      // The wrong-path fetches this slot lost: one flush cell per flushed instruction.
+      for (let c = id[i - 1]!; c < ifFirst; c++) cells.push({ cycle: c, stage: 'flush' });
     } else ifFirst = base[i - 1]!;
     for (let c = ifFirst; c < base[i]!; c++) cells.push({ cycle: c, stage: 'IF' });
     for (let c = base[i]!; c < id[i]!; c++) cells.push({ cycle: c, stage: 'stall' });

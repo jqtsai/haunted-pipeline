@@ -28,9 +28,9 @@ Conventions for every task:
   - [x] 6.1 `src/core/pipeline/coach.ts` (`staticAccess`, `suggestExorcism`) and the hint line in the ghost list.
   - [x] 6.2 Unit tests (movable, blocked by dependence, label, branch, store/load, pseudo line) and **PBT (V4, V5)**.
   - _Requirements: 5_
-- [ ] 7. Branch resolution setting
-  - [ ] 7.1 `branchResolution: 'ID' | 'MEM'` in `timing.ts` and `hazards.ts`; the selector in the controls; the ghost sentence for 3 flushed instructions.
-  - [ ] 7.2 Run every existing pipeline property for both settings (**V6**) and add MEM unit tests.
+- [x] 7. Branch resolution setting
+  - [x] 7.1 `branchResolution: 'ID' | 'MEM'` in `timing.ts` and `hazards.ts`; the selector in the controls; the ghost sentence for 3 flushed instructions.
+  - [x] 7.2 Run every existing pipeline property for both settings (**V6**) and add MEM unit tests.
   - _Requirements: 6_
 - [ ] 8. Exorcism challenges
   - [ ] 8.1 `challenges.ts`, `challengeCheck.ts`, `progress.ts`, the panel and `index.html` section.

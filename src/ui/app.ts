@@ -17,13 +17,14 @@ import { createRegistersPanel } from './registersPanel';
 import { createMemoryPanel } from './memoryPanel';
 import { createConsolePanel } from './consolePanel';
 import { SP } from '../core/isa';
-import { simulatePipeline, suggestExorcism, type Hazard, type PipelineResult } from '../core/pipeline';
+import { simulatePipeline, suggestExorcism, type Hazard, type PipelineConfig, type PipelineResult } from '../core/pipeline';
+type BranchResolution = PipelineConfig['branchResolution'];
 import type { HazardGroup } from './hazardGroups';
 import { ghostText } from './ghostText';
 import { createTimeline } from './timeline';
 import { createHazardList } from './hazardList';
 import { pageCountOf, pageOfRow } from './timelinePage';
-import { createForwardingSwitch, createTotals } from './totals';
+import { createBranchSelect, createForwardingSwitch, createTotals } from './totals';
 import { Runner } from './runner';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
@@ -37,6 +38,8 @@ export interface AppState {
   /** Set after an edit discarded a previous program, for the status message. */
   edited: boolean;
   forwarding: boolean;
+  /** Where branches and jumps are decided (v2 R6). Not remembered across page loads. */
+  branchResolution: BranchResolution;
   /** Timeline page (200 rows each). */
   page: number;
   /** Index into the current setting's hazard list. */
@@ -60,6 +63,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     running: false,
     edited: false,
     forwarding: true,
+    branchResolution: 'ID',
     page: 0,
     selected: null,
     hint: initialHint,
@@ -68,15 +72,16 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   let lastSummary: string | null = null;
 
   // simulatePipeline is pure, so results are cached per machine and trace length.
-  let cache: { machine: Machine; length: number; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
-  function pipelines(m: Machine | null): NonNullable<typeof cache> | null {
+  let cache: { machine: Machine; length: number; branch: BranchResolution; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
+  function pipelines(m: Machine | null, branch: BranchResolution): NonNullable<typeof cache> | null {
     if (m === null) return null;
-    if (cache === null || cache.machine !== m || cache.length !== m.trace.length) {
+    if (cache === null || cache.machine !== m || cache.length !== m.trace.length || cache.branch !== branch) {
       cache = {
         machine: m,
         length: m.trace.length,
-        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: 'ID' }),
-        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: 'ID' }),
+        branch,
+        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: branch }),
+        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: branch }),
         coach: new Map(),
       };
     }
@@ -197,8 +202,12 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     announcer.status(`Forwarding ${on ? 'on' : 'off'}. ${lastSummary ?? ''}`.trim());
   }
 
+  function setBranchResolution(value: BranchResolution): void {
+    store.set({ branchResolution: value, selected: null });
+    announcer.status(`Branches and jumps are decided in ${value}. ${lastSummary ?? ''}`.trim());
+  }
   function currentResult(s: AppState = store.get()): PipelineResult | null {
-    const p = pipelines(s.machine);
+    const p = pipelines(s.machine, s.branchResolution);
     return p === null ? null : s.forwarding ? p.on : p.off;
   }
 
@@ -252,6 +261,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard });
   const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
+  const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
   const totals = createTotals(byId('totals-mount'));
 
   bindShortcuts(document, {
@@ -293,9 +303,10 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     editor.setErrorLines(s.errors.map((e) => e.line));
     renderLight();
     forwardingSwitch.render(s.forwarding);
+    branchSelect.render(s.branchResolution);
     if (s.running) return; // the timeline is drawn when Run stops
 
-    const both = pipelines(s.machine);
+    const both = pipelines(s.machine, s.branchResolution);
     lastSummary = totals.render({ on: both?.on ?? null, off: both?.off ?? null, forwarding: s.forwarding, finished: s.machine?.isStopped ?? false });
 
     const result = currentResult(s);

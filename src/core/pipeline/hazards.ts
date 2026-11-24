@@ -21,8 +21,10 @@ export function stallHazard(
   cyclesLost: number,
   atCycle: number,
   wouldForwardingFix: boolean,
+  /** The stage the consumer reads in under the current setting (a branch reads in EX when decided in MEM). */
+  readStage: 'EX' | 'ID' = consumer.readStage,
 ): Hazard {
-  const kind = consumer.readStage === 'ID' ? 'branch-data' : producer.kind === 'load' ? 'load-use' : 'raw';
+  const kind = readStage === 'ID' ? 'branch-data' : producer.kind === 'load' ? 'load-use' : 'raw';
   return {
     kind,
     producerLine: producer.line,
@@ -39,7 +41,7 @@ export function stallHazard(
 }
 
 /** A taken branch or jump `transfer` flushed the instruction fetched after it; `next` runs instead. */
-export function controlHazard(transfer: TraceEntry, next: TraceEntry, atCycle: number): Hazard {
+export function controlHazard(transfer: TraceEntry, next: TraceEntry, atCycle: number, cyclesLost = 1): Hazard {
   return {
     kind: 'control',
     producerLine: transfer.line,
@@ -47,7 +49,7 @@ export function controlHazard(transfer: TraceEntry, next: TraceEntry, atCycle: n
     register: null,
     producerOp: transfer.op,
     consumerOp: next.op,
-    cyclesLost: 1,
+    cyclesLost,
     wouldForwardingFix: false,
     atCycle,
     producerSeq: transfer.seq,

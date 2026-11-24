@@ -9,10 +9,17 @@ import type { Op, Reg } from '../isa';
 export interface PipelineConfig {
   /** EX/MEM -> EX and MEM/WB -> EX forwarding. */
   forwarding: boolean;
-  /** Where branches and jr are resolved. Only 'ID' (the steering default) exists in the MVP (R8.14). */
-  branchResolution: 'ID';
+  /**
+   * Where branches, j/jal and jr are decided. 'ID' is the steering default (1 flushed instruction,
+   * branch operands read in ID). 'MEM' is the textbook alternative that mips-subset.md asks to
+   * offer as a setting: 3 flushed instructions, and branch operands are read in EX like an ALU
+   * instruction (no branch-data stalls beyond normal EX forwarding).
+   */
+  branchResolution: 'ID' | 'MEM';
 }
 
+/** Instructions flushed by a taken branch or jump (mips-subset.md: 1 when decided in ID). */
+export const FLUSH_PENALTY: Readonly<Record<PipelineConfig['branchResolution'], number>> = { ID: 1, MEM: 3 };
 export const DEFAULT_CONFIG: PipelineConfig = { forwarding: true, branchResolution: 'ID' };
 
 export type Stage = 'IF' | 'ID' | 'EX' | 'MEM' | 'WB';

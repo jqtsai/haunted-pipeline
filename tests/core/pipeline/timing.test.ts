@@ -149,3 +149,45 @@ describe('totals', () => {
     expect(simulatePipeline([], ON)).toMatchObject({ totalCycles: 0, instructions: 0, hazards: [] });
   });
 });
+// v2 R6: branches decided in MEM (the textbook alternative that mips-subset.md asks to offer as a setting).
+describe('branch decided in MEM', () => {
+  const MEM_ON = { forwarding: true, branchResolution: 'MEM' } as const;
+  const MEM_OFF = { forwarding: false, branchResolution: 'MEM' } as const;
+  const memPipe = (src: string, forwarding = true) => simulatePipeline(runSource(src).trace, forwarding ? MEM_ON : MEM_OFF);
+  it('a taken branch flushes 3 instructions: 3 flush cells, base advances by 3', () => {
+    const src = 'beq $zero, $zero, L\nnop\nL: nop';
+    const id = pipe(src, true);
+    const mem = memPipe(src);
+    expect(hz(id)).toEqual([['control', null, 1, 1, 3]]);
+    expect(hz(mem)).toEqual([['control', null, 3, 1, 3]]);
+    expect(mem.flushCycles).toBe(3);
+    expect(mem.totalCycles).toBe(id.totalCycles + 2);
+    expect(mem.totalCycles).toBe(2 + 4 + 3);
+    // Row 1 (the branch target): branch is in ID at cycle 2, so flush cells at 2, 3, 4 and IF at 5.
+    expect(stage(mem, 1)).toBe('2:flush 3:flush 4:flush 5:IF 6:ID 7:EX 8:MEM 9:WB');
+  });
+  it('j, jal and jr flush 3 instructions as well', () => {
+    expect(memPipe('j L\nnop\nL: nop').flushCycles).toBe(3);
+    expect(memPipe('main: jal f\nj end\nf: jr $ra\nend: nop').flushCycles).toBe(9);
+  });
+  it('not taken costs nothing', () => {
+    expect(memPipe('bne $zero, $zero, L\nL: nop').hazards).toEqual([]);
+  });
+  it('a branch reads in EX: no branch-data stall after an ALU result, with forwarding', () => {
+    const src = 'addiu $t0, $zero, 1\nbeq $t0, $zero, L\nL: nop';
+    expect(hz(pipe(src, true))).toEqual([['branch-data', 8, 1, 1, 2]]);
+    expect(memPipe(src).hazards).toEqual([]);
+  });
+  it('a branch right after a load is a normal load-use stall of 1 with forwarding', () => {
+    const r = memPipe('lw $t0, 0($sp)\nbne $t0, $zero, L\nL: nop');
+    expect(hz(r)).toEqual([['load-use', 8, 1, 1, 2]]);
+  });
+  it('without forwarding the normal wait applies (2 after an ALU result)', () => {
+    const r = memPipe('addiu $t0, $zero, 1\nbeq $t0, $zero, L\nL: nop', false);
+    expect(hz(r)).toEqual([['raw', 8, 2, 1, 2]]);
+  });
+  it('records forwarding as EX/MEM -> EX for the branch', () => {
+    const r = memPipe('addiu $t0, $zero, 1\nbeq $t0, $zero, L\nL: nop');
+    expect(r.rows[1]!.forwards.map((f) => f.path)).toEqual(['EX/MEM -> EX']);
+  });
+});

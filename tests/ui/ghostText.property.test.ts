@@ -24,7 +24,7 @@ const hazardArb: fc.Arbitrary<Hazard> = fc
     producerSeq: fc.nat(),
     consumerSeq: fc.nat(),
   })
-  .map((h) => (h.kind === 'control' ? { ...h, register: null, cyclesLost: 1, wouldForwardingFix: false } : h));
+  .map((h) => (h.kind === 'control' ? { ...h, register: null, cyclesLost: h.cyclesLost === 1 ? 1 : 3, wouldForwardingFix: false } : h));
 
 function expectedSubject(h: Hazard): string {
   if (h.kind === 'control') {
@@ -74,8 +74,10 @@ describe('P19: ghost sentences', () => {
 
   it('for every hazard the pipeline produces on generated programs', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 40 }), fc.boolean(), (src, fwd) => {
-      const cfg = { forwarding: fwd, branchResolution: 'ID' } as const;
-      for (const h of simulatePipeline(runSource(src).trace, cfg).hazards) check(h, fwd);
+      for (const branchResolution of ['ID', 'MEM'] as const) {
+        const cfg = { forwarding: fwd, branchResolution };
+        for (const h of simulatePipeline(runSource(src).trace, cfg).hazards) check(h, fwd);
+      }
     }), { numRuns: 100 });
   });
 
@@ -89,6 +91,8 @@ describe('P19: ghost sentences', () => {
       .toBe('Branch data hazard: The jr on line 9 needs $ra from line 8 to know where to jump in ID, so the pipeline waited 2 cycles.');
     expect(ghostText({ ...base, kind: 'control', producerLine: 9, consumerLine: 4, register: null, producerOp: 'bne', consumerOp: 'add', cyclesLost: 1, wouldForwardingFix: false }, { forwarding: true }))
       .toBe('Control hazard: The branch on line 9 was taken, so the instruction fetched after it was thrown away (1 cycle lost) and execution continued at line 4.');
+    expect(ghostText({ ...base, kind: 'control', producerLine: 9, consumerLine: 4, register: null, producerOp: 'bne', consumerOp: 'add', cyclesLost: 3, wouldForwardingFix: false }, { forwarding: true }))
+      .toBe('Control hazard: The branch on line 9 was taken, so the 3 instructions fetched after it were thrown away (3 cycles lost) and execution continued at line 4.');
     expect(consumerName('syscall', 3)).toBe('the syscall on line 3');
   });
 });

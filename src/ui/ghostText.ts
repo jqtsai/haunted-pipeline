@@ -79,7 +79,7 @@ export function ghostText(h: Hazard, config: { forwarding: boolean }): string {
     case 'control': {
       const t = cap(transferName(h.producerOp, h.producerLine));
       const what = BRANCHES.has(h.producerOp) ? 'was taken' : 'changed the PC';
-      return `${label}: ${t} ${what}, so the instruction fetched after it was thrown away (${lost} lost) and execution continued at line ${h.consumerLine}.`;
+      return `${label}: ${t} ${what}, so ${h.cyclesLost === 1 ? 'the instruction fetched after it was' : `the ${h.cyclesLost} instructions fetched after it were`} thrown away (${lost} lost) and execution continued at line ${h.consumerLine}.`;
     }
   }
 }

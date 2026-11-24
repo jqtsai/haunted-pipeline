@@ -47,6 +47,9 @@ describe('V3: forward records', () => {
   it('exist only with forwarding on; match the cycle gap; cover every early read', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 60 }), (src) => {
       const trace = runSource(src).trace;
+      for (const mode of ['ID', 'MEM'] as const) {
+      const OFF = { forwarding: false, branchResolution: mode } as const;
+      const ON = { forwarding: true, branchResolution: mode } as const;
       const off = simulatePipeline(trace, OFF);
       expect(off.rows.every((r) => r.forwards.length === 0)).toBe(true);
       const on = simulatePipeline(trace, ON);
@@ -66,10 +69,14 @@ describe('V3: forward records', () => {
           expect(u.cycle).toBe(readCycle);
           if (u.path.startsWith('EX/MEM')) expect(readCycle).toBe(cycleOf(on, u.producerSeq, 'MEM'));
           else expect(readCycle).toBe(cycleOf(on, u.producerSeq, 'WB'));
-          if (u.path.endsWith('ID')) expect(e.readStage).toBe('ID');
+          if (u.path.endsWith('ID')) {
+            expect(e.readStage).toBe('ID');
+            expect(mode).toBe('ID');
+          }
         }
         for (const w of e.writes) lastWriter.set(w, i);
       });
+      }
     }), { numRuns: 200 });
   });
 });

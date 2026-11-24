@@ -10,8 +10,10 @@ import { HI, LO } from '../../../src/core/isa';
 import { arbProgram } from '../../helpers/arbProgram';
 import { runSource } from '../../helpers/run';
 
-const ON = { forwarding: true, branchResolution: 'ID' } as const;
-const OFF = { forwarding: false, branchResolution: 'ID' } as const;
+// v2 R6 (V6): every property below runs with branches decided in ID (default) and in MEM.
+describe.each(['ID', 'MEM'] as const)('branch decided in %s', (mode) => {
+const ON = { forwarding: true, branchResolution: mode } as const;
+const OFF = { forwarding: false, branchResolution: mode } as const;
 const programs = fc.oneof(arbProgram({ maxItems: 60 }), arbProgram({ unsafe: true, maxItems: 60 }));
 
 describe('P13: cycle total formula', () => {
@@ -50,7 +52,8 @@ describe('P15: stall bounds', () => {
       for (const cfg of [ON, OFF]) {
         for (const h of simulatePipeline(trace, cfg).hazards) {
           if (h.kind === 'control') continue;
-          const stage = trace[h.consumerSeq]!.readStage;
+          // With MEM resolution branches and jr read in EX like any ALU instruction.
+          const stage = mode === 'MEM' ? 'EX' : trace[h.consumerSeq]!.readStage;
           const max = !cfg.forwarding ? 2 : stage === 'EX' ? 1 : 2;
           expect(h.cyclesLost).toBeGreaterThanOrEqual(1);
           expect(h.cyclesLost).toBeLessThanOrEqual(max);
@@ -109,4 +112,5 @@ describe('P27: HI/LO hazards and syscall reads', () => {
       expect(r.hazards.filter((h) => h.consumerOp === 'syscall')).toEqual([]);
     }), { numRuns: 300 });
   });
+});
 });

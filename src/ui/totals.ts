@@ -23,6 +23,29 @@ export function createForwardingSwitch(mount: HTMLElement, toggle: () => void): 
   };
 }
 
+/**
+ * "Branch decided in: ID (default) / MEM" (v2 R6). A native select, so it is keyboard operable
+ * and announced with its label.
+ */
+export function createBranchSelect(
+  mount: HTMLElement,
+  change: (value: 'ID' | 'MEM') => void,
+): { render(value: 'ID' | 'MEM'): void } {
+  const select = h('select', { id: 'branch-select', 'aria-describedby': 'branch-help' },
+    h('option', { value: 'ID' }, 'ID (default)'),
+    h('option', { value: 'MEM' }, 'MEM'));
+  select.addEventListener('change', () => change(select.value === 'MEM' ? 'MEM' : 'ID'));
+  mount.append(
+    h('span', { class: 'switch' }, h('label', { for: 'branch-select' }, 'Branch decided in'), select),
+    h('span', { id: 'branch-help', class: 'note' },
+      'ID: 1 flushed instruction on a taken branch or jump. MEM: 3 flushed instructions, and branches read their registers in EX.'));
+  return {
+    render(value) {
+      select.value = value;
+    },
+  };
+}
+
 export interface TotalsView {
   on: PipelineResult | null;
   off: PipelineResult | null;

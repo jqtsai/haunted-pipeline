@@ -7,7 +7,8 @@ import { simulatePipeline, staticAccess } from '../../../src/core/pipeline';
 import { Machine } from '../../../src/core/cpu/machine';
 import { arbProgram } from '../../helpers/arbProgram';
 import { assembleOk, machineState } from '../../helpers/run';
-import { moveLineAfter, ON, suggestionsFor } from '../../helpers/coach';
+import { moveLineAfter, suggestionsFor } from '../../helpers/coach';
+import type { PipelineConfig } from '../../../src/core/pipeline';
 
 const sorted = (xs: readonly number[]) => [...xs].sort((a, b) => a - b);
 
@@ -53,12 +54,13 @@ const arbLoop = fc.tuple(fc.array(fc.integer({ min: -1000, max: 1000 }), { minLe
   ].join('\n'));
 
 describe('V5: applying a suggestion', () => {
-  function check(src: string): number {
+  function check(src: string, mode: PipelineConfig['branchResolution']): number {
+    const ON = { forwarding: true, branchResolution: mode } as const;
     const before = new Machine(assembleOk(src));
     before.run();
     const cyclesBefore = simulatePipeline(before.trace, ON).totalCycles;
     let n = 0;
-    for (const { suggestion } of suggestionsFor(src)) {
+    for (const { suggestion } of suggestionsFor(src, ON)) {
       if (suggestion === null) continue;
       n += 1;
       const moved = moveLineAfter(src, suggestion.moveLine, suggestion.afterLine);
@@ -72,13 +74,14 @@ describe('V5: applying a suggestion', () => {
   it('keeps the final state and saves at least 1 cycle (load-heavy loops)', () => {
     let suggested = 0;
     fc.assert(fc.property(arbLoop, (src) => {
-      suggested += check(src);
+      suggested += check(src, 'ID') + check(src, 'MEM');
     }), { numRuns: 500 });
     expect(suggested).toBeGreaterThan(20);
   });
   it('keeps the final state and saves at least 1 cycle (general programs, branches, calls)', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 60 }), (src) => {
-      check(src);
+      check(src, 'ID');
+      check(src, 'MEM');
     }), { numRuns: 500 });
   });
 });
