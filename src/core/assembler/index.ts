@@ -4,13 +4,14 @@
 // never crash on bad input. assemble() returns a Program or a non-empty error list, never both (R1.1),
 // and never throws (R3.4).
 //
-// Passes so far: parse (task 3), data layout (task 4). Pseudo expansion and label
-// resolution are added in tasks 5-6.
+// Passes so far: parse (task 3), data layout (task 4), expansion (task 5). Label
+// resolution and the text segment are added in task 6.
 
 import type { Instr } from '../isa';
 import { layout } from './directives';
 import { asmError, finalizeErrors, quote, type AsmError } from './errors';
 import { parse } from './parser';
+import { expand, type InstrTemplate } from './pseudo';
 
 export type { AsmError } from './errors';
 
@@ -50,6 +51,14 @@ export function assemble(source: string): AsmResult {
       bytes[f.offset + 1] = (addr >>> 8) & 0xff;
       bytes[f.offset + 2] = (addr >>> 16) & 0xff;
       bytes[f.offset + 3] = (addr >>> 24) & 0xff;
+    }
+
+    const templates: InstrTemplate[] = [];
+    for (const item of laid.textItems) {
+      if (item.kind !== 'instr') continue;
+      const r = expand(item);
+      if (r.ok) templates.push(...r.templates);
+      else errors.push(r.error);
     }
 
     if (errors.length > 0) return { ok: false, errors: finalizeErrors(errors) };

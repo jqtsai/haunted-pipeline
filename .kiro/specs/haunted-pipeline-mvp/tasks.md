@@ -44,13 +44,13 @@ Conventions for every task:
   - [x] 4.3 **PBT (P3):** for arbitrary int32 lists, `.word` bytes equal the little-endian bytes of each value; `.asciiz` occupies length + 1 bytes ending in 0; `.align n` leaves the next address a multiple of 2^n.
     - _Requirements: 1.10_
 
-- [ ] 5. Assembler: pseudo-instruction expansion
-  - [ ] 5.1 Implement `pseudo.ts` as a table (see `design.md` §4), tagging every expansion with the source line and `fromPseudo` text. Cover `li`, `la`, `move`, `b`, `nop`, `beqz`, `bnez`, `blt/bgt/ble/bge` (register and immediate second operand), and three-operand `div`/`rem`. `la` and 32-bit `li` use `lui $at,hi` + `ori rd,$at,lo`. Expand bare `lw/sw/lb/lbu/sb label` and `label($reg)` with the `hi + 1` adjustment when the signed low half is negative.
+- [x] 5. Assembler: pseudo-instruction expansion
+  - [x] 5.1 Implement `pseudo.ts` as a table (see `design.md` §4), tagging every expansion with the source line and `fromPseudo` text. Cover `li`, `la`, `move`, `b`, `nop`, `beqz`, `bnez`, `blt/bgt/ble/bge` (register and immediate second operand), and three-operand `div`/`rem`. `la` and 32-bit `li` use `lui $at,hi` + `ori rd,$at,lo`. Expand bare `lw/sw/lb/lbu/sb label` and `label($reg)` with the `hi + 1` adjustment when the signed low half is negative.
     - Cite the "Pseudo-instructions" rule.
     - _Requirements: 1.7, 1.7a, 2.1..2.10_
-  - [ ] 5.2 Unit tests: exact expansion for every pseudo, the three `li` size cases (signed16, unsigned16, 32-bit using `$at`), `la` using `$at`, immediate-operand branches for 16-bit and 32-bit immediates, `div`/`rem` expansion, and `lw rt,label` for a label whose low half is `0x7fff`, `0x8000` and `0xffff`.
+  - [x] 5.2 Unit tests: exact expansion for every pseudo, the three `li` size cases (signed16, unsigned16, 32-bit using `$at`), `la` using `$at`, immediate-operand branches for 16-bit and 32-bit immediates, `div`/`rem` expansion, and `lw rt,label` for a label whose low half is `0x7fff`, `0x8000` and `0xffff`.
     - _Requirements: 1.7a, 2.4, 2.5, 2.6, 2.8, 2.9, 2.10_
-  - [ ] 5.3 **PBT (P23, assembler level):** for any data-segment address in the 64 KB area `0x10010000..0x1001ffff`, the emitted `hi` and `lo` satisfy `(hi << 16) + signExtend16(lo) = address`, with the `+1` adjustment applied exactly when bit 15 of the address is set.
+  - [x] 5.3 **PBT (P23, assembler level):** for any data-segment address in the 64 KB area `0x10010000..0x1001ffff`, the emitted `hi` and `lo` satisfy `(hi << 16) + signExtend16(lo) = address`, with the `+1` adjustment applied exactly when bit 15 of the address is set.
     - _Requirements: 1.7a_
 
 - [ ] 6. Assembler: label resolution, entry point, errors
