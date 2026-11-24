@@ -22,9 +22,9 @@ Conventions for every task:
   - [x] 4.1 `src/cli/report.ts`, `src/cli/main.ts`, `scripts/build-tools.mjs`, `bin/haunted-pipeline.mjs`.
   - [x] 4.2 Tests on fixtures and error cases; **PBT (C1, C2)**.
   - _Requirements: 3_
-- [ ] 5. MCP server
-  - [ ] 5.1 `src/mcp/server.ts` -> `mcp/server.mjs`.
-  - [ ] 5.2 Test: start the server, list tools, call `run_program` on loop-sum.
+- [x] 5. MCP server
+  - [x] 5.1 `src/mcp/server.ts` -> `mcp/server.mjs`.
+  - [x] 5.2 Test: start the server, list tools, call `run_program` on loop-sum.
   - _Requirements: 4_
 - [ ] 6. Steering and hook
   - `.kiro/steering/accessibility.md`, `.kiro/hooks/e2e-on-save.json`.

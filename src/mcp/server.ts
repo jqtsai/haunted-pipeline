@@ -1,1 +1,53 @@
-console.log("stub")
+// MCP server over stdio (v3 R4). Tools: assemble, run_program, explain_hazards.
+// Built on src/core through src/cli/report.ts; bundled with the official SDK into mcp/server.mjs.
+// Nothing is written to disk and nothing touches the network.
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+import { parseIntegers } from '../ui/parseInput';
+import { analyse, assembleOnly } from '../cli/report';
+const options = {
+  source: z.string().describe('MIPS assembly source text'),
+  input: z.union([z.string(), z.array(z.number().int())]).optional().describe('Integers for syscall 5, as "1 2 3" or [1, 2, 3]'),
+  forwarding: z.boolean().optional().describe('Forwarding on (default true)'),
+  branch: z.enum(['ID', 'MEM']).optional().describe('Where branches and jumps are decided (default ID)'),
+};
+type Args = { source: string; input?: string | number[]; forwarding?: boolean; branch?: 'ID' | 'MEM' };
+const json = (value: unknown, isError = false) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }], isError });
+function run(a: Args) {
+  let input: number[] = [];
+  if (typeof a.input === 'string') {
+    if (a.input.trim() !== '') {
+      const p = parseIntegers(a.input);
+      if (!p.ok) return { bad: p.message } as const;
+      input = p.values;
+    }
+  } else if (a.input !== undefined) input = a.input;
+  return { report: analyse(a.source, { input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID' }) } as const;
+}
+export function createServer(): McpServer {
+  const server = new McpServer({ name: 'haunted-pipeline', version: '0.1.0' });
+  server.registerTool('assemble', {
+    description: 'Assemble MIPS source. Returns instruction count, data size and labels, or errors with line and column.',
+    inputSchema: { source: options.source },
+  }, async ({ source }) => json(assembleOnly(source)));
+  server.registerTool('run_program', {
+    description: 'Assemble and run a MIPS program on the 5-stage pipeline model. Returns console output, outcome, cycle totals and grouped hazards (ghosts).',
+    inputSchema: options,
+  }, async (a) => {
+    const r = run(a);
+    return 'bad' in r ? json({ error: r.bad }, true) : json(r.report);
+  });
+  server.registerTool('explain_hazards', {
+    description: 'Run a MIPS program and explain each group of pipeline hazards in one sentence (source lines, register, cycles lost, whether forwarding fixes it).',
+    inputSchema: options,
+  }, async (a) => {
+    const r = run(a);
+    if ('bad' in r) return json({ error: r.bad }, true);
+    const { outcome, settings, errors, runtimeError, totals, ghosts } = r.report;
+    return json({ outcome, settings, errors, runtimeError, totals, ghosts });
+  });
+  return server;
+}
+const server = createServer();
+await server.connect(new StdioServerTransport());
