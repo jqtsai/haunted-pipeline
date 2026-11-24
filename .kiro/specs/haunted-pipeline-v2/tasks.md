@@ -1,0 +1,58 @@
+# Implementation Plan: Haunted Pipeline v2
+Conventions for every task:
+- One commit per top-level task. Each leaves `npm test` and `npm run build` green. Never push.
+- Modules that implement an ISA or pipeline rule cite the rule from `mips-subset.md` in a comment.
+- Property-based tests (fast-check) are written in the same task as the code. They are marked **PBT** and carry the property id from `design.md` §10.
+- `src/core` stays free of DOM code (the purity test must stay green).
+- Sub-tasks marked `*` are optional (jsdom UI tests, screenshots) and are skipped.
+- Priority order follows the review.
+## Tasks
+- [ ] 1. Acceptance record
+  - Reconstruct `docs/acceptance.md` from git history and the test suite: entries for tasks 7, 12, 15 and 25 (tasks covered, test and property counts, build result, gaps), and a "How Kiro was used" section (specs, steering, the two hooks, property tests, one real bug or "none found").
+  - _Requirements: 1_
+- [ ] 2. Ghost list grouping
+  - [ ] 2.1 `src/ui/hazardGroups.ts` and the grouped list with "xN" and per-instance previous/next buttons.
+  - [ ] 2.2 **PBT (V1):** sum of group counts equals the hazard count; indices partition the hazards; groups ordered by first occurrence.
+  - _Requirements: 2_
+- [ ] 3. Floating-point error
+  - [ ] 3.1 `src/core/assembler/fp.ts` and the parser hook: one error per line, "Floating point is not supported in this simulator".
+  - [ ] 3.2 Unit tests (`l.d`, `$f12`, `add.d`, `$fp` is fine, label before an FP line) and **PBT (V2)**.
+  - _Requirements: 3_
+- [ ] 4. Checkpoint: fixes
+  - Run `npm test` and `npm run build`. Add a v2 entry for tasks 1 to 3 to `docs/acceptance.md`.
+- [ ] 5. Forwarding paths
+  - [ ] 5.1 `RowTiming.forwards` in `types.ts` and `timing.ts`; render the path and a small arrow in the consumer's cell in `timeline.ts`.
+  - [ ] 5.2 Unit tests for each path and **PBT (V3)**.
+  - _Requirements: 4_
+- [ ] 6. Exorcism coach
+  - [ ] 6.1 `src/core/pipeline/coach.ts` (`staticAccess`, `suggestExorcism`) and the hint line in the ghost list.
+  - [ ] 6.2 Unit tests (movable, blocked by dependence, label, branch, store/load, pseudo line) and **PBT (V4, V5)**.
+  - _Requirements: 5_
+- [ ] 7. Branch resolution setting
+  - [ ] 7.1 `branchResolution: 'ID' | 'MEM'` in `timing.ts` and `hazards.ts`; the selector in the controls; the ghost sentence for 3 flushed instructions.
+  - [ ] 7.2 Run every existing pipeline property for both settings (**V6**) and add MEM unit tests.
+  - _Requirements: 6_
+- [ ] 8. Exorcism challenges
+  - [ ] 8.1 `challenges.ts`, `challengeCheck.ts`, `progress.ts`, the panel and `index.html` section.
+  - [ ] 8.2 Test that every level fails at start and passes with its reference solution (**V9**); progress storage tests (corrupt JSON, storage that throws).
+  - _Requirements: 7_
+- [ ] 9. Checkpoint: teaching features
+  - Run `npm test` and `npm run build`. Add a v2 entry for tasks 5 to 8 to `docs/acceptance.md`.
+- [ ] 10. Share link
+  - [ ] 10.1 `src/ui/share.ts`, the "Share link" button and hash loading in `main.ts`.
+  - [ ] 10.2 **PBT (V7):** round trip for any string up to 200 KB; decode limits and bad input.
+  - _Requirements: 8_
+- [ ] 11. SVG export
+  - [ ] 11.1 `src/ui/timelineSvg.ts` and the download button.
+  - [ ] 11.2 **PBT (V8):** output is well-formed XML; unit tests for rows, stall, flush, ghost and forwarding labels.
+  - _Requirements: 9_
+- [ ] 12. Visual polish
+  - [ ] 12.1 Ghost arrive, float and fade animations (reduced-motion safe), header illustration, 375 px layout.
+  - [ ] 12.2 Re-run the contrast property test; add any new pairs.
+  - [ ]* 12.3 Headless screenshots at 375 px and 1280 px for `docs/`.
+  - _Requirements: 10_
+- [ ] 13. README
+  - "Why this exists", "Limitations", a guide to the new features, and updated pipeline conventions.
+  - _Requirements: 11_
+- [ ] 14. Final checkpoint
+  - Clean `npm ci`, `npm test`, `npm run build`. Update `docs/acceptance.md` with the final v2 entry and the final counts and JS size.
