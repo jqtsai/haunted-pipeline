@@ -20,11 +20,11 @@ Conventions for every task:
   - Add one smoke test so `npm test` is non-empty.
   - _Requirements: 14.1, 14.5, 14.6, 14.7, 14.8_
 
-- [ ] 2. ISA tables and shared types
-  - [ ] 2.1 Write `src/core/isa.ts`: `Op`, `Instr`, register name/number table (`$zero`..`$ra`, `$0`..`$31`), the `HI = 32` and `LO = 33` register ids, instruction formats and operand shapes for every real instruction, including `mult`, `multu`, `div`, `divu`, `mfhi`, `mflo`, `mul`, `blez`, `bgtz`, `bltz`, `bgez`.
+- [x] 2. ISA tables and shared types
+  - [x] 2.1 Write `src/core/isa.ts`: `Op`, `Instr`, register name/number table (`$zero`..`$ra`, `$0`..`$31`), the `HI = 32` and `LO = 33` register ids, instruction formats and operand shapes for every real instruction, including `mult`, `multu`, `div`, `divu`, `mfhi`, `mflo`, `mul`, `blez`, `bgtz`, `bltz`, `bgez`.
     - Cite the "Real instructions" rule from `mips-subset.md`.
     - _Requirements: 1.5, 1.6, 4.11_
-  - [ ] 2.2 Unit tests: every register name and number maps to the expected index; unknown names return nothing; every mnemonic in the steering "Real instructions" list has an operand shape.
+  - [x] 2.2 Unit tests: every register name and number maps to the expected index; unknown names return nothing; every mnemonic in the steering "Real instructions" list has an operand shape.
     - _Requirements: 1.5, 1.6_
 
 - [ ] 3. Assembler: lexer and parser
