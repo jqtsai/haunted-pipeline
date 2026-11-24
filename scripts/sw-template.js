@@ -18,9 +18,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin + BASE)) return;
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => {
       if (hit) return hit;
-      if (req.mode === 'navigate') return caches.match(BASE + 'index.html').then((page) => page || fetch(event.request));
+      if (req.mode === 'navigate') return caches.match(BASE + 'index.html', { ignoreVary: true }).then((page) => page || fetch(event.request));
       return fetch(event.request);
     }),
   );
