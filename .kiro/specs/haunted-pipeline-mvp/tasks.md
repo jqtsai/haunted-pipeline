@@ -100,11 +100,11 @@ Conventions for every task:
   - [x] 9.7 **PBT (P24, CPU level):** run `mult`, `multu`, `mul`, `div`, `divu`, `mfhi`, `mflo` and the three-operand `div`/`rem` pseudos on random operands against a BigInt reference, checking `rd`, HI and LO. Unit tests: divide by zero stops with a "divide by zero" error naming the line (the pseudo's line when expanded) and leaves HI, LO and registers unchanged; `mul` also sets HI and LO; trace `reads`/`writes` contain ids 32 and 33 where expected.
     - _Requirements: 4.11..4.16_
 
-- [ ] 10. Functional simulator: syscalls and console
-  - [ ] 10.1 Implement `syscalls.ts`: services 1, 4, 5, 10, 11, the input queue, `awaiting-input` state, unsupported-service error, string cap.
+- [x] 10. Functional simulator: syscalls and console
+  - [x] 10.1 Implement `syscalls.ts`: services 1, 4, 5, 10, 11, the input queue, `awaiting-input` state, unsupported-service error, string cap.
     - Cite the "syscall" rule.
     - _Requirements: 7.1..7.8_
-  - [ ] 10.2 Unit tests: each service, resume after input, invalid service number, and `syscall` trace entry reads (`$v0`, plus `$a0` for 1, 4, 11) with `readStage` `'EX'`.
+  - [x] 10.2 Unit tests: each service, resume after input, invalid service number, and `syscall` trace entry reads (`$v0`, plus `$a0` for 1, 4, 11) with `readStage` `'EX'`.
     - _Requirements: 7.1..7.8_
 
 - [ ] 11. Functional simulator: Machine control
