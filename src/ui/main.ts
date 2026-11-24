@@ -11,10 +11,12 @@ import { ghostSprite } from './ghosts';
 import { byId, h } from './dom';
 import { DEFAULT_EXAMPLE_ID, EXAMPLES, findExample } from '../examples';
 import { CHALLENGES } from '../examples/challenges';
+import { registerServiceWorker } from './pwa';
 import { createFileControls } from './fileButtons';
 import { createTour, type TourHost } from './tour/tour';
 
 applyTokens(document.documentElement);
+registerServiceWorker();
 byId('brand-ghost').append(ghostSprite('decorative'));
 
 const hintFor = (title: string): string =>

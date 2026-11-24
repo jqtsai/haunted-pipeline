@@ -34,9 +34,9 @@ Conventions for every task:
 - [x] 8. Open and save files
   - [x] 8.1 `files.ts`, `fileButtons.ts`, drop target; **PBT (F1)**.
   - _Requirements: 6_
-- [ ] 9. Installable offline app
-  - [ ] 9.1 Manifest, icons, `sw-template.js`, Vite plugin, registration.
-  - [ ] 9.2 Base-path test; **PBT (P1)**; update the no-network scan.
+- [x] 9. Installable offline app
+  - [x] 9.1 Manifest, icons, `sw-template.js`, Vite plugin, registration.
+  - [x] 9.2 Base-path test; **PBT (P1)**; update the no-network scan.
   - _Requirements: 7_
 - [ ] 10. Traditional Chinese UI
   - [ ] 10.1 Catalogue and switch; convert UI modules, ghost sentences, coach, challenges, examples, tour.

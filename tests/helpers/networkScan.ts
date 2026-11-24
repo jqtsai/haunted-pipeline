@@ -20,7 +20,13 @@ const RULES: readonly [string, RegExp][] = [
   ['import-url', /\bimport\s*\(\s*['"`]https?:/g],
 ];
 
-export function scanForNetwork(file: string, text: string): Finding[] {
+/**
+ * The service worker (v3 R7) may call fetch(event.request): a same-origin cache miss, restricted
+ * by its own fetch handler to URLs under the site base. Nothing else is allowed in any file.
+ */
+export const SW_ALLOWED_FETCH = 'fetch(event.request)';
+export function scanForNetwork(file: string, rawText: string): Finding[] {
+  const text = /(^|\/)sw\.js$/.test(file) ? rawText.split(SW_ALLOWED_FETCH).join('') : rawText;
   const findings: Finding[] = [];
   for (const [rule, re] of RULES) {
     for (const m of text.matchAll(re)) {

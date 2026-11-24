@@ -20,6 +20,10 @@ describe('network scanner', () => {
     expect(scanForNetwork('a.js', 'navigator.sendBeacon(u)')).not.toEqual([]);
     expect(scanForNetwork('a.js', 'import("https://esm.sh/x")')).not.toEqual([]);
     // A method that happens to be called fetch is not a request.
+    // Only the service worker may call fetch(event.request).
+    expect(scanForNetwork('/sw.js', 'return fetch(event.request);')).toEqual([]);
+    expect(scanForNetwork('/sw.js', 'fetch("/x")')).not.toEqual([]);
+    expect(scanForNetwork('/assets/index.js', 'fetch(event.request)')).not.toEqual([]);
     expect(scanForNetwork('a.js', 'this.fetch(pc); obj.fetch(1)')).toEqual([]);
   });
 });
@@ -30,7 +34,7 @@ describe('built site', () => {
 
   beforeAll(async () => {
     dir = mkdtempSync(join(tmpdir(), 'haunted-pipeline-dist-'));
-    await build({ logLevel: 'silent', build: { outDir: dir, emptyOutDir: true } });
+    await build({ mode: 'production', logLevel: 'silent', build: { outDir: dir, emptyOutDir: true } });
     const walk = (d: string): void => {
       for (const f of readdirSync(d)) {
         const p = join(d, f);
@@ -53,7 +57,7 @@ describe('built site', () => {
 
   it('contains no external URLs or network APIs', () => {
     const findings = files
-      .filter((f) => /\.(html|js|css|svg|json|txt)$/.test(f))
+      .filter((f) => /\.(html|js|css|svg|json|txt|webmanifest)$/.test(f))
       .flatMap((f) => scanForNetwork(f.slice(dir.length), readFileSync(f, 'utf8')));
     expect(findings).toEqual([]);
   });
