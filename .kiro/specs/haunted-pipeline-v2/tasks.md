@@ -18,7 +18,7 @@ Conventions for every task:
   - [x] 3.1 `src/core/assembler/fp.ts` and the parser hook: one error per line, "Floating point is not supported in this simulator".
   - [x] 3.2 Unit tests (`l.d`, `$f12`, `add.d`, `$fp` is fine, label before an FP line) and **PBT (V2)**.
   - _Requirements: 3_
-- [ ] 4. Checkpoint: fixes
+- [x] 4. Checkpoint: fixes
   - Run `npm test` and `npm run build`. Add a v2 entry for tasks 1 to 3 to `docs/acceptance.md`.
 - [ ] 5. Forwarding paths
   - [ ] 5.1 `RowTiming.forwards` in `types.ts` and `timing.ts`; render the path and a small arrow in the consumer's cell in `timeline.ts`.

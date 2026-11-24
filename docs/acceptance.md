@@ -33,6 +33,14 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
   - `mult`, `div` and `mul` are single-cycle in EX, a documented simplification.
   - The ghost list repeated identical ghosts (fixed in v2).
 
+## v2 (spec `haunted-pipeline-v2`)
+
+### Checkpoint, task 4: fixes
+- **Tasks covered:** 1 (this file), 2 (ghost list grouping), 3 (floating-point error).
+- **Tests:** 35 test files, 324 tests, 65 properties. New: grouping (V1: counts add up, indices partition the hazards, first-occurrence order) and floating point (V2: one error per FP line, `$fp` is not FP, never throws).
+- **Build:** passes. JS 63.09 kB (21.84 kB gzip).
+- **Gaps:** syscalls 3 and 7 (print float, print double) are runtime syscalls and are still reported as an unsupported service at run time, not at assembly time. `.float` and `.double` directives are not given the FP message.
+
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks) and `haunted-pipeline-v2`. Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.
