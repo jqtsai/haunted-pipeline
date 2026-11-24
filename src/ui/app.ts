@@ -22,6 +22,7 @@ import { ghostText } from './ghostText';
 import { createTimeline } from './timeline';
 import { createHazardList } from './hazardList';
 import { pageCountOf, pageOfRow } from './timelinePage';
+import { createForwardingSwitch, createTotals } from './totals';
 import { Runner } from './runner';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
@@ -60,6 +61,7 @@ export function mountApp(initialSource: string): App {
     selected: null,
   });
   let runner: Runner | null = null;
+  let lastSummary: string | null = null;
 
   // simulatePipeline is pure, so results are cached per machine and trace length.
   let cache: { machine: Machine; length: number; on: PipelineResult; off: PipelineResult } | null = null;
@@ -184,6 +186,9 @@ export function mountApp(initialSource: string): App {
   function toggleForwarding(): void {
     // Hazard indices differ between the two settings, so the selection is cleared.
     store.set({ forwarding: !store.get().forwarding, selected: null });
+    const on = store.get().forwarding;
+    // R10.2: recomputed from the existing trace; the program is not run again.
+    announcer.status(`Forwarding ${on ? 'on' : 'off'}. ${lastSummary ?? ''}`.trim());
   }
 
   function currentResult(s: AppState = store.get()): PipelineResult | null {
@@ -240,6 +245,8 @@ export function mountApp(initialSource: string): App {
   const memoryPanel = createMemoryPanel(byId('memory-mount'));
   const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard });
   const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
+  const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
+  const totals = createTotals(byId('totals-mount'));
 
   bindShortcuts(document, {
     assemble: () => void doAssemble(),
@@ -279,7 +286,11 @@ export function mountApp(initialSource: string): App {
     renderErrors(errorsMount, s.errors, (e) => editor.revealLine(e.line, e.column));
     editor.setErrorLines(s.errors.map((e) => e.line));
     renderLight();
+    forwardingSwitch.render(s.forwarding);
     if (s.running) return; // the timeline is drawn when Run stops
+
+    const both = pipelines(s.machine);
+    lastSummary = totals.render({ on: both?.on ?? null, off: both?.off ?? null, forwarding: s.forwarding, finished: s.machine?.isStopped ?? false });
 
     const result = currentResult(s);
     const sentence = (hz: Hazard) => ghostText(hz, { forwarding: s.forwarding });

@@ -196,8 +196,8 @@ Conventions for every task:
   - [ ]* 20.3 jsdom tests: the timeline is a table with row and column headers; stall and flush cells have text; Previous/Next work by keyboard and the indicator updates; a result above 200 rows renders only 200 rows; ghost accessible name equals the sentence; decorative sprites are `aria-hidden`.
     - _Requirements: 11.1..11.4, 11.7, 11.8, 13.7_
 
-- [ ] 21. UI: forwarding toggle, totals and exorcism summary
-  - [ ] 21.1 Add the forwarding toggle (a labeled switch with visible on/off text) and the totals panel (total cycles, instructions, stalls, flushes, CPI, totals for both settings, difference, and the "exorcised N ghosts, saved M cycles" line). The toggle recomputes from the existing Trace without re-running.
+- [x] 21. UI: forwarding toggle, totals and exorcism summary
+  - [x] 21.1 Add the forwarding toggle (a labeled switch with visible on/off text) and the totals panel (total cycles, instructions, stalls, flushes, CPI, totals for both settings, difference, and the "exorcised N ghosts, saved M cycles" line). The toggle recomputes from the existing Trace without re-running.
     - _Requirements: 10.1..10.4, 13.6_
   - [ ]* 21.2 jsdom tests: toggling updates the timeline and totals and does not call `Machine.run`; both totals are shown; the summary matches the diff of the two runs.
     - _Requirements: 10.2, 10.4_
