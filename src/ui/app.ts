@@ -13,6 +13,10 @@ import { byId, plural } from './dom';
 import { createEditor, type Editor } from './editor';
 import { renderErrors } from './errorsList';
 import { createInputBox, type InputBox } from './inputBox';
+import { createRegistersPanel } from './registersPanel';
+import { createMemoryPanel } from './memoryPanel';
+import { createConsolePanel } from './consolePanel';
+import { SP } from '../core/isa';
 import { Runner } from './runner';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
@@ -179,6 +183,9 @@ export function mountApp(initialSource: string): App {
   const controls: Controls = createControls(byId('controls-mount'), { assemble: () => void doAssemble(), step, runOrPause: run, reset });
   const consoleMount = byId('console-mount');
   const inputBox: InputBox = createInputBox(consoleMount, submitInput);
+  const consolePanel = createConsolePanel(consoleMount);
+  const registersPanel = createRegistersPanel(byId('registers-mount'));
+  const memoryPanel = createMemoryPanel(byId('memory-mount'));
 
   bindShortcuts(document, {
     assemble: () => void doAssemble(),
@@ -203,6 +210,14 @@ export function mountApp(initialSource: string): App {
     });
     inputBox.render({ awaiting: m?.status === 'awaiting-input', pending: m?.pendingInput ?? 0 });
     editor.setCurrentLine(m === null ? null : m.isStopped ? (m.error?.line ?? null) : m.currentLine);
+    const snap = m?.snapshot() ?? null;
+    registersPanel.render({ regs: snap?.regs ?? null, pc: snap?.pc ?? null, changed: snap?.changedRegs ?? new Set() });
+    memoryPanel.render({
+      readByte: m === null ? null : (a) => m.memory.readByte(a),
+      changedBytes: snap?.changedBytes ?? new Set(),
+      sp: snap === null ? null : snap.regs[SP]! >>> 0,
+    });
+    consolePanel.render(m?.consoleChunks ?? null);
   }
 
   function render(): void {

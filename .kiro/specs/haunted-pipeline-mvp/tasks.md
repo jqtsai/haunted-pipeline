@@ -180,8 +180,8 @@ Conventions for every task:
   - [ ]* 18.2 jsdom tests: Tab order reaches every control, shortcuts trigger actions, disabled states follow Machine status, Run turns into Pause while running, editing the source invalidates the Machine, an invalid input shows its message and leaves state unchanged.
     - _Requirements: 5.6, 5.7, 5.8, 7.6, 13.4, 13.5_
 
-- [ ] 19. UI: registers, memory and console panels
-  - [ ] 19.1 Implement `registersPanel.ts` (name, number, signed/unsigned and hex, PC, HI, LO, "changed" text tag), `memoryPanel.ts` (address input, word and byte view, "little-endian" caption, changed-byte marker), `consolePanel.ts` (live region).
+- [x] 19. UI: registers, memory and console panels
+  - [x] 19.1 Implement `registersPanel.ts` (name, number, signed/unsigned and hex, PC, HI, LO, "changed" text tag), `memoryPanel.ts` (address input, word and byte view, "little-endian" caption, changed-byte marker), `consolePanel.ts` (live region).
     - _Requirements: 6.1..6.5, 7.9, 13.3_
   - [ ]* 19.2 jsdom tests: after a step, changed registers (including HI and LO after `mult`) carry the text tag; memory view follows the typed address; console output is in the live region.
     - _Requirements: 6.2, 6.4, 6.5, 7.9_
