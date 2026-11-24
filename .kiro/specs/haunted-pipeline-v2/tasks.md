@@ -32,9 +32,9 @@ Conventions for every task:
   - [x] 7.1 `branchResolution: 'ID' | 'MEM'` in `timing.ts` and `hazards.ts`; the selector in the controls; the ghost sentence for 3 flushed instructions.
   - [x] 7.2 Run every existing pipeline property for both settings (**V6**) and add MEM unit tests.
   - _Requirements: 6_
-- [ ] 8. Exorcism challenges
-  - [ ] 8.1 `challenges.ts`, `challengeCheck.ts`, `progress.ts`, the panel and `index.html` section.
-  - [ ] 8.2 Test that every level fails at start and passes with its reference solution (**V9**); progress storage tests (corrupt JSON, storage that throws).
+- [x] 8. Exorcism challenges
+  - [x] 8.1 `challenges.ts`, `challengeCheck.ts`, `progress.ts`, the panel and `index.html` section.
+  - [x] 8.2 Test that every level fails at start and passes with its reference solution (**V9**); progress storage tests (corrupt JSON, storage that throws).
   - _Requirements: 7_
 - [ ] 9. Checkpoint: teaching features
   - Run `npm test` and `npm run build`. Add a v2 entry for tasks 5 to 8 to `docs/acceptance.md`.

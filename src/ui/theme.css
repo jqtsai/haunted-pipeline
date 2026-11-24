@@ -147,7 +147,8 @@ a {
     'editor memory'
     'console totals'
     'timeline timeline'
-    'hazards hazards';
+    'hazards hazards'
+    'challenges challenges';
 }
 
 .panel {
@@ -166,12 +167,13 @@ a {
 .panel-totals { grid-area: totals; }
 .panel-timeline { grid-area: timeline; }
 .panel-hazards { grid-area: hazards; }
+.panel-challenges { grid-area: challenges; }
 
 /* One column on narrow screens and at 200% zoom (R13.9). */
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'memory' 'totals' 'timeline' 'hazards';
+    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'memory' 'totals' 'timeline' 'hazards' 'challenges';
   }
 }
 
@@ -754,4 +756,38 @@ td.is-changed {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Exorcism challenges (v2 R7) ---------- */
+.challenge-list {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.challenge-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--surface2);
+}
+.challenge-list li.is-selected {
+  background: var(--highlight);
+}
+.challenge-title {
+  font-weight: 700;
+}
+.challenge-state {
+  flex: 1 1 12rem;
+  color: var(--muted);
+}
+.challenge-result[data-tone='ok'] {
+  color: var(--ok);
+}
+.challenge-result[data-tone='error'] {
+  color: var(--danger);
+}
+.challenge-detail h3 {
+  margin: 0.25rem 0;
 }
