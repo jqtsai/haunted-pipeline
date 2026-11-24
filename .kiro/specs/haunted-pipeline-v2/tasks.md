@@ -42,9 +42,9 @@ Conventions for every task:
   - [x] 10.1 `src/ui/share.ts`, the "Share link" button and hash loading in `main.ts`.
   - [x] 10.2 **PBT (V7):** round trip for any string up to 200 KB; decode limits and bad input.
   - _Requirements: 8_
-- [ ] 11. SVG export
-  - [ ] 11.1 `src/ui/timelineSvg.ts` and the download button.
-  - [ ] 11.2 **PBT (V8):** output is well-formed XML; unit tests for rows, stall, flush, ghost and forwarding labels.
+- [x] 11. SVG export
+  - [x] 11.1 `src/ui/timelineSvg.ts` and the download button.
+  - [x] 11.2 **PBT (V8):** output is well-formed XML; unit tests for rows, stall, flush, ghost and forwarding labels.
   - _Requirements: 9_
 - [ ] 12. Visual polish
   - [ ] 12.1 Ghost arrive, float and fade animations (reduced-motion safe), header illustration, 375 px layout.

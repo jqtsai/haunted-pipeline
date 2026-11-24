@@ -44,6 +44,8 @@ export interface TimelineView {
 export interface TimelineActions {
   setPage(page: number): void;
   selectHazard(index: number): void;
+  /** v2 R9: download the current page as an SVG file. */
+  exportSvg(): void;
 }
 
 export interface Timeline {
@@ -53,6 +55,7 @@ export interface Timeline {
 export function createTimeline(mount: HTMLElement, actions: TimelineActions): Timeline {
   const prev = h('button', { type: 'button', onclick: () => actions.setPage(current - 1) }, '◀ Previous rows');
   const next = h('button', { type: 'button', onclick: () => actions.setPage(current + 1) }, 'Next rows ▶');
+  const exportButton = h('button', { type: 'button', id: 'export-svg', onclick: () => actions.exportSvg() }, 'Export page as SVG');
   const indicator = h('span', { 'aria-live': 'polite' });
   const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-labelledby': 'h-timeline' });
   mount.append(
@@ -60,7 +63,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       'Classic 5-stage pipeline. Registers are written in the first half of WB and read in the second half of ID. ',
       h('strong', {}, 'mult, div and mul take 1 cycle in EX in this model'),
       ' (a simplification; real hardware takes longer).'),
-    h('div', { class: 'timeline-nav' }, prev, next, indicator),
+    h('div', { class: 'timeline-nav' }, prev, next, exportButton, indicator),
     wrap,
   );
 
@@ -128,6 +131,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         current = 0;
         prev.disabled = true;
         next.disabled = true;
+        exportButton.disabled = true;
         indicator.textContent = '';
         wrap.replaceChildren(h('p', { class: 'note', style: 'padding: 0.5rem' },
           view.program === null ? 'Run or step the program to see the pipeline.' : 'No instructions have run yet. Press Step or Run.'));
@@ -135,6 +139,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       }
       const w = pageWindow(view.result, view.page);
       current = w.page;
+      exportButton.disabled = false;
       prev.disabled = w.page === 0;
       next.disabled = w.page >= w.pageCount - 1;
       const total = view.result.rows.length;

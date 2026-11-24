@@ -13,7 +13,7 @@ function svg(tag: string, attrs: Record<string, string>): SVGElement {
 }
 
 /** Ghost body with a wavy hem, in a 24x24 box. */
-const BODY = 'M12 2c-4.4 0-8 3.6-8 8v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2 2.7 2V10c0-4.4-3.6-8-8-8z';
+export const BODY = 'M12 2c-4.4 0-8 3.6-8 8v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2 2.7 2V10c0-4.4-3.6-8-8-8z';
 
 /** Marks that tell the kinds apart by shape: eyes only, a box, an arrow, a slash. */
 function mark(kind: HazardKind | 'decorative'): SVGElement[] {

@@ -23,7 +23,8 @@ import type { HazardGroup } from './hazardGroups';
 import { ghostText } from './ghostText';
 import { createTimeline } from './timeline';
 import { createHazardList } from './hazardList';
-import { pageCountOf, pageOfRow } from './timelinePage';
+import { pageCountOf, pageOfRow, pageWindow } from './timelinePage';
+import { downloadSvg, svgFileName, timelineSvg } from './timelineSvg';
 import { createBranchSelect, createForwardingSwitch, createTotals } from './totals';
 import { Runner } from './runner';
 import { bindShortcuts } from './shortcuts';
@@ -190,6 +191,14 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ selected: store.get().selected === index ? null : index, page: pageOfRow(hz.consumerSeq) });
   }
 
+  function exportSvg(): void {
+    const s = store.get();
+    const result = currentResult(s);
+    if (result === null || s.machine === null || result.rows.length === 0) return;
+    const window = pageWindow(result, s.page);
+    downloadSvg(svgFileName(window.page), timelineSvg({ program: s.program, trace: s.machine.trace, result, window }));
+    announcer.status(`Exported rows ${window.firstRow + 1} to ${window.lastRow + 1} of the timeline as ${svgFileName(window.page)}.`);
+  }
   function setPage(page: number): void {
     store.set({ page: Math.max(0, page) });
   }
@@ -258,7 +267,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const consolePanel = createConsolePanel(consoleMount);
   const registersPanel = createRegistersPanel(byId('registers-mount'));
   const memoryPanel = createMemoryPanel(byId('memory-mount'));
-  const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard });
+  const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard, exportSvg });
   const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
   const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
