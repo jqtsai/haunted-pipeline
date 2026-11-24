@@ -1,0 +1,49 @@
+# Implementation Plan: Haunted Pipeline v3
+Conventions for every task:
+- One commit per top-level task. Each leaves `npm test` and `npm run build` green. Never push.
+- Modules that implement an ISA or pipeline rule cite the rule from `mips-subset.md` in a comment.
+- Property tests (fast-check) are written in the same task as the code and carry the id from `design.md` §8.
+- `src/core` stays free of DOM code.
+- Sub-tasks marked `*` are optional and skipped.
+- Priority order follows the owner's list.
+## Tasks
+- [ ] 1. Guided tour
+  - [ ] 1.1 `src/ui/tour/steps.ts` (pure) and **PBT (T1)**.
+  - [ ] 1.2 `tour.ts`, `TourHost` in `app.ts`, header button, CSS, live announcements.
+  - _Requirements: 1_
+- [ ] 2. Accessibility pass and e2e
+  - [ ] 2.1 Landmarks, headings, timeline table names, equal-width columns, 200% zoom fixes.
+  - [ ] 2.2 Playwright, `@axe-core/playwright`, `npm run e2e`, tests for first load, after Run, tour open, challenge loaded, keyboard-only loop-sum, zoom.
+  - [ ] 2.3 `e2e` job in the Pages workflow; `deploy` needs it.
+  - _Requirements: 2_
+- [ ] 3. Checkpoint: demo and judging
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.
+- [ ] 4. CLI
+  - [ ] 4.1 `src/cli/report.ts`, `src/cli/main.ts`, `scripts/build-tools.mjs`, `bin/haunted-pipeline.mjs`.
+  - [ ] 4.2 Tests on fixtures and error cases; **PBT (C1, C2)**.
+  - _Requirements: 3_
+- [ ] 5. MCP server
+  - [ ] 5.1 `src/mcp/server.ts` -> `mcp/server.mjs`.
+  - [ ] 5.2 Test: start the server, list tools, call `run_program` on loop-sum.
+  - _Requirements: 4_
+- [ ] 6. Steering and hook
+  - `.kiro/steering/accessibility.md`, `.kiro/hooks/e2e-on-save.json`.
+  - _Requirements: 5_
+- [ ] 7. Checkpoint: beyond the browser
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md` (mention the steering file and the hook).
+- [ ] 8. Open and save files
+  - [ ] 8.1 `files.ts`, `fileButtons.ts`, drop target; **PBT (F1)**.
+  - _Requirements: 6_
+- [ ] 9. Installable offline app
+  - [ ] 9.1 Manifest, icons, `sw-template.js`, Vite plugin, registration.
+  - [ ] 9.2 Base-path test; **PBT (P1)**; update the no-network scan.
+  - _Requirements: 7_
+- [ ] 10. Traditional Chinese UI
+  - [ ] 10.1 Catalogue and switch; convert UI modules, ghost sentences, coach, challenges, examples, tour.
+  - [ ] 10.2 **PBT (I1 to I3)**.
+  - _Requirements: 8_
+- [ ] 11. Checkpoint: students' daily use
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.
+- [ ] 12. README and final checkpoint
+  - README sections for tour, CLI, MCP, offline install, language switch. Clean `npm ci`, all checks, final acceptance entry.
+  - _Requirements: 9_
