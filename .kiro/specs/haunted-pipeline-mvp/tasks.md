@@ -223,7 +223,7 @@ Conventions for every task:
   - [ ]* 24.2 Add `docs/` notes and screenshots for the Devpost write-up (after the UI exists).
     - _Requirements: product.md hackathon context_
 
-- [ ] 25. Final checkpoint
+- [x] 25. Final checkpoint
   - Run `npm test` and `npm run build` from a clean install. Verify each requirement in `requirements.md` against the running app. Ask the user if questions arise.
 
 ## Agent hooks (created)
