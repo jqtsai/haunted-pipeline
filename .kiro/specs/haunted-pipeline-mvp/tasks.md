@@ -67,17 +67,17 @@ Conventions for every task:
 - [x] 7. Checkpoint: assembler
   - Run `npm test` and `npm run build`. Ask the user if questions arise.
 
-- [ ] 8. Functional simulator: registers, memory, ALU
-  - [ ] 8.1 Implement `registers.ts` (`$zero` write ignored, plus `hi` and `lo`), `memory.ts` (sparse, little-endian, alignment checks), and `alu.ts` (checked and wrapping add/sub, shifts, slt/sltu, and BigInt-based `mult`, `multu`, `div`, `divu` with truncation toward zero, `-2^31 / -1` handling, and a typed divide-by-zero error).
+- [x] 8. Functional simulator: registers, memory, ALU
+  - [x] 8.1 Implement `registers.ts` (`$zero` write ignored, plus `hi` and `lo`), `memory.ts` (sparse, little-endian, alignment checks), and `alu.ts` (checked and wrapping add/sub, shifts, slt/sltu, and BigInt-based `mult`, `multu`, `div`, `divu` with truncation toward zero, `-2^31 / -1` handling, and a typed divide-by-zero error).
     - Cite the "Semantics to property-test" rules and the HI/LO line of the "Real instructions" rule.
     - _Requirements: 4.1, 4.3, 4.4, 4.5, 4.6, 4.12, 4.14, 4.15_
-  - [ ] 8.1a **PBT (P24, ALU level):** `mult/multu` HI:LO and `div/divu` quotient and remainder match a BigInt reference for any operands (including `-2^31`, `-1`, `0x7fffffff`); a zero divisor raises the divide-by-zero error.
+  - [x] 8.1a **PBT (P24, ALU level):** `mult/multu` HI:LO and `div/divu` quotient and remainder match a BigInt reference for any operands (including `-2^31`, `-1`, `0x7fffffff`); a zero divisor raises the divide-by-zero error.
     - _Requirements: 4.12, 4.14, 4.15_
-  - [ ] 8.2 **PBT (P9):** `add/sub/addi` overflow exactly when the BigInt result is outside int32; `addu/subu/addiu` equal the BigInt result mod 2^32.
+  - [x] 8.2 **PBT (P9):** `add/sub/addi` overflow exactly when the BigInt result is outside int32; `addu/subu/addiu` equal the BigInt result mod 2^32.
     - _Requirements: 4.3, 4.4_
-  - [ ] 8.3 **PBT (P11):** `sll/srl/sra` for shift amounts 0..31 and `slt/sltu` match BigInt reference implementations.
+  - [x] 8.3 **PBT (P11):** `sll/srl/sra` for shift amounts 0..31 and `slt/sltu` match BigInt reference implementations.
     - _Requirements: 4_
-  - [ ] 8.4 **PBT (P10):** `sw` then `lw` round-trips; `sw` then four `lbu` returns the little-endian bytes; `lb` sign-extends and `lbu` zero-extends every byte value 0..255.
+  - [x] 8.4 **PBT (P10):** `sw` then `lw` round-trips; `sw` then four `lbu` returns the little-endian bytes; `lb` sign-extends and `lbu` zero-extends every byte value 0..255.
     - _Requirements: 4.5, 4.6_
 
 - [ ] 9. Functional simulator: instruction execution and trace

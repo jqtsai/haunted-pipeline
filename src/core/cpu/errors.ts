@@ -1,0 +1,25 @@
+// Runtime errors of the functional simulator.
+//
+// mips-subset.md, "Semantics": add/sub/addi raise an overflow error.
+// mips-subset.md, "Pseudo-instructions": divide by zero is a runtime error naming the line.
+// Every runtime error names the source line of the failing instruction (R4.3, R4.9, R4.15, R5.5, R7.8).
+
+export type RuntimeErrorKind = 'overflow' | 'alignment' | 'divzero' | 'syscall' | 'limit' | 'memory';
+
+export interface RuntimeError {
+  kind: RuntimeErrorKind;
+  /** 1-based source line of the instruction that failed (or was about to run). */
+  line: number;
+  message: string;
+}
+
+/** Thrown inside the CPU before any state changes; the Machine adds the source line. */
+export class Fault extends Error {
+  constructor(readonly kind: RuntimeErrorKind, message: string) {
+    super(message);
+  }
+}
+
+export function formatRuntimeError(e: RuntimeError): string {
+  return `Line ${e.line}: ${e.message}`;
+}
