@@ -149,7 +149,7 @@ Conventions for every task:
   - [x] 14.5 Boundary test: no file under `src/core/pipeline/` imports `alu`, `execute`, `memory` or `registers` from `src/core/cpu/` (type-only imports from `trace.ts` allowed).
     - _Requirements: 8.1_
 
-- [ ] 15. Checkpoint: core complete
+- [x] 15. Checkpoint: core complete
   - Run `npm test` and `npm run build`. Ask the user if questions arise. The core (assembler, CPU, pipeline) should be finished and framework-free before UI work starts.
 
 - [ ] 16. Built-in examples and course-style fixtures
