@@ -658,6 +658,11 @@ td.is-changed {
   height: 2.5rem;
 }
 
+.brand-ghost .ghost-sprite {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
 @keyframes ghost-float {
   0%,
   100% {

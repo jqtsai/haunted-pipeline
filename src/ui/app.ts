@@ -40,14 +40,16 @@ export interface AppState {
   page: number;
   /** Index into the current setting's hazard list. */
   selected: number | null;
+  /** Shown before the first assembly, e.g. which example is loaded (R12.7). */
+  hint: string | null;
 }
 
 export interface App {
   readonly store: Store<AppState>;
-  loadSource(source: string): void;
+  loadSource(source: string, hint?: string): void;
 }
 
-export function mountApp(initialSource: string): App {
+export function mountApp(initialSource: string, initialHint: string | null = null): App {
   const announcer: Announcer = createAnnouncer(byId('live-status'), byId('live-alert'));
   const store = createStore<AppState>({
     source: initialSource,
@@ -59,6 +61,7 @@ export function mountApp(initialSource: string): App {
     forwarding: true,
     page: 0,
     selected: null,
+    hint: initialHint,
   });
   let runner: Runner | null = null;
   let lastSummary: string | null = null;
@@ -164,13 +167,14 @@ export function mountApp(initialSource: string): App {
   function onEdit(source: string): void {
     const had = store.get().program !== null || store.get().errors.length > 0;
     stopRunner();
-    store.set({ source, program: null, machine: null, errors: [], running: false, edited: had || store.get().edited, ...fresh });
+    store.set({ source, program: null, machine: null, errors: [], running: false, edited: had || store.get().edited, hint: null, ...fresh });
   }
 
-  function loadSource(source: string): void {
+  function loadSource(source: string, hint?: string): void {
     stopRunner();
     editor.setValue(source);
-    store.set({ source, program: null, machine: null, errors: [], running: false, edited: false, ...fresh });
+    store.set({ source, program: null, machine: null, errors: [], running: false, edited: false, hint: hint ?? null, ...fresh });
+    if (hint !== undefined) announcer.status(hint);
   }
 
   function selectHazard(index: number): void {
@@ -210,7 +214,7 @@ export function mountApp(initialSource: string): App {
     if (m === null) {
       return s.edited
         ? { text: 'Program changed. Press Assemble, Step or Run to assemble it again.', tone: 'neutral' }
-        : { text: 'Press Run to assemble and run the program, or Step to go one instruction at a time.', tone: 'neutral' };
+        : { text: s.hint ?? 'Press Run to assemble and run the program, or Step to go one instruction at a time.', tone: 'neutral' };
     }
     const n = plural(m.trace.length, 'instruction');
     switch (m.status) {

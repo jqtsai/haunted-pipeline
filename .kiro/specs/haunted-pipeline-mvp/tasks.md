@@ -202,8 +202,8 @@ Conventions for every task:
   - [ ]* 21.2 jsdom tests: toggling updates the timeline and totals and does not call `Machine.run`; both totals are shown; the summary matches the diff of the two runs.
     - _Requirements: 10.2, 10.4_
 
-- [ ] 22. UI: examples picker and first-run state
-  - [ ] 22.1 Add the example picker (keyboard-operable select), load-on-select with Machine reset, and the first-run state (loop sum loaded plus a "Press Run" hint). Pasting and typing work up to 200 KB.
+- [x] 22. UI: examples picker and first-run state
+  - [x] 22.1 Add the example picker (keyboard-operable select), load-on-select with Machine reset, and the first-run state (loop sum loaded plus a "Press Run" hint). Pasting and typing work up to 200 KB.
     - _Requirements: 12.2, 12.6, 12.7_
   - [ ]* 22.2 jsdom tests: selecting each example loads its source and resets state; a pasted program of 200 KB is accepted and assembled without freezing the test.
     - _Requirements: 12.2, 12.6_

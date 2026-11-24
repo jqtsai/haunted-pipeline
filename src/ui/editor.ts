@@ -45,20 +45,36 @@ export function createEditor(mount: HTMLElement, onChange: (value: string) => vo
   const lineHeight = (): number => parseFloat(getComputedStyle(textarea).lineHeight) || 21;
   const paddingTop = (): number => parseFloat(getComputedStyle(textarea).paddingTop) || 8;
 
+  /** Lines that currently carry a marker class, so updates touch only those rows. */
+  let marked: number[] = [];
+
+  /** Called when the text changes: rebuilds the line numbers if the line count changed. */
+  function syncLineCount(): void {
+    let count = 1;
+    const v = textarea.value;
+    for (let i = v.indexOf('\n'); i !== -1; i = v.indexOf('\n', i + 1)) count += 1;
+    if (count === lineCount) return;
+    lineCount = count;
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= count; i++) frag.append(h('div', {}, String(i)));
+    gutter.replaceChildren(frag);
+    marked = [];
+  }
+
   function renderGutter(): void {
-    const count = textarea.value.split('\n').length;
-    if (count !== lineCount) {
-      lineCount = count;
-      const frag = document.createDocumentFragment();
-      for (let i = 1; i <= count; i++) frag.append(h('div', {}, String(i)));
-      gutter.replaceChildren(frag);
-    }
     const rows = gutter.children;
-    for (let i = 0; i < rows.length; i++) rows[i]!.className = '';
-    const mark = (line: number, cls: string) => rows[line - 1]?.classList.add(cls);
+    for (const l of marked) if (rows[l - 1]) rows[l - 1]!.className = '';
+    const next: number[] = [];
+    const mark = (line: number, cls: string) => {
+      const row = rows[line - 1];
+      if (row === undefined) return;
+      row.classList.add(cls);
+      next.push(line);
+    };
     for (const l of errorLines) mark(l, 'is-error');
     for (const l of highlights) mark(l, 'is-highlight');
     if (current !== null) mark(current, 'is-current');
+    marked = next;
     gutter.scrollTop = textarea.scrollTop;
   }
 
@@ -78,6 +94,7 @@ export function createEditor(mount: HTMLElement, onChange: (value: string) => vo
   };
 
   textarea.addEventListener('input', () => {
+    syncLineCount();
     render();
     onChange(textarea.value);
   });
@@ -92,6 +109,7 @@ export function createEditor(mount: HTMLElement, onChange: (value: string) => vo
     setValue(value) {
       textarea.value = value.slice(0, MAX_SOURCE_CHARS);
       textarea.scrollTop = 0;
+      syncLineCount();
       render();
     },
     setCurrentLine(line) {
