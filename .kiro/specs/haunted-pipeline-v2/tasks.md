@@ -36,7 +36,7 @@ Conventions for every task:
   - [x] 8.1 `challenges.ts`, `challengeCheck.ts`, `progress.ts`, the panel and `index.html` section.
   - [x] 8.2 Test that every level fails at start and passes with its reference solution (**V9**); progress storage tests (corrupt JSON, storage that throws).
   - _Requirements: 7_
-- [ ] 9. Checkpoint: teaching features
+- [x] 9. Checkpoint: teaching features
   - Run `npm test` and `npm run build`. Add a v2 entry for tasks 5 to 8 to `docs/acceptance.md`.
 - [ ] 10. Share link
   - [ ] 10.1 `src/ui/share.ts`, the "Share link" button and hash loading in `main.ts`.
