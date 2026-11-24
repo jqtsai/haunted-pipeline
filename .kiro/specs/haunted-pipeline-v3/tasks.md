@@ -29,7 +29,7 @@ Conventions for every task:
 - [x] 6. Steering and hook
   - `.kiro/steering/accessibility.md`, `.kiro/hooks/e2e-on-save.json`.
   - _Requirements: 5_
-- [ ] 7. Checkpoint: beyond the browser
+- [x] 7. Checkpoint: beyond the browser
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md` (mention the steering file and the hook).
 - [ ] 8. Open and save files
   - [ ] 8.1 `files.ts`, `fileButtons.ts`, drop target; **PBT (F1)**.

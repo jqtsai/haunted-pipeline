@@ -78,6 +78,15 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Zoom:** at a 640 CSS px viewport (1280 px at 200%), no page-level horizontal scroll on first load, after Run and with the tour open.
 - **Build:** passes. JS 90.25 kB (30.83 kB gzip).
 - **Gaps:** no manual run with a real screen reader (VoiceOver/NVDA). The screen reader pass is structural: landmarks, heading order, live regions, table captions and header scopes are asserted by e2e tests.
+### Checkpoint, task 7: beyond the browser
+- **Tasks covered:** 4 (CLI), 5 (MCP server), 6 (steering file and hook).
+- **Tests:** 48 test files, 427 tests, 81 properties (new: C1, the CLI report never throws and group counts add up to the ghost total; C2, exit code 0 iff the program exited). e2e: 15 Chromium tests, all passing.
+- **CLI:** `node bin/haunted-pipeline.mjs file.s [--input "1 2 3"] [--no-forwarding] [--branch ID|MEM] [--json]`, 62 kB bundle. Tests run it on `loop-sum`, `quicksort.s`, `fact-comb.s` and the other examples, plus assembly errors (`file:line:column`), a divide-by-zero, missing input, a missing file and bad options (all exit 1).
+- **MCP server:** `node mcp/server.mjs` (1.4 MB, official SDK bundled). A test starts it over stdio, lists `assemble`, `run_program`, `explain_hazards`, and calls `run_program` on loop-sum (output `55`, 71 cycles with forwarding, 106 without). Nothing is written under `.kiro/settings`; the README gives the `mcp.json` snippet.
+- **Freshness:** `tests/tools/fresh.test.ts` rebuilds both bundles in memory and fails if the committed files differ from the sources.
+- **New Kiro artifacts:** steering file `.kiro/steering/accessibility.md` (`inclusion: always`, WCAG 2.2 AA rules) and hook `.kiro/hooks/e2e-on-save.json` (runs `npm run e2e` when a file under `tests/e2e/` is saved). The existing `test-on-save` hook also matches `tests/e2e/`, so such a save runs `npm test` as well.
+- **Build:** passes. JS 90.25 kB (30.83 kB gzip).
+- **Gaps:** the CLI and MCP always answer in English. The MCP server was tested with the SDK client, not inside Kiro itself.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks) and `haunted-pipeline-v2`. Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.
