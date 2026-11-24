@@ -7,16 +7,16 @@ Conventions for every task:
 - Sub-tasks marked `*` are optional (jsdom UI tests, screenshots) and are skipped.
 - Priority order follows the review.
 ## Tasks
-- [ ] 1. Acceptance record
+- [x] 1. Acceptance record
   - Reconstruct `docs/acceptance.md` from git history and the test suite: entries for tasks 7, 12, 15 and 25 (tasks covered, test and property counts, build result, gaps), and a "How Kiro was used" section (specs, steering, the two hooks, property tests, one real bug or "none found").
   - _Requirements: 1_
 - [x] 2. Ghost list grouping
   - [x] 2.1 `src/ui/hazardGroups.ts` and the grouped list with "xN" and per-instance previous/next buttons.
   - [x] 2.2 **PBT (V1):** sum of group counts equals the hazard count; indices partition the hazards; groups ordered by first occurrence.
   - _Requirements: 2_
-- [ ] 3. Floating-point error
-  - [ ] 3.1 `src/core/assembler/fp.ts` and the parser hook: one error per line, "Floating point is not supported in this simulator".
-  - [ ] 3.2 Unit tests (`l.d`, `$f12`, `add.d`, `$fp` is fine, label before an FP line) and **PBT (V2)**.
+- [x] 3. Floating-point error
+  - [x] 3.1 `src/core/assembler/fp.ts` and the parser hook: one error per line, "Floating point is not supported in this simulator".
+  - [x] 3.2 Unit tests (`l.d`, `$f12`, `add.d`, `$fp` is fine, label before an FP line) and **PBT (V2)**.
   - _Requirements: 3_
 - [ ] 4. Checkpoint: fixes
   - Run `npm test` and `npm run build`. Add a v2 entry for tasks 1 to 3 to `docs/acceptance.md`.

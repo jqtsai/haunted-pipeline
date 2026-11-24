@@ -11,6 +11,7 @@
 
 import { parseRegister, type Reg } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
+import { FP_MESSAGE, firstFpToken } from './fp';
 import { lexLine, splitLines, type Token } from './lexer';
 
 export type MemOffset = { kind: 'imm'; value: number } | { kind: 'label'; name: string } | null;
@@ -160,9 +161,6 @@ function parseDirectiveArgs(tokens: readonly Token[], start: number, lineNo: num
 
 function parseLine(text: string, lineNo: number, out: Statement[]): void {
   const tokens = lexLine(text, lineNo);
-  const bad = tokens.find((t) => t.kind === 'error');
-  if (bad !== undefined) fail(bad, lineNo, bad.column, bad.message ?? 'Invalid token');
-
   let i = 0;
   // Leading labels: `name:` (possibly several).
   while (tokens[i]?.kind === 'ident' && tokens[i + 1]?.kind === 'colon') {
@@ -171,6 +169,11 @@ function parseLine(text: string, lineNo: number, out: Statement[]): void {
     out.push({ kind: 'label', name: t.text, line: lineNo, column: t.column });
     i += 2;
   }
+  // One error per floating-point line, before any "unknown register" or syntax error (v2 R3).
+  const fp = firstFpToken(tokens, i);
+  if (fp !== undefined) fail(fp, lineNo, fp.column, FP_MESSAGE);
+  const bad = tokens.find((t) => t.kind === 'error');
+  if (bad !== undefined) fail(bad, lineNo, bad.column, bad.message ?? 'Invalid token');
   const head = tokens[i];
   if (head === undefined) return;
   if (head.kind !== 'ident') {
