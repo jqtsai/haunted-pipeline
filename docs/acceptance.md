@@ -68,6 +68,16 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
   - Forwarding labels widen some timeline columns, so column widths are uneven on pages with many forwards.
   - Share links for large programs are long (the text is compressed but not shortened below its entropy). Chat apps may cut links over about 8,000 characters, and the UI says so.
 
+## v3 (spec `haunted-pipeline-v3`)
+### Checkpoint, task 3: demo and judging
+- **Tasks covered:** 1 (guided tour: 7 steps, Next/Back/Esc, focus returns to the button, reduced motion respected, 18 px+ captions), 2 (accessibility pass, Playwright e2e, `e2e` job before deploy).
+- **Tests:** 43 test files, 407 tests, 78 properties (new: T1, the tour index stays in range under any Next/Back sequence). e2e: 15 Chromium tests (`npm run e2e`, not part of `npm test`).
+- **axe (serious or critical):** 0 violations on first load, after Run, with forwarding off, with the tour open (step 1 and step 3), and with a challenge loaded.
+- **Found and fixed by axe:** `label-content-name-mismatch` on every ghost button in the timeline (the accessible name did not start with the visible "stall"/"flush"). The name now starts with the visible text.
+- **Timeline:** fixed table layout, equal 3.5 rem cycle columns (tested), forwarding shown as a short label ("MEM", "WB") with the full path in the tooltip and the accessible text.
+- **Zoom:** at a 640 CSS px viewport (1280 px at 200%), no page-level horizontal scroll on first load, after Run and with the tour open.
+- **Build:** passes. JS 90.25 kB (30.83 kB gzip).
+- **Gaps:** no manual run with a real screen reader (VoiceOver/NVDA). The screen reader pass is structural: landmarks, heading order, live regions, table captions and header scopes are asserted by e2e tests.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks) and `haunted-pipeline-v2`. Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.

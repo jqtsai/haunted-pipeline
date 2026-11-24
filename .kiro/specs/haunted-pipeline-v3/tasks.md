@@ -16,7 +16,7 @@ Conventions for every task:
   - [x] 2.2 Playwright, `@axe-core/playwright`, `npm run e2e`, tests for first load, after Run, tour open, challenge loaded, keyboard-only loop-sum, zoom.
   - [x] 2.3 `e2e` job in the Pages workflow; `deploy` needs it.
   - _Requirements: 2_
-- [ ] 3. Checkpoint: demo and judging
+- [x] 3. Checkpoint: demo and judging
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.
 - [ ] 4. CLI
   - [ ] 4.1 `src/cli/report.ts`, `src/cli/main.ts`, `scripts/build-tools.mjs`, `bin/haunted-pipeline.mjs`.
