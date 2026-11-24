@@ -9,6 +9,8 @@ export default defineConfig({
     outDir: 'dist',
     // Everything is bundled; no runtime network calls (tech.md).
     assetsInlineLimit: 0,
+    // One bundle, no preloads: the modulepreload polyfill (which calls fetch) is not needed.
+    modulePreload: { polyfill: false },
   },
   test: {
     include: ['tests/**/*.test.ts'],

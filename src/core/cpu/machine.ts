@@ -100,7 +100,7 @@ export class Machine {
 
   /** Source line of the next instruction to execute, or null when the PC is outside the program. */
   get currentLine(): number | null {
-    return this.fetch(this.state.regs.pc)?.line ?? null;
+    return this.instructionAt(this.state.regs.pc)?.line ?? null;
   }
 
   reset(): void {
@@ -150,7 +150,7 @@ export class Machine {
     return { status: this.statusValue, executed, error: this.errorValue };
   }
 
-  private fetch(pc: number) {
+  private instructionAt(pc: number) {
     const offset = pc - this.program.textBase;
     if (offset < 0 || offset % 4 !== 0) return undefined;
     return this.program.text[offset / 4];
@@ -168,7 +168,7 @@ export class Machine {
     if (this.statusValue === 'awaiting-input' && this.state.input.next >= this.state.input.values.length) return false;
 
     const regs = this.state.regs;
-    const instr = this.fetch(regs.pc);
+    const instr = this.instructionAt(regs.pc);
     if (instr === undefined) {
       const last = this.traceList[this.traceList.length - 1];
       const line = last?.line ?? this.program.text[this.program.text.length - 1]?.line ?? 1;

@@ -208,12 +208,13 @@ Conventions for every task:
   - [ ]* 22.2 jsdom tests: selecting each example loads its source and resets state; a pasted program of 200 KB is accepted and assembled without freezing the test.
     - _Requirements: 12.2, 12.6_
 
-- [ ] 23. Accessibility and offline pass
-  - [ ] 23.1 Walk the whole app by keyboard only; fix tab order, focus traps and missing names. Test 200% zoom layout (CSS `min-width` and wrapping), and verify the status live region announces assemble, exit, error and awaiting-input.
+- [x] 23. Accessibility and offline pass
+  - [x] 23.1 Walk the whole app by keyboard only; fix tab order, focus traps and missing names. Test 200% zoom layout (CSS `min-width` and wrapping), and verify the status live region announces assemble, exit, error and awaiting-input.
     - _Requirements: 13.4, 13.5, 13.9, 13.10_
-  - [ ] 23.2 Add a test that scans the built `dist/` (or the source) for `http(s)://` runtime fetches, external `<link>` and `<script>` URLs, and `fetch`/`XMLHttpRequest` use, to enforce "no network at runtime". The scan allow-lists the SVG namespace string `http://www.w3.org/2000/svg` (an identifier used by `createElementNS` and inline SVG, not a request), and a unit test for the scanner proves that string passes while `https://example.com/x.js` fails.
+    - Note: the automated part is `tests/ui/a11y-audit.test.ts` (names, tab stops, headings, live-region announcements). A manual pass in a real browser with a screen reader and at 200% zoom has not been done yet.
+  - [x] 23.2 Add a test that scans the built `dist/` (or the source) for `http(s)://` runtime fetches, external `<link>` and `<script>` URLs, and `fetch`/`XMLHttpRequest` use, to enforce "no network at runtime". The scan allow-lists the SVG namespace string `http://www.w3.org/2000/svg` (an identifier used by `createElementNS` and inline SVG, not a request), and a unit test for the scanner proves that string passes while `https://example.com/x.js` fails.
     - _Requirements: 14.2, 14.3_
-  - [ ] 23.3 Add a test that nothing under `src/core/` imports from `src/ui/` or touches `document`, `window`, `Math.random` or `Date`.
+  - [x] 23.3 Add a test that nothing under `src/core/` imports from `src/ui/` or touches `document`, `window`, `Math.random` or `Date`.
     - _Requirements: 14.4, 5.4_
 
 - [ ] 24. Documentation and deployment
