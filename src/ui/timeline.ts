@@ -7,12 +7,30 @@
 
 import type { Program } from '../core/assembler';
 import type { TraceEntry } from '../core/cpu/trace';
-import type { Hazard, PipelineResult } from '../core/pipeline';
+import type { ForwardUse, Hazard, PipelineResult } from '../core/pipeline';
 import { h, plural } from './dom';
 import { disassemble, labelsByAddress, pseudoMnemonic } from './format';
+import { forwardPathsText, forwardTitle } from './forwardText';
 import { ghostSprite } from './ghosts';
 import { KIND_BADGE } from './ghostText';
 import { pageWindow, type PageWindow } from './timelinePage';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/** A small arrow, decorative: the path name next to it carries the meaning. */
+function forwardArrow(): SVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 10 10');
+  svg.setAttribute('class', 'fwd-arrow');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M1 5h7M5.5 2L8.5 5 5.5 8');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.4');
+  svg.append(path);
+  return svg;
+}
 
 export interface TimelineView {
   program: Program | null;
@@ -147,6 +165,8 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
           disassemble(entry.instr, labelAt),
           pseudo === null ? null : h('span', { class: 'pseudo-tag' }, ` (from ${pseudo})`));
         const byCycle = new Map(row.cells.map((c) => [c.cycle, c.stage]));
+        const fwdAt = new Map<number, ForwardUse[]>();
+        for (const f of row.forwards) fwdAt.set(f.cycle, [...(fwdAt.get(f.cycle) ?? []), f]);
         const tds = cycles.map((cycle, ci) => {
           const stage = byCycle.get(cycle);
           const td = h('td', { 'data-r': ri, 'data-c': ci + 1, tabindex: '-1', class: stage ? `stage-${stage.toLowerCase()}` : '' });
@@ -163,7 +183,14 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
               onclick: () => actions.selectHazard(hi),
             }, ghostSprite(hz.kind), h('span', {}, stage ?? ''), h('span', { class: 'visually-hidden' }, ` ${KIND_BADGE[hz.kind]}`)));
           } else if (stage !== undefined) {
-            td.textContent = stage;
+            const uses = fwdAt.get(cycle);
+            if (uses === undefined) td.textContent = stage;
+            else {
+              // v2 R4: the forwarding path used to deliver the value, as text plus a small arrow.
+              td.append(h('span', {}, stage), h('span', { class: 'fwd' }, forwardArrow(), forwardPathsText(uses)));
+              td.classList.add('has-forward');
+              td.setAttribute('title', forwardTitle(uses, view.trace));
+            }
           }
           return td;
         });

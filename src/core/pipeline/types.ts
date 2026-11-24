@@ -41,10 +41,26 @@ export interface Cell {
   stage: CellStage;
 }
 
+/**
+ * Where a forwarded value came from (mips-subset.md, "Pipeline timing model": forwarding is
+ * EX/MEM -> EX and MEM/WB -> EX). `EX/MEM -> ID` is the same EX/MEM register feeding a branch
+ * or jr that reads in ID.
+ */
+export type ForwardPath = 'EX/MEM -> EX' | 'MEM/WB -> EX' | 'EX/MEM -> ID';
+/** One register value that reached the consumer through a pipeline register, not the register file. */
+export interface ForwardUse {
+  register: Reg;
+  producerSeq: number;
+  path: ForwardPath;
+  /** Cycle in which the consumer reads the value (its EX cycle, or its ID cycle for `-> ID`). */
+  cycle: number;
+}
 export interface RowTiming {
   seq: number;
   /** In cycle order, one cell per cycle at most. */
   cells: Cell[];
+  /** Forwarding paths used by this instruction. Always empty with forwarding off. */
+  forwards: ForwardUse[];
 }
 
 export interface PipelineResult {

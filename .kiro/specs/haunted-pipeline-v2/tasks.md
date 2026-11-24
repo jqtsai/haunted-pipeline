@@ -20,9 +20,9 @@ Conventions for every task:
   - _Requirements: 3_
 - [x] 4. Checkpoint: fixes
   - Run `npm test` and `npm run build`. Add a v2 entry for tasks 1 to 3 to `docs/acceptance.md`.
-- [ ] 5. Forwarding paths
-  - [ ] 5.1 `RowTiming.forwards` in `types.ts` and `timing.ts`; render the path and a small arrow in the consumer's cell in `timeline.ts`.
-  - [ ] 5.2 Unit tests for each path and **PBT (V3)**.
+- [x] 5. Forwarding paths
+  - [x] 5.1 `RowTiming.forwards` in `types.ts` and `timing.ts`; render the path and a small arrow in the consumer's cell in `timeline.ts`.
+  - [x] 5.2 Unit tests for each path and **PBT (V3)**.
   - _Requirements: 4_
 - [ ] 6. Exorcism coach
   - [ ] 6.1 `src/core/pipeline/coach.ts` (`staticAccess`, `suggestExorcism`) and the hint line in the ghost list.

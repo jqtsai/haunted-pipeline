@@ -21,7 +21,7 @@
 import type { Reg } from '../isa';
 import type { TraceEntry } from '../cpu/trace';
 import { controlHazard, stallHazard } from './hazards';
-import type { Cell, Hazard, PipelineConfig, PipelineResult, RowTiming } from './types';
+import type { Cell, ForwardUse, Hazard, PipelineConfig, PipelineResult, RowTiming } from './types';
 
 const isTransfer = (e: TraceEntry): boolean => e.kind === 'branch' || e.kind === 'jump' || e.kind === 'jr';
 
@@ -75,6 +75,18 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
       const fixable = !config.forwarding && readyCycle(producer, id[cause.producer]!, e.readStage, true) <= base[i]!;
       hazards.push(stallHazard(producer, e, cause.reg, stalls, base[i]!, fixable));
     }
+    // Forwarding paths: a value is forwarded when the consumer reads it before the producer's
+    // WB cycle (the register file is only read correctly from the producer's WB cycle on).
+    const forwards: ForwardUse[] = [];
+    if (config.forwarding) {
+      for (const r of e.reads) {
+        const p = lastWriter.get(r);
+        if (p === undefined || id[i]! >= id[p]! + 3) continue;
+        const at = e.readStage === 'EX' ? id[i]! + 1 : id[i]!;
+        const path = at === id[p]! + 2 ? (e.readStage === 'EX' ? 'EX/MEM -> EX' : 'EX/MEM -> ID') : 'MEM/WB -> EX';
+        forwards.push({ register: r, producerSeq: p, path, cycle: at });
+      }
+    }
     for (const w of e.writes) lastWriter.set(w, i);
 
     // Cells: held in IF until base-1, 'stall' in ID until id-1, then ID, EX, MEM, WB.
@@ -93,7 +105,7 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
       { cycle: id[i]! + 2, stage: 'MEM' },
       { cycle: id[i]! + 3, stage: 'WB' },
     );
-    rows.push({ seq: e.seq, cells });
+    rows.push({ seq: e.seq, cells, forwards });
   }
 
   return {

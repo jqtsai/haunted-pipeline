@@ -710,6 +710,23 @@ td.is-changed {
   text-align: center;
 }
 
+/* v2 R4: forwarding path under the stage name */
+.timeline td.has-forward {
+  line-height: 1.1;
+}
+.timeline .fwd {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.timeline .fwd-arrow {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.15rem;
+  vertical-align: -0.05rem;
+}
 /* v2 R2: grouped ghosts */
 .ghost-count {
   flex: none;
