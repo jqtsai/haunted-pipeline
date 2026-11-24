@@ -38,9 +38,9 @@ Conventions for every task:
   - _Requirements: 7_
 - [x] 9. Checkpoint: teaching features
   - Run `npm test` and `npm run build`. Add a v2 entry for tasks 5 to 8 to `docs/acceptance.md`.
-- [ ] 10. Share link
-  - [ ] 10.1 `src/ui/share.ts`, the "Share link" button and hash loading in `main.ts`.
-  - [ ] 10.2 **PBT (V7):** round trip for any string up to 200 KB; decode limits and bad input.
+- [x] 10. Share link
+  - [x] 10.1 `src/ui/share.ts`, the "Share link" button and hash loading in `main.ts`.
+  - [x] 10.2 **PBT (V7):** round trip for any string up to 200 KB; decode limits and bad input.
   - _Requirements: 8_
 - [ ] 11. SVG export
   - [ ] 11.1 `src/ui/timelineSvg.ts` and the download button.
