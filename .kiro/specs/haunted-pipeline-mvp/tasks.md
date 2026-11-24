@@ -80,23 +80,24 @@ Conventions for every task:
   - [x] 8.4 **PBT (P10):** `sw` then `lw` round-trips; `sw` then four `lbu` returns the little-endian bytes; `lb` sign-extends and `lbu` zero-extends every byte value 0..255.
     - _Requirements: 4.5, 4.6_
 
-- [ ] 9. Functional simulator: instruction execution and trace
-  - [ ] 9.1 Implement `execute.ts` and `trace.ts`: all real instructions including `mult/multu/div/divu/mfhi/mflo/mul` and `blez/bgtz/bltz/bgez`, immediate extension rules, PC-relative branches (no delay slot), `jal` writing `$ra`, alignment and divide-by-zero errors, `TraceEntry` fields (`reads`, `readStage`, `writes` as a list that includes HI and LO where used, `kind`, `taken`). `readStage` is `'ID'` only for `beq/bne/blez/bgtz/bltz/bgez/jr`.
+- [x] 9. Functional simulator: instruction execution and trace
+  - [x] 9.1 Implement `execute.ts` and `trace.ts`: all real instructions including `mult/multu/div/divu/mfhi/mflo/mul` and `blez/bgtz/bltz/bgez`, immediate extension rules, PC-relative branches (no delay slot), `jal` writing `$ra`, alignment and divide-by-zero errors, `TraceEntry` fields (`reads`, `readStage`, `writes` as a list that includes HI and LO where used, `kind`, `taken`). `readStage` is `'ID'` only for `beq/bne/blez/bgtz/bltz/bgez/jr`.
     - Cite the "Real instructions" and "Semantics" rules.
+    - Note: `syscalls.ts` and `machine.ts` were written in this task because the execution-level property tests below need a runner; tasks 10 and 11 add their tests.
     - _Requirements: 4.1..4.17, 8.11_
-  - [ ] 9.2 Unit tests: one program per instruction group with hand-checked register results; `jal`/`jr` round trip; taken and not-taken branches.
+  - [x] 9.2 Unit tests: one program per instruction group with hand-checked register results; `jal`/`jr` round trip; taken and not-taken branches.
     - _Requirements: 4.7, 4.8_
-  - [ ] 9.2a Create `tests/helpers/arbProgram.ts`, the terminating random-program generator described in `design.md` §9, with a sanity test that every generated program assembles and exits. It is reused by 9.3, 11.3, 13.x and 14.x.
+  - [x] 9.2a Create `tests/helpers/arbProgram.ts`, the terminating random-program generator described in `design.md` §9, with a sanity test that every generated program assembles and exits. It is reused by 9.3, 11.3, 13.x and 14.x.
     - _Requirements: 5.4_
-  - [ ] 9.3 **PBT (P7):** for random programs that include writes to `$zero` (including via `lw`, `jal`-free ops, `lui`), `$zero` is 0 after every step.
+  - [x] 9.3 **PBT (P7):** for random programs that include writes to `$zero` (including via `lw`, `jal`-free ops, `lui`), `$zero` is 0 after every step.
     - _Requirements: 4.1_
-  - [ ] 9.4 **PBT (P8):** `andi/ori/xori` zero-extend and `addiu/slti/sltiu/lw/sw` offsets sign-extend, compared with a BigInt reference over random registers and immediates.
+  - [x] 9.4 **PBT (P8):** `andi/ori/xori` zero-extend and `addiu/slti/sltiu/lw/sw` offsets sign-extend, compared with a BigInt reference over random registers and immediates.
     - _Requirements: 4.2_
-  - [ ] 9.5 **PBT (P4, P5, P25):** assemble and run `li rd, n` for any int32 `n` (expect `rd = n`); `blt/bgt/ble/bge` with a register and with an immediate second operand for any int32 values (branch taken exactly when the signed comparison holds); `blez/bgtz/bltz/bgez` against the signed comparison with 0; `beqz/bnez` against `beq/bne $zero`.
+  - [x] 9.5 **PBT (P4, P5, P25):** assemble and run `li rd, n` for any int32 `n` (expect `rd = n`); `blt/bgt/ble/bge` with a register and with an immediate second operand for any int32 values (branch taken exactly when the signed comparison holds); `blez/bgtz/bltz/bgez` against the signed comparison with 0; `beqz/bnez` against `beq/bne $zero`.
     - _Requirements: 2.4, 2.6, 2.8, 2.9, 4.17_
-  - [ ] 9.6 **PBT (P23, execution level):** build a program with `.space k` before a label (any `k` multiple of 4 from 0 to 65532, so the label address covers offsets with bit 15 set and clear), store a generated word at the label, then check that `lw rt,label`, `sw rt,label`, `lb/lbu/sb rt,label`, `lw rt,label($reg)` and `la` reach exactly that address and value.
+  - [x] 9.6 **PBT (P23, execution level):** build a program with `.space k` before a label (any `k` multiple of 4 from 0 to 65532, so the label address covers offsets with bit 15 set and clear), store a generated word at the label, then check that `lw rt,label`, `sw rt,label`, `lb/lbu/sb rt,label`, `lw rt,label($reg)` and `la` reach exactly that address and value.
     - _Requirements: 1.7, 1.7a_
-  - [ ] 9.7 **PBT (P24, CPU level):** run `mult`, `multu`, `mul`, `div`, `divu`, `mfhi`, `mflo` and the three-operand `div`/`rem` pseudos on random operands against a BigInt reference, checking `rd`, HI and LO. Unit tests: divide by zero stops with a "divide by zero" error naming the line (the pseudo's line when expanded) and leaves HI, LO and registers unchanged; `mul` also sets HI and LO; trace `reads`/`writes` contain ids 32 and 33 where expected.
+  - [x] 9.7 **PBT (P24, CPU level):** run `mult`, `multu`, `mul`, `div`, `divu`, `mfhi`, `mflo` and the three-operand `div`/`rem` pseudos on random operands against a BigInt reference, checking `rd`, HI and LO. Unit tests: divide by zero stops with a "divide by zero" error naming the line (the pseudo's line when expanded) and leaves HI, LO and registers unchanged; `mul` also sets HI and LO; trace `reads`/`writes` contain ids 32 and 33 where expected.
     - _Requirements: 4.11..4.16_
 
 - [ ] 10. Functional simulator: syscalls and console

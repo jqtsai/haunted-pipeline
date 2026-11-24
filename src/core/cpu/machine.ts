@@ -1,0 +1,208 @@
+// The functional (single-cycle) simulator: step, run, reset, input, snapshot.
+//
+// structure.md: src/core/cpu is the functional simulator: registers, memory, syscalls.
+// tech.md: deterministic; the same program and settings always produce the same trace.
+// R5.5 / design.md §12 decision 2: stop after 100,000 instructions with "step limit reached".
+// R5.9 / design.md §5: run(budget) only decides where to pause, so chunked runs give the same
+//   result as one uninterrupted run.
+//
+// Reset keeps every input value provided so far and rewinds to the first one, so Reset + Run
+// replays the same run without retyping (and keeps run, reset, run identical, P12).
+
+import type { Program } from '../assembler';
+import { REGISTER_COUNT, Registers } from './registers';
+import { Memory } from './memory';
+import { execute, type CpuState } from './execute';
+import { Fault, type RuntimeError } from './errors';
+import type { TraceEntry } from './trace';
+import type { Reg } from '../isa';
+
+export const DEFAULT_STEP_LIMIT = 100_000;
+
+export type Status = 'ready' | 'running' | 'awaiting-input' | 'exited' | 'error' | 'limit';
+
+export interface StepOutcome {
+  status: Status;
+  /** Instructions executed by this call. */
+  executed: number;
+  error: RuntimeError | null;
+}
+
+export interface MachineSnapshot {
+  /** 34 signed values: $0..$31, HI (32), LO (33). */
+  regs: number[];
+  pc: number;
+  status: Status;
+  error: RuntimeError | null;
+  console: string;
+  steps: number;
+  /** Registers changed by the most recent instruction. */
+  changedRegs: ReadonlySet<Reg>;
+  /** Byte addresses written by the most recent instruction. */
+  changedBytes: ReadonlySet<number>;
+}
+
+const hex = (a: number): string => `0x${(a >>> 0).toString(16).padStart(8, '0')}`;
+
+export class Machine {
+  readonly stepLimit: number;
+  private state!: CpuState;
+  private inputValues: number[];
+  private traceList: TraceEntry[] = [];
+  private statusValue: Status = 'ready';
+  private errorValue: RuntimeError | null = null;
+  private steps = 0;
+  private changedRegs = new Set<Reg>();
+  private changedBytes = new Set<number>();
+
+  constructor(readonly program: Program, opts: { stepLimit?: number; input?: number[] } = {}) {
+    this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
+    this.inputValues = [...(opts.input ?? [])];
+    this.reset();
+  }
+
+  get status(): Status {
+    return this.statusValue;
+  }
+
+  get error(): RuntimeError | null {
+    return this.errorValue;
+  }
+
+  get trace(): readonly TraceEntry[] {
+    return this.traceList;
+  }
+
+  get registers(): Registers {
+    return this.state.regs;
+  }
+
+  get memory(): Memory {
+    return this.state.mem;
+  }
+
+  get consoleText(): string {
+    return this.state.console.join('');
+  }
+
+  get consoleChunks(): readonly string[] {
+    return this.state.console;
+  }
+
+  get isStopped(): boolean {
+    return this.statusValue === 'exited' || this.statusValue === 'error' || this.statusValue === 'limit';
+  }
+
+  /** Source line of the next instruction to execute, or null when the PC is outside the program. */
+  get currentLine(): number | null {
+    return this.fetch(this.state.regs.pc)?.line ?? null;
+  }
+
+  reset(): void {
+    const regs = Registers.initial(this.program.entry);
+    const mem = new Memory();
+    mem.loadBytes(this.program.data.base, this.program.data.bytes);
+    this.state = { regs, mem, console: [], input: { values: this.inputValues, next: 0 } };
+    this.traceList = [];
+    this.statusValue = 'ready';
+    this.errorValue = null;
+    this.steps = 0;
+    this.changedRegs = new Set();
+    this.changedBytes = new Set();
+  }
+
+  /** Queues an input value for syscall 5 and resumes an awaiting machine. */
+  provideInput(value: number): void {
+    this.inputValues.push(value | 0);
+    if (this.statusValue === 'awaiting-input') this.statusValue = 'running';
+  }
+
+  step(): StepOutcome {
+    return this.outcome(this.stepOnce() ? 1 : 0);
+  }
+
+  /** Executes up to `budget` instructions; status stays 'running' if only the budget ran out. */
+  run(budget = Number.POSITIVE_INFINITY): StepOutcome {
+    let executed = 0;
+    while (executed < budget && this.stepOnce()) executed += 1;
+    return this.outcome(executed);
+  }
+
+  snapshot(): MachineSnapshot {
+    return {
+      regs: this.state.regs.values(),
+      pc: this.state.regs.pc,
+      status: this.statusValue,
+      error: this.errorValue,
+      console: this.consoleText,
+      steps: this.steps,
+      changedRegs: new Set(this.changedRegs),
+      changedBytes: new Set(this.changedBytes),
+    };
+  }
+
+  private outcome(executed: number): StepOutcome {
+    return { status: this.statusValue, executed, error: this.errorValue };
+  }
+
+  private fetch(pc: number) {
+    const offset = pc - this.program.textBase;
+    if (offset < 0 || offset % 4 !== 0) return undefined;
+    return this.program.text[offset / 4];
+  }
+
+  private fail(error: RuntimeError, status: Status = 'error'): false {
+    this.statusValue = status;
+    this.errorValue = error;
+    return false;
+  }
+
+  /** Executes one instruction. Returns true if one was executed. */
+  private stepOnce(): boolean {
+    if (this.isStopped) return false;
+    if (this.statusValue === 'awaiting-input' && this.state.input.next >= this.state.input.values.length) return false;
+
+    const regs = this.state.regs;
+    const instr = this.fetch(regs.pc);
+    if (instr === undefined) {
+      const last = this.traceList[this.traceList.length - 1];
+      const line = last?.line ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
+      const message = this.program.text.length === 0
+        ? 'The program has no instructions'
+        : `Execution left the program at address ${hex(regs.pc)} (missing exit syscall?)`;
+      return this.fail({ kind: 'memory', line, message });
+    }
+    if (this.steps >= this.stepLimit) {
+      return this.fail(
+        { kind: 'limit', line: instr.line, message: `Step limit reached (${this.stepLimit.toLocaleString('en-US')} instructions)` },
+        'limit',
+      );
+    }
+
+    const before = regs.values();
+    let result;
+    try {
+      result = execute(instr, this.state, this.traceList.length);
+    } catch (e) {
+      if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
+      throw e;
+    }
+    if (result.kind === 'await-input') {
+      this.statusValue = 'awaiting-input';
+      return false;
+    }
+
+    this.traceList.push(result.entry);
+    regs.pc = result.nextPc;
+    this.steps += 1;
+    const after = regs.values();
+    this.changedRegs = new Set();
+    for (let r = 0; r < REGISTER_COUNT; r++) if (before[r] !== after[r]) this.changedRegs.add(r);
+    this.changedBytes = new Set();
+    if (result.stored !== null) {
+      for (let i = 0; i < result.stored.size; i++) this.changedBytes.add((result.stored.addr + i) >>> 0);
+    }
+    this.statusValue = result.exit ? 'exited' : 'running';
+    return true;
+  }
+}
