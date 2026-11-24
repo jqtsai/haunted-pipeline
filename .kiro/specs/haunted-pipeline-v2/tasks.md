@@ -24,9 +24,9 @@ Conventions for every task:
   - [x] 5.1 `RowTiming.forwards` in `types.ts` and `timing.ts`; render the path and a small arrow in the consumer's cell in `timeline.ts`.
   - [x] 5.2 Unit tests for each path and **PBT (V3)**.
   - _Requirements: 4_
-- [ ] 6. Exorcism coach
-  - [ ] 6.1 `src/core/pipeline/coach.ts` (`staticAccess`, `suggestExorcism`) and the hint line in the ghost list.
-  - [ ] 6.2 Unit tests (movable, blocked by dependence, label, branch, store/load, pseudo line) and **PBT (V4, V5)**.
+- [x] 6. Exorcism coach
+  - [x] 6.1 `src/core/pipeline/coach.ts` (`staticAccess`, `suggestExorcism`) and the hint line in the ghost list.
+  - [x] 6.2 Unit tests (movable, blocked by dependence, label, branch, store/load, pseudo line) and **PBT (V4, V5)**.
   - _Requirements: 5_
 - [ ] 7. Branch resolution setting
   - [ ] 7.1 `branchResolution: 'ID' | 'MEM'` in `timing.ts` and `hazards.ts`; the selector in the controls; the ghost sentence for 3 flushed instructions.

@@ -17,7 +17,8 @@ import { createRegistersPanel } from './registersPanel';
 import { createMemoryPanel } from './memoryPanel';
 import { createConsolePanel } from './consolePanel';
 import { SP } from '../core/isa';
-import { simulatePipeline, type Hazard, type PipelineResult } from '../core/pipeline';
+import { simulatePipeline, suggestExorcism, type Hazard, type PipelineResult } from '../core/pipeline';
+import type { HazardGroup } from './hazardGroups';
 import { ghostText } from './ghostText';
 import { createTimeline } from './timeline';
 import { createHazardList } from './hazardList';
@@ -67,8 +68,8 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   let lastSummary: string | null = null;
 
   // simulatePipeline is pure, so results are cached per machine and trace length.
-  let cache: { machine: Machine; length: number; on: PipelineResult; off: PipelineResult } | null = null;
-  function pipelines(m: Machine | null): { on: PipelineResult; off: PipelineResult } | null {
+  let cache: { machine: Machine; length: number; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
+  function pipelines(m: Machine | null): NonNullable<typeof cache> | null {
     if (m === null) return null;
     if (cache === null || cache.machine !== m || cache.length !== m.trace.length) {
       cache = {
@@ -76,6 +77,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
         length: m.trace.length,
         on: simulatePipeline(m.trace, { forwarding: true, branchResolution: 'ID' }),
         off: simulatePipeline(m.trace, { forwarding: false, branchResolution: 'ID' }),
+        coach: new Map(),
       };
     }
     return cache;
@@ -300,7 +302,16 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     const sentence = (hz: Hazard) => ghostText(hz, { forwarding: s.forwarding });
     const selected = s.selected !== null && result !== null && s.selected < result.hazards.length ? s.selected : null;
     const win = timeline.render({ program: s.program, trace: s.machine?.trace ?? [], result, page: s.page, selected, sentence });
-    hazardList.render({ result, window: win, selected, forwarding: s.forwarding, sentence });
+    // v2 R5: exorcism hint for a load-use group (forwarding on only). Never edits the program.
+    const hint = (g: HazardGroup): string | null => {
+      if (!s.forwarding || g.first.kind !== 'load-use' || s.program === null || s.machine === null || result === null || both === null) return null;
+      if (!both.coach.has(g.key)) {
+        const found = suggestExorcism(s.program, s.machine.trace, g.indices.map((i) => result.hazards[i]!), result.config);
+        both.coach.set(g.key, found?.text ?? null);
+      }
+      return both.coach.get(g.key)!;
+    };
+    hazardList.render({ result, window: win, selected, forwarding: s.forwarding, sentence, hint });
     const hz = selected === null ? null : result!.hazards[selected]!;
     editor.setHighlights(hz === null ? [] : [hz.producerLine, hz.consumerLine]);
   }
