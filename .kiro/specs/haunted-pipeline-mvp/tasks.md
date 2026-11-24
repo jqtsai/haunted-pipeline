@@ -120,19 +120,20 @@ Conventions for every task:
 - [x] 12. Checkpoint: functional simulator
   - Run `npm test` and `npm run build`. Ask the user if questions arise.
 
-- [ ] 13. Pipeline model: timing and totals
-  - [ ] 13.1 Implement `pipeline/timing.ts` and `pipeline/index.ts`: the scheduler from `design.md` §6 (`base`, `ready` table, `id`, row cells, totals) taking only a Trace and `PipelineConfig`.
+- [x] 13. Pipeline model: timing and totals
+  - [x] 13.1 Implement `pipeline/timing.ts` and `pipeline/index.ts`: the scheduler from `design.md` §6 (`base`, `ready` table, `id`, row cells, totals) taking only a Trace and `PipelineConfig`.
     - Cite each of the pipeline rules (forwarding, load-use, no-forwarding wait, branch ID resolution, jump flush, syscall reads in EX, mult/div single-cycle with HI/LO as registers).
+    - Note: `hazards.ts` was written in this task because hazards are recorded inside the scheduling loop and 13.3/13.6 check them; task 14 adds its tests.
     - _Requirements: 8.1..8.14, 10.3_
-  - [ ] 13.2 Unit tests with hand-computed timelines from the steering file: no hazard; ALU then dependent with forwarding off (2 stalls) and on (0); one instruction between (1 stall off); `lw` then use (1 stall on, 2 off); `lw` then `sw` of the loaded register (1 stall on); ALU then `beq` (1 stall on); `lw` then `beq` (2 stalls on); ALU then `blez` (1 stall on); `jr $ra` right after `lw $ra` (2 stalls on); taken `beq` (1 flush); `j`, `jal`, `jr` (1 flush each); `li $v0,n` then `syscall` (no Hazard with forwarding on, 2 stalls off); `div` then `mflo` (0 stalls on, 2 off, Hazard register is LO); `mult` then `mfhi` (register HI); `slt $at` then `bne $at` from a `blt` expansion; `lui $at` then `ori rd,$at` from `la` (2 stalls off, 0 on).
+  - [x] 13.2 Unit tests with hand-computed timelines from the steering file: no hazard; ALU then dependent with forwarding off (2 stalls) and on (0); one instruction between (1 stall off); `lw` then use (1 stall on, 2 off); `lw` then `sw` of the loaded register (1 stall on); ALU then `beq` (1 stall on); `lw` then `beq` (2 stalls on); ALU then `blez` (1 stall on); `jr $ra` right after `lw $ra` (2 stalls on); taken `beq` (1 flush); `j`, `jal`, `jr` (1 flush each); `li $v0,n` then `syscall` (no Hazard with forwarding on, 2 stalls off); `div` then `mflo` (0 stalls on, 2 off, Hazard register is LO); `mult` then `mfhi` (register HI); `slt $at` then `bne $at` from a `blt` expansion; `lui $at` then `ori rd,$at` from `la` (2 stalls off, 0 on).
     - _Requirements: 8.4..8.13_
-  - [ ] 13.3 **PBT (P13):** for random traces (generated through the Machine) and both settings, `totalCycles = N + 4 + Σ cyclesLost`.
+  - [x] 13.3 **PBT (P13):** for random traces (generated through the Machine) and both settings, `totalCycles = N + 4 + Σ cyclesLost`.
     - _Requirements: 10.5_
-  - [ ] 13.4 **PBT (P14):** `total(on) <= total(off)` for random traces.
+  - [x] 13.4 **PBT (P14):** `total(on) <= total(off)` for random traces.
     - _Requirements: 10.7_
-  - [ ] 13.5 **PBT (P15):** no data stall exceeds 2 with forwarding off; with forwarding on, none exceeds 1 for EX readers (including `syscall`, stores, `mult/div/mul`, `mfhi/mflo`) and 2 for ID readers (`beq/bne/blez/bgtz/bltz/bgez/jr`).
+  - [x] 13.5 **PBT (P15):** no data stall exceeds 2 with forwarding off; with forwarding on, none exceeds 1 for EX readers (including `syscall`, stores, `mult/div/mul`, `mfhi/mflo`) and 2 for ID readers (`beq/bne/blez/bgtz/bltz/bgez/jr`).
     - _Requirements: 8.5..8.8, 8.11_
-  - [ ] 13.6 **PBT (P27):** over generated sequences, a producer of HI or LO followed by `mfhi`/`mflo` yields a Hazard with register 32 or 33 exactly when distance and setting require a stall; `li $v0,n` directly before `syscall` never yields a Hazard with forwarding on.
+  - [x] 13.6 **PBT (P27):** over generated sequences, a producer of HI or LO followed by `mfhi`/`mflo` yields a Hazard with register 32 or 33 exactly when distance and setting require a stall; `li $v0,n` directly before `syscall` never yields a Hazard with forwarding on.
     - _Requirements: 8.10, 8.13_
 
 - [ ] 14. Pipeline model: hazard records and the cross-module invariant
