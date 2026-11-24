@@ -107,14 +107,14 @@ Conventions for every task:
   - [x] 10.2 Unit tests: each service, resume after input, invalid service number, and `syscall` trace entry reads (`$v0`, plus `$a0` for 1, 4, 11) with `readStage` `'EX'`.
     - _Requirements: 7.1..7.8_
 
-- [ ] 11. Functional simulator: Machine control
-  - [ ] 11.1 Implement `machine.ts`: `step`, `run(budget?)` (stops after `budget` instructions with status still `running`), `reset`, `provideInput`, `snapshot` (with changed-register and changed-byte sets, HI and LO included), a 100,000-instruction step limit, status transitions, runtime error type with source line.
+- [x] 11. Functional simulator: Machine control
+  - [x] 11.1 Implement `machine.ts`: `step`, `run(budget?)` (stops after `budget` instructions with status still `running`), `reset`, `provideInput`, `snapshot` (with changed-register and changed-byte sets, HI and LO included), a 100,000-instruction step limit, status transitions, runtime error type with source line.
     - _Requirements: 5.1..5.6, 5.9, 6.2, 6.4_
-  - [ ] 11.2 Unit tests: step advances one real instruction; status after exit, error and limit; infinite loop stops at 100,000 instructions with a line number; `run(budget)` returns with status `running` when the budget is exhausted; reset restores post-assembly state.
+  - [x] 11.2 Unit tests: step advances one real instruction; status after exit, error and limit; infinite loop stops at 100,000 instructions with a line number; `run(budget)` returns with status `running` when the budget is exhausted; reset restores post-assembly state.
     - _Requirements: 5.1, 5.2, 5.3, 5.5_
-  - [ ] 11.3 **PBT (P12):** for generated programs, run, reset, run again gives equal traces, registers, memory and console.
+  - [x] 11.3 **PBT (P12):** for generated programs, run, reset, run again gives equal traces, registers, memory and console.
     - _Requirements: 5.3, 5.4_
-  - [ ] 11.4 **PBT (P21):** for generated programs (and for an infinite loop that hits the step limit), repeated `run(budget)` calls with any generated budget sequence produce the same trace, registers, memory, console and final status as one uninterrupted `run()`.
+  - [x] 11.4 **PBT (P21):** for generated programs (and for an infinite loop that hits the step limit), repeated `run(budget)` calls with any generated budget sequence produce the same trace, registers, memory, console and final status as one uninterrupted `run()`.
     - _Requirements: 5.5, 5.9_
 
 - [ ] 12. Checkpoint: functional simulator
