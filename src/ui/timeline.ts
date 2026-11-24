@@ -1,0 +1,211 @@
+// Pipeline timeline (R11, R9.7, R9.8, R8.13).
+//
+// One row per executed instruction, one column per cycle, stage names as text in the cells,
+// "stall" and "flush" cells, and a ghost button where each hazard costs cycles. Rendered as a
+// table with role="grid" and a roving tabindex: arrow keys move between cells, Enter or Space
+// on a ghost cell selects that hazard. Shows 200 rows per page (timelinePage.ts).
+
+import type { Program } from '../core/assembler';
+import type { TraceEntry } from '../core/cpu/trace';
+import type { Hazard, PipelineResult } from '../core/pipeline';
+import { h, plural } from './dom';
+import { disassemble, labelsByAddress, pseudoMnemonic } from './format';
+import { ghostSprite } from './ghosts';
+import { KIND_BADGE } from './ghostText';
+import { pageWindow, type PageWindow } from './timelinePage';
+
+export interface TimelineView {
+  program: Program | null;
+  trace: readonly TraceEntry[];
+  result: PipelineResult | null;
+  page: number;
+  selected: number | null;
+  sentence: (h: Hazard) => string;
+}
+
+export interface TimelineActions {
+  setPage(page: number): void;
+  selectHazard(index: number): void;
+}
+
+export interface Timeline {
+  render(view: TimelineView): PageWindow | null;
+}
+
+export function createTimeline(mount: HTMLElement, actions: TimelineActions): Timeline {
+  const prev = h('button', { type: 'button', onclick: () => actions.setPage(current - 1) }, '◀ Previous rows');
+  const next = h('button', { type: 'button', onclick: () => actions.setPage(current + 1) }, 'Next rows ▶');
+  const indicator = h('span', { 'aria-live': 'polite' });
+  const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-labelledby': 'h-timeline' });
+  mount.append(
+    h('p', { class: 'note' },
+      'Classic 5-stage pipeline. Registers are written in the first half of WB and read in the second half of ID. ',
+      h('strong', {}, 'mult, div and mul take 1 cycle in EX in this model'),
+      ' (a simplification; real hardware takes longer).'),
+    h('div', { class: 'timeline-nav' }, prev, next, indicator),
+    wrap,
+  );
+
+  let current = 0;
+  let focusKey: string | null = null;
+  let labelAt = new Map<number, string>();
+  let lastProgram: Program | null = null;
+
+  function onKeyDown(e: KeyboardEvent): void {
+    const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-r]');
+    if (cell === null) return;
+    const r = Number(cell.dataset['r']);
+    const c = Number(cell.dataset['c']);
+    const go = (dr: number, dc: number) => {
+      const target = wrap.querySelector<HTMLElement>(`[data-r="${r + dr}"][data-c="${c + dc}"]`);
+      if (target !== null) {
+        e.preventDefault();
+        moveFocus(target);
+      }
+    };
+    switch (e.key) {
+      case 'ArrowRight': go(0, 1); break;
+      case 'ArrowLeft': go(0, -1); break;
+      case 'ArrowDown': go(1, 0); break;
+      case 'ArrowUp': go(-1, 0); break;
+      case 'Home': {
+        e.preventDefault();
+        const first = wrap.querySelector<HTMLElement>(`[data-r="${r}"][data-c="0"]`);
+        if (first) moveFocus(first);
+        break;
+      }
+      case 'End': {
+        e.preventDefault();
+        const row = wrap.querySelectorAll<HTMLElement>(`[data-r="${r}"]`);
+        const last = row[row.length - 1];
+        if (last) moveFocus(last);
+        break;
+      }
+      case 'Enter':
+      case ' ': {
+        const ghost = cell.querySelector<HTMLButtonElement>('button');
+        if (ghost !== null) {
+          e.preventDefault();
+          ghost.click();
+        }
+        break;
+      }
+    }
+  }
+
+  function moveFocus(target: HTMLElement): void {
+    wrap.querySelectorAll<HTMLElement>('[tabindex="0"][data-r]').forEach((el) => el.setAttribute('tabindex', '-1'));
+    target.setAttribute('tabindex', '0');
+    focusKey = `${target.dataset['r']}:${target.dataset['c']}`;
+    target.focus();
+  }
+
+  return {
+    render(view) {
+      if (view.program !== lastProgram) {
+        lastProgram = view.program;
+        labelAt = view.program === null ? new Map() : labelsByAddress(view.program.labels);
+      }
+      if (view.result === null || view.result.rows.length === 0) {
+        current = 0;
+        prev.disabled = true;
+        next.disabled = true;
+        indicator.textContent = '';
+        wrap.replaceChildren(h('p', { class: 'note', style: 'padding: 0.5rem' },
+          view.program === null ? 'Run or step the program to see the pipeline.' : 'No instructions have run yet. Press Step or Run.'));
+        return null;
+      }
+      const w = pageWindow(view.result, view.page);
+      current = w.page;
+      prev.disabled = w.page === 0;
+      next.disabled = w.page >= w.pageCount - 1;
+      const total = view.result.rows.length;
+      indicator.textContent = `Rows ${(w.firstRow + 1).toLocaleString('en-US')}–${(w.lastRow + 1).toLocaleString('en-US')} of ${total.toLocaleString('en-US')} (page ${w.page + 1} of ${w.pageCount})`;
+
+      // Ghost placement: stall hazards in their first stall cell, control hazards in the flush cell.
+      const ghostAt = new Map<string, number>();
+      const selectedRows = new Set<number>();
+      view.result.hazards.forEach((hz, i) => {
+        ghostAt.set(`${hz.consumerSeq}:${hz.atCycle}`, i);
+        if (i === view.selected) {
+          selectedRows.add(hz.consumerSeq);
+          selectedRows.add(hz.producerSeq);
+        }
+      });
+
+      const cycles: number[] = [];
+      for (let c = w.firstCycle; c <= w.lastCycle; c++) cycles.push(c);
+      const head = h('tr', {},
+        h('th', { scope: 'col' }, 'Instruction'),
+        ...cycles.map((c) => h('th', { scope: 'col', 'aria-label': `Cycle ${c}` }, String(c))));
+
+      const body = w.rows.map((row, ri) => {
+        const entry = view.trace[row.seq]!;
+        const pseudo = pseudoMnemonic(entry.instr);
+        const label = h('th', { scope: 'row', 'data-r': ri, 'data-c': 0, tabindex: '-1', title: entry.instr.fromPseudo ?? '' },
+          h('span', { class: 'mono' }, `L${entry.line} `),
+          disassemble(entry.instr, labelAt),
+          pseudo === null ? null : h('span', { class: 'pseudo-tag' }, ` (from ${pseudo})`));
+        const byCycle = new Map(row.cells.map((c) => [c.cycle, c.stage]));
+        const tds = cycles.map((cycle, ci) => {
+          const stage = byCycle.get(cycle);
+          const td = h('td', { 'data-r': ri, 'data-c': ci + 1, tabindex: '-1', class: stage ? `stage-${stage.toLowerCase()}` : '' });
+          const hi = ghostAt.get(`${row.seq}:${cycle}`);
+          if (hi !== undefined) {
+            const hz = view.result!.hazards[hi]!;
+            td.append(h('button', {
+              type: 'button',
+              class: 'ghost-button',
+              tabindex: '-1',
+              'aria-label': view.sentence(hz),
+              'aria-pressed': String(hi === view.selected),
+              title: view.sentence(hz),
+              onclick: () => actions.selectHazard(hi),
+            }, ghostSprite(hz.kind), h('span', {}, stage ?? ''), h('span', { class: 'visually-hidden' }, ` ${KIND_BADGE[hz.kind]}`)));
+          } else if (stage !== undefined) {
+            td.textContent = stage;
+          }
+          return td;
+        });
+        return h('tr', { class: selectedRows.has(row.seq) ? 'is-selected' : '' }, label, ...tds);
+      });
+
+      const table = h('table', {
+        class: 'timeline',
+        role: 'grid',
+        'aria-readonly': 'true',
+        'aria-rowcount': String(total + 1),
+        'aria-describedby': 'timeline-help',
+      },
+      h('caption', { class: 'visually-hidden' }, `Pipeline timeline, ${plural(total, 'instruction')}, cycles ${w.firstCycle} to ${w.lastCycle} on this page.`),
+      h('thead', {}, head),
+      h('tbody', {}, ...body));
+      table.addEventListener('keydown', onKeyDown);
+
+      const hadFocus = wrap.contains(document.activeElement);
+      wrap.replaceChildren(
+        h('p', { id: 'timeline-help', class: 'visually-hidden' },
+          'Use the arrow keys to move between cells. Press Enter on a ghost to explain it.'),
+        table);
+
+      // Restore the roving tabindex (and focus, if the grid had it).
+      let target = focusKey === null ? null : wrap.querySelector<HTMLElement>(`[data-r="${focusKey.split(':')[0]}"][data-c="${focusKey.split(':')[1]}"]`);
+      if (view.selected !== null) {
+        const sel = view.result.hazards[view.selected];
+        const btn = sel === undefined ? null : wrap.querySelector<HTMLElement>('.ghost-button[aria-pressed="true"]');
+        if (btn !== null) target = btn.closest('td');
+      }
+      target ??= wrap.querySelector<HTMLElement>('[data-r="0"][data-c="0"]');
+      if (target !== null) {
+        target.setAttribute('tabindex', '0');
+        if (hadFocus) target.focus();
+        else if (view.selected !== null) {
+          // Scroll the grid (not the page) so the selected ghost is visible.
+          wrap.scrollLeft = Math.max(0, target.offsetLeft - wrap.clientWidth / 2);
+          wrap.scrollTop = Math.max(0, (target.parentElement as HTMLElement).offsetTop - wrap.clientHeight / 2);
+        }
+      }
+      return w;
+    },
+  };
+}

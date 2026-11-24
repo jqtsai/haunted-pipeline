@@ -17,6 +17,11 @@ import { createRegistersPanel } from './registersPanel';
 import { createMemoryPanel } from './memoryPanel';
 import { createConsolePanel } from './consolePanel';
 import { SP } from '../core/isa';
+import { simulatePipeline, type Hazard, type PipelineResult } from '../core/pipeline';
+import { ghostText } from './ghostText';
+import { createTimeline } from './timeline';
+import { createHazardList } from './hazardList';
+import { pageCountOf, pageOfRow } from './timelinePage';
 import { Runner } from './runner';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
@@ -30,6 +35,10 @@ export interface AppState {
   /** Set after an edit discarded a previous program, for the status message. */
   edited: boolean;
   forwarding: boolean;
+  /** Timeline page (200 rows each). */
+  page: number;
+  /** Index into the current setting's hazard list. */
+  selected: number | null;
 }
 
 export interface App {
@@ -47,8 +56,27 @@ export function mountApp(initialSource: string): App {
     running: false,
     edited: false,
     forwarding: true,
+    page: 0,
+    selected: null,
   });
   let runner: Runner | null = null;
+
+  // simulatePipeline is pure, so results are cached per machine and trace length.
+  let cache: { machine: Machine; length: number; on: PipelineResult; off: PipelineResult } | null = null;
+  function pipelines(m: Machine | null): { on: PipelineResult; off: PipelineResult } | null {
+    if (m === null) return null;
+    if (cache === null || cache.machine !== m || cache.length !== m.trace.length) {
+      cache = {
+        machine: m,
+        length: m.trace.length,
+        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: 'ID' }),
+        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: 'ID' }),
+      };
+    }
+    return cache;
+  }
+  const lastPage = (m: Machine): number => Math.max(0, pageCountOf(m.trace.length) - 1);
+  const fresh = { page: 0, selected: null } as const;
 
   // ---------- actions ----------
 
@@ -61,13 +89,13 @@ export function mountApp(initialSource: string): App {
     stopRunner();
     const result = assemble(store.get().source);
     if (!result.ok) {
-      store.set({ program: null, machine: null, errors: result.errors, running: false, edited: false });
+      store.set({ program: null, machine: null, errors: result.errors, running: false, edited: false, ...fresh });
       const first = result.errors[0]!;
       announcer.error(`${plural(result.errors.length, 'assembly error')}. First: line ${first.line}, column ${first.column}: ${first.message}`);
       return null;
     }
     const machine = new Machine(result.program);
-    store.set({ program: result.program, machine, errors: [], running: false, edited: false });
+    store.set({ program: result.program, machine, errors: [], running: false, edited: false, ...fresh });
     announcer.status(`Assembled ${plural(result.program.text.length, 'instruction')}. Press Step or Run.`);
     return machine;
   }
@@ -82,7 +110,7 @@ export function mountApp(initialSource: string): App {
     if (m === null || m.isStopped) return;
     const before = m.status;
     m.step();
-    store.set({ machine: m });
+    store.set({ machine: m, page: lastPage(m) });
     if (m.status !== before || m.isStopped) announceStatus(m);
   }
 
@@ -102,7 +130,7 @@ export function mountApp(initialSource: string): App {
       onChunk: () => renderLight(),
       onDone: (_, reason) => {
         runner = null;
-        store.set({ running: false, machine: m });
+        store.set({ running: false, machine: m, page: lastPage(m) });
         if (reason === 'input') inputBox.focus();
         announceStatus(m);
       },
@@ -117,7 +145,7 @@ export function mountApp(initialSource: string): App {
     const m = store.get().machine;
     if (m === null) return;
     m.reset();
-    store.set({ machine: m, running: false });
+    store.set({ machine: m, running: false, ...fresh });
     announcer.status('Reset. Press Step or Run.');
   }
 
@@ -134,13 +162,37 @@ export function mountApp(initialSource: string): App {
   function onEdit(source: string): void {
     const had = store.get().program !== null || store.get().errors.length > 0;
     stopRunner();
-    store.set({ source, program: null, machine: null, errors: [], running: false, edited: had || store.get().edited });
+    store.set({ source, program: null, machine: null, errors: [], running: false, edited: had || store.get().edited, ...fresh });
   }
 
   function loadSource(source: string): void {
     stopRunner();
     editor.setValue(source);
-    store.set({ source, program: null, machine: null, errors: [], running: false, edited: false });
+    store.set({ source, program: null, machine: null, errors: [], running: false, edited: false, ...fresh });
+  }
+
+  function selectHazard(index: number): void {
+    const hz = currentHazards()[index];
+    if (hz === undefined) return;
+    store.set({ selected: store.get().selected === index ? null : index, page: pageOfRow(hz.consumerSeq) });
+  }
+
+  function setPage(page: number): void {
+    store.set({ page: Math.max(0, page) });
+  }
+
+  function toggleForwarding(): void {
+    // Hazard indices differ between the two settings, so the selection is cleared.
+    store.set({ forwarding: !store.get().forwarding, selected: null });
+  }
+
+  function currentResult(s: AppState = store.get()): PipelineResult | null {
+    const p = pipelines(s.machine);
+    return p === null ? null : s.forwarding ? p.on : p.off;
+  }
+
+  function currentHazards(): readonly Hazard[] {
+    return currentResult()?.hazards ?? [];
   }
 
   // ---------- status ----------
@@ -186,13 +238,15 @@ export function mountApp(initialSource: string): App {
   const consolePanel = createConsolePanel(consoleMount);
   const registersPanel = createRegistersPanel(byId('registers-mount'));
   const memoryPanel = createMemoryPanel(byId('memory-mount'));
+  const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard });
+  const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
 
   bindShortcuts(document, {
     assemble: () => void doAssemble(),
     step,
     runOrPause: run,
     reset,
-    toggleForwarding: () => store.set({ forwarding: !store.get().forwarding }),
+    toggleForwarding,
   });
 
   /** Cheap updates, also done between Run chunks. */
@@ -225,6 +279,15 @@ export function mountApp(initialSource: string): App {
     renderErrors(errorsMount, s.errors, (e) => editor.revealLine(e.line, e.column));
     editor.setErrorLines(s.errors.map((e) => e.line));
     renderLight();
+    if (s.running) return; // the timeline is drawn when Run stops
+
+    const result = currentResult(s);
+    const sentence = (hz: Hazard) => ghostText(hz, { forwarding: s.forwarding });
+    const selected = s.selected !== null && result !== null && s.selected < result.hazards.length ? s.selected : null;
+    const win = timeline.render({ program: s.program, trace: s.machine?.trace ?? [], result, page: s.page, selected, sentence });
+    hazardList.render({ result, window: win, selected, forwarding: s.forwarding, sentence });
+    const hz = selected === null ? null : result!.hazards[selected]!;
+    editor.setHighlights(hz === null ? [] : [hz.producerLine, hz.consumerLine]);
   }
 
   store.subscribe(render);

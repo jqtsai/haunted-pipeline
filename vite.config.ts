@@ -15,5 +15,8 @@ export default defineConfig({
     // Core tests run in node. UI tests opt into jsdom with a
     // `// @vitest-environment jsdom` comment at the top of the file.
     environment: 'node',
+    // Property tests run hundreds of generated programs; the 5 s default is too tight when
+    // test files run in parallel on a slow machine.
+    testTimeout: 30_000,
   },
 });
