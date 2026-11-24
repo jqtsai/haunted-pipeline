@@ -1,12 +1,8 @@
 // Browser entry point.
 import './theme.css';
 import { applyTokens } from './tokens';
-import { createAnnouncer } from './announcer';
+import { mountApp } from './app';
+import { DEFAULT_EXAMPLE_ID, findExample } from '../examples';
 
 applyTokens(document.documentElement);
-
-const announcer = createAnnouncer(
-  document.getElementById('live-status')!,
-  document.getElementById('live-alert')!,
-);
-announcer.status('Haunted Pipeline is ready.');
+mountApp(findExample(DEFAULT_EXAMPLE_ID)!.source);

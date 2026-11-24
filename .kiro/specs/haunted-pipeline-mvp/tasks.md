@@ -172,10 +172,10 @@ Conventions for every task:
   - [x] 17.2 **PBT (P20):** contrast ratio function matches known WCAG values; every declared text/background token pair >= 4.5 and every non-text pair >= 3 (fast-check over the token pair list, plus fixed known-answer tests such as black on white = 21).
     - _Requirements: 13.2_
 
-- [ ] 18. UI: editor, assemble, errors, controls
-  - [ ] 18.1 Implement `store.ts`, `editor.ts` (textarea with line gutter, current-line and highlighted-lines overlay), the errors list (activating an entry moves the cursor), `controls.ts` (Assemble, Step, Run/Pause, Reset with disabled states), `shortcuts.ts`, and the input box for syscall 5 with validation.
+- [x] 18. UI: editor, assemble, errors, controls
+  - [x] 18.1 Implement `store.ts`, `editor.ts` (textarea with line gutter, current-line and highlighted-lines overlay), the errors list (activating an entry moves the cursor), `controls.ts` (Assemble, Step, Run/Pause, Reset with disabled states), `shortcuts.ts`, and the input box for syscall 5 with validation.
     - _Requirements: 3.6, 5.1..5.8, 7.5, 7.6, 12.6, 13.5_
-  - [ ] 18.1a Implement `src/ui/runner.ts`: chunked Run calling `machine.run(2000)` in a loop, yielding through an injectable scheduler (`setTimeout(0)` by default), refreshing console and status after each chunk, and stopping on a terminal status, `awaiting-input` or Pause. Unit test (node, no jsdom) with a fake scheduler: a 100,000-instruction runaway loop takes about 50 chunks and ends with "step limit reached"; the scheduler is called between every pair of chunks; Pause stops after the current chunk; the result equals an uninterrupted `run()`.
+  - [x] 18.1a Implement `src/ui/runner.ts`: chunked Run calling `machine.run(2000)` in a loop, yielding through an injectable scheduler (`setTimeout(0)` by default), refreshing console and status after each chunk, and stopping on a terminal status, `awaiting-input` or Pause. Unit test (node, no jsdom) with a fake scheduler: a 100,000-instruction runaway loop takes about 50 chunks and ends with "step limit reached"; the scheduler is called between every pair of chunks; Pause stops after the current chunk; the result equals an uninterrupted `run()`.
     - _Requirements: 5.2, 5.5, 5.8, 5.9_
   - [ ]* 18.2 jsdom tests: Tab order reaches every control, shortcuts trigger actions, disabled states follow Machine status, Run turns into Pause while running, editing the source invalidates the Machine, an invalid input shows its message and leaves state unchanged.
     - _Requirements: 5.6, 5.7, 5.8, 7.6, 13.4, 13.5_

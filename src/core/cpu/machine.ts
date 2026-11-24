@@ -89,6 +89,11 @@ export class Machine {
     return this.state.console;
   }
 
+  /** Input values provided but not yet read by syscall 5. */
+  get pendingInput(): number {
+    return this.state.input.values.length - this.state.input.next;
+  }
+
   get isStopped(): boolean {
     return this.statusValue === 'exited' || this.statusValue === 'error' || this.statusValue === 'limit';
   }
