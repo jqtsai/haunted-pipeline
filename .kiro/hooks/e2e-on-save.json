@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run npm run e2e on e2e test save",
+      "trigger": "PostFileSave",
+      "description": "Runs the Playwright end-to-end tests when a file under tests/e2e/ is saved.",
+      "matcher": "(^|/)tests/e2e/.*",
+      "action": {
+        "type": "command",
+        "command": "npm run e2e",
+        "timeout": 600
+      }
+    }
+  ]
+}

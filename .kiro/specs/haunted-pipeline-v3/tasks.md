@@ -26,7 +26,7 @@ Conventions for every task:
   - [x] 5.1 `src/mcp/server.ts` -> `mcp/server.mjs`.
   - [x] 5.2 Test: start the server, list tools, call `run_program` on loop-sum.
   - _Requirements: 4_
-- [ ] 6. Steering and hook
+- [x] 6. Steering and hook
   - `.kiro/steering/accessibility.md`, `.kiro/hooks/e2e-on-save.json`.
   - _Requirements: 5_
 - [ ] 7. Checkpoint: beyond the browser
