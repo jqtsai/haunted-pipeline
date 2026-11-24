@@ -217,8 +217,8 @@ Conventions for every task:
   - [x] 23.3 Add a test that nothing under `src/core/` imports from `src/ui/` or touches `document`, `window`, `Math.random` or `Date`.
     - _Requirements: 14.4, 5.4_
 
-- [ ] 24. Documentation and deployment
-  - [ ] 24.1 Complete the README: what it is, how to run locally (`npm install`, `npm run dev`), test, build, deploy to GitHub Pages (workflow and the `base` setting), supported subset, pipeline conventions, shortcuts, and a link to the steering and spec files.
+- [x] 24. Documentation and deployment
+  - [x] 24.1 Complete the README: what it is, how to run locally (`npm install`, `npm run dev`), test, build, deploy to GitHub Pages (workflow and the `base` setting), supported subset, pipeline conventions, shortcuts, and a link to the steering and spec files.
     - _Requirements: 14.7_
   - [ ]* 24.2 Add `docs/` notes and screenshots for the Devpost write-up (after the UI exists).
     - _Requirements: product.md hackathon context_
