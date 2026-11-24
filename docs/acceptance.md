@@ -100,12 +100,21 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
   - A language switch drops a finished run, so the student presses Run again.
   - The Chinese wording was written by the assistant and has not been reviewed by a native reader.
   - Still no manual pass with a real screen reader.
+### Checkpoint, task 12: final v3 checkpoint
+- **Tasks covered:** 1 to 12 (tour, accessibility and e2e, CLI, MCP server, steering and hook, files, offline app, Traditional Chinese, README).
+- **Clean clone:** `git clone`, `npm ci`, `npm test` (52 files, 453 tests), `npm run build` and `npm run e2e` (24 tests) all pass, and `node bin/haunted-pipeline.mjs src/examples/loop-sum.s` prints `55`.
+- **Counts:** 52 test files, 453 tests, 89 `fc.assert(` properties, 24 e2e tests (6 files in `tests/e2e/`).
+- **axe:** 0 serious or critical violations in every tested state, in English and in Chinese.
+- **Build:** JS 122.94 kB (42.65 kB gzip), CSS 12.11 kB. `bin/haunted-pipeline.mjs` 106 kB, `mcp/server.mjs` 1.47 MB (SDK bundled).
+- **Defects found by the new checks:** axe found ghost buttons whose accessible name did not start with their visible text. The offline e2e found that the page had no JavaScript offline, because cache lookups for module scripts missed on the `Vary` header. Both are fixed.
+- **Gaps:** see the task 3 and task 11 entries. Not done by hand: a screen reader pass, a native-speaker review of the Chinese text, and installing the app from Chrome's install prompt.
 ## How Kiro was used
 
-- **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks) and `haunted-pipeline-v2`. Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.
-- **Steering.** Four always-included files in `.kiro/steering/`: `product.md` (audience, non-goals, tone), `tech.md` (TypeScript strict, Vite, no runtime network, pure core, one commit per task), `structure.md` (folder layout; the pipeline consumes the functional trace and does not re-implement ALU semantics) and `mips-subset.md` (the ISA subset and the pipeline rules; every module cites the rule it implements).
-- **Hooks.** Two files in `.kiro/hooks/`:
+- **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2` and `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.
+- **Steering.** Five always-included files in `.kiro/steering/` (v3 added `accessibility.md`, the WCAG 2.2 AA rules): `product.md` (audience, non-goals, tone), `tech.md` (TypeScript strict, Vite, no runtime network, pure core, one commit per task), `structure.md` (folder layout; the pipeline consumes the functional trace and does not re-implement ALU semantics) and `mips-subset.md` (the ISA subset and the pipeline rules; every module cites the rule it implements).
+- **Hooks.** Three files in `.kiro/hooks/`:
   - `test-on-save.json` (PostFileSave on `src/` and `tests/`) runs `npm test`.
+  - `e2e-on-save.json` (PostFileSave on `tests/e2e/`) runs `npm run e2e` (v3).
   - `readme-on-spec-change.json` (PostFileSave on steering and spec markdown) asks the agent to bring the README in line with the changed rule.
 - **Property-based tests.** fast-check checks the rules that can be stated as laws, over random programs from `tests/helpers/arbProgram.ts` (always-terminating programs with loops, all branch forms, `jal`/`jr`, `mul`/`div`/`mfhi`/`mflo`). The central one is the steering invariant: final registers, memory and output are identical with forwarding on, forwarding off and in the functional simulator alone.
 - **A real bug a property test caught.** None found. The history is one commit per task, with no commit message or diff that attributes a defect to a failing property. The only later edits to `src/core` after a file's first commit are small and additive (task 6 added a `section` field to label definitions and kept the first duplicate data label; later tasks added `Machine.pendingInput` and renamed a private method), and nothing in the history shows a property test failing before them. Two amended commits (tasks 3 and 8) changed only checkboxes in `tasks.md`.
