@@ -27,12 +27,12 @@ Conventions for every task:
   - [x] 2.2 Unit tests: every register name and number maps to the expected index; unknown names return nothing; every mnemonic in the steering "Real instructions" list has an operand shape.
     - _Requirements: 1.5, 1.6_
 
-- [ ] 3. Assembler: lexer and parser
-  - [ ] 3.1 Implement `lexer.ts` and `parser.ts` producing statements and collected errors (labels, comments, sections, directives, mnemonics, operands, `offset($reg)` and `label($reg)`).
+- [x] 3. Assembler: lexer and parser
+  - [x] 3.1 Implement `lexer.ts` and `parser.ts` producing statements and collected errors (labels, comments, sections, directives, mnemonics, operands, `offset($reg)` and `label($reg)`).
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.7, 3.1_
-  - [ ] 3.2 Unit tests for each token and statement form, including a label alone on a line, a comment containing `#` inside a string, and CRLF line endings.
+  - [x] 3.2 Unit tests for each token and statement form, including a label alone on a line, a comment containing `#` inside a string, and CRLF line endings.
     - _Requirements: 1.4_
-  - [ ] 3.3 **PBT (P1):** `assemble(anyString)` never throws; every error has `1 <= line <= lineCount` and `column >= 1`. Use `fc.string()`, `fc.fullUnicodeString()`, very long lines and strings built from MIPS-like fragments.
+  - [x] 3.3 **PBT (P1):** `assemble(anyString)` never throws; every error has `1 <= line <= lineCount` and `column >= 1`. Use `fc.string()`, `fc.string({ unit: 'binary' })` (fast-check 4 removed `fullUnicodeString`), very long lines and strings built from MIPS-like fragments.
     - _Requirements: 3.1, 3.4_
 
 - [ ] 4. Assembler: data directives
