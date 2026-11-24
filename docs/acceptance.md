@@ -46,7 +46,7 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Tests:** 40 test files, 393 tests, 71 properties. New or extended:
   - V3: forward records exist only with forwarding on, match the cycle gap between producer and consumer, and cover every value read before the producer's WB cycle (both branch settings).
   - V4: the coach's static register access equals what the simulator records in the trace.
-  - V5: applying a suggested move to the source gives identical registers, memory, console and status, and at least 1 fewer cycle (load-heavy loops and general programs, both branch settings; several thousand generated programs per run, repeated runs with new seeds found no counterexample).
+  - V5: applying a suggested move to the source gives identical registers, memory, console and status, and at least 1 fewer cycle (load-heavy loops and general programs, both branch settings; about 1,000 generated programs per run across both branch settings; 25 repeated runs with new seeds found no counterexample).
   - V6: the totals formula, on <= off, stall bounds, hazard records and the forwarding invariant now run for branches decided in ID and in MEM. MEM unit tests cover 3 flush cells, `j`/`jal`/`jr`, no branch-data stalls, and the forward path of a branch.
   - V9: each of the 5 challenge levels starts with correct output and too many cycles, and its stored reference solution passes. Progress storage tests cover corrupt data and storage that throws.
 - **Build:** passes. JS 76.89 kB (25.96 kB gzip), CSS 10.11 kB.
@@ -55,6 +55,18 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
   - Equivalence of a suggested move is claimed for runs that end without a runtime error (the order of an overflow and an unaligned access could change).
   - In MEM mode a branch is treated as an EX reader. A course that forwards branch operands differently needs another setting.
   - The new panels are covered by jsdom checks of the pure logic only. They have not been looked at in a real browser yet (planned for task 12).
+
+### Checkpoint, task 14: final v2 checkpoint
+- **Tasks covered:** 10 (share link), 11 (SVG export), 12 (visual polish), 13 (README), and everything before.
+- **Tests:** clean `npm ci`, then 42 test files, 405 tests, 73 properties. New: V7 share round trip (any string up to 200,000 UTF-16 units, including lone surrogates, a 1 MiB decode limit and damaged links), V8 SVG export (well-formed XML for generated programs in both branch settings, labels for stall, flush, ghosts and forwarding paths), and the contrast property test with one new pair (accent on highlight).
+- **Build:** passes. JS 85.15 kB (29.14 kB gzip), CSS 11.02 kB. The offline scan of the build still finds no network calls.
+- **Checked in headless Chrome (CDP script, not part of `npm test`):** at 375 px and at 1280 px the page has no horizontal scroll before or after Run, and no console errors. A share link made after loading level 2 reopens with the level 2 program, a damaged link falls back to the default example with a message, and the challenge check reports "8 over the target of 43" for the unedited level 2. This check found a bug present since the MVP: after Run, hidden text inside the wide timeline table made the page 4080 px wide, because `.timeline-wrap` was not a positioned container. Fixed in task 12.
+- **Gaps:**
+  - The animations (ghost float-in, fade-out on exorcism) were written for `prefers-reduced-motion` but were not watched in a browser. The reduced-motion rules were not exercised.
+  - No screenshots were added to `docs/` (optional sub-task 12.3 skipped).
+  - The screen reader and 200% zoom pass from the MVP is still not done.
+  - Forwarding labels widen some timeline columns, so column widths are uneven on pages with many forwards.
+  - Share links for large programs are long (the text is compressed but not shortened below its entropy). Chat apps may cut links over about 8,000 characters, and the UI says so.
 
 ## How Kiro was used
 

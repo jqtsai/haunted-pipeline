@@ -54,5 +54,5 @@ Conventions for every task:
 - [x] 13. README
   - "Why this exists", "Limitations", a guide to the new features, and updated pipeline conventions.
   - _Requirements: 11_
-- [ ] 14. Final checkpoint
+- [x] 14. Final checkpoint
   - Clean `npm ci`, `npm test`, `npm run build`. Update `docs/acceptance.md` with the final v2 entry and the final counts and JS size.
