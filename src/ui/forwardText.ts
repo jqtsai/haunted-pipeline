@@ -15,3 +15,9 @@ export function forwardTitle(uses: readonly ForwardUse[], trace: readonly TraceE
     .map((u) => `Forwarded ${registerName(u.register)} from line ${trace[u.producerSeq]?.line ?? '?'} via ${u.path}`)
     .join('; ');
 }
+
+/** Short visible label for a narrow cell: the stage the value came from ("MEM", "WB"). The full path is in the title and accessible name. */
+export function forwardShort(uses: readonly ForwardUse[]): string {
+  const from = (p: ForwardUse['path']): string => (p === 'MEM/WB -> EX' ? 'WB' : 'MEM');
+  return [...new Set(uses.map((u) => from(u.path)))].join('+');
+}

@@ -4,3 +4,7 @@ coverage/
 .DS_Store
 *.log
 # NOTE: never ignore /.kiro — Kiroween requires it in the repo.
+playwright-report/
+test-results/
+playwright-report/
+test-results/

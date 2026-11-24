@@ -569,9 +569,17 @@ td.is-changed {
   border-radius: var(--radius);
 }
 
+.timeline {
+  /* v3 R2.4: equal-width cycle columns. Fixed layout, so no label can widen a column. */
+  --tl-instr: 16rem;
+  --tl-cycle: 3.5rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.timeline col.col-instr { width: var(--tl-instr); }
+.timeline col.col-cycle { width: var(--tl-cycle); }
 .timeline thead th {
   font-size: 0.75rem;
-  min-width: 2.75rem;
   text-align: center;
 }
 
@@ -582,9 +590,9 @@ td.is-changed {
   background: var(--surface);
   text-align: left;
   font-weight: 400;
-  max-width: 22rem;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .timeline thead th:first-child {
@@ -594,8 +602,10 @@ td.is-changed {
 
 .timeline td {
   text-align: center;
-  min-width: 2.75rem;
   height: 1.9rem;
+  padding-left: 0;
+  padding-right: 0;
+  overflow: hidden;
 }
 
 .timeline td.stage-stall {
@@ -725,6 +735,7 @@ td.is-changed {
   font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
 }
 .timeline .fwd-arrow {
   width: 0.6rem;

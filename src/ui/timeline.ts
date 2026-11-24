@@ -10,9 +10,8 @@ import type { TraceEntry } from '../core/cpu/trace';
 import type { ForwardUse, Hazard, PipelineResult } from '../core/pipeline';
 import { h, plural } from './dom';
 import { disassemble, labelsByAddress, pseudoMnemonic } from './format';
-import { forwardPathsText, forwardTitle } from './forwardText';
+import { forwardShort, forwardTitle } from './forwardText';
 import { ghostSprite } from './ghosts';
-import { KIND_BADGE } from './ghostText';
 import { pageWindow, type PageWindow } from './timelinePage';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -205,19 +204,23 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
               type: 'button',
               class: arrivedBefore.has(`${row.seq}:${cycle}`) ? 'ghost-button' : 'ghost-button ghost-arrive',
               tabindex: '-1',
-              'aria-label': view.sentence(hz),
+              // axe label-content-name-mismatch: the name must start with the visible text ("stall").
+              'aria-label': `${stage ?? ''}, ${view.sentence(hz)}`,
               'aria-pressed': String(hi === view.selected),
               title: view.sentence(hz),
               onclick: () => actions.selectHazard(hi),
-            }, ghostSprite(hz.kind), h('span', {}, stage ?? ''), h('span', { class: 'visually-hidden' }, ` ${KIND_BADGE[hz.kind]}`)));
+            }, ghostSprite(hz.kind), h('span', {}, stage ?? '')));
           } else if (stage !== undefined) {
             const uses = fwdAt.get(cycle);
             if (uses === undefined) td.textContent = stage;
             else {
               // v2 R4: the forwarding path used to deliver the value, as text plus a small arrow.
-              td.append(h('span', {}, stage), h('span', { class: 'fwd' }, forwardArrow(), forwardPathsText(uses)));
+              // Narrow cell: a short visible label, the full path in the tooltip and the accessible name.
+              const full = forwardTitle(uses, view.trace);
+              td.append(h('span', {}, stage), h('span', { class: 'fwd', 'aria-hidden': 'true' }, forwardArrow(), forwardShort(uses)),
+                h('span', { class: 'visually-hidden' }, `. ${full}`));
               td.classList.add('has-forward');
-              td.setAttribute('title', forwardTitle(uses, view.trace));
+              td.setAttribute('title', full);
             }
           }
           return td;
@@ -225,14 +228,17 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         return h('tr', { class: selectedRows.has(row.seq) ? 'is-selected' : '' }, label, ...tds);
       });
 
+      const colgroup = h('colgroup', {}, h('col', { class: 'col-instr' }), ...cycles.map(() => h('col', { class: 'col-cycle' })));
       const table = h('table', {
         class: 'timeline',
+        style: `width: calc(var(--tl-instr) + ${cycles.length} * var(--tl-cycle))`,
         role: 'grid',
         'aria-readonly': 'true',
         'aria-rowcount': String(total + 1),
         'aria-describedby': 'timeline-help',
       },
       h('caption', { class: 'visually-hidden' }, `Pipeline timeline, ${plural(total, 'instruction')}, cycles ${w.firstCycle} to ${w.lastCycle} on this page.`),
+      colgroup,
       h('thead', {}, head),
       h('tbody', {}, ...body));
       table.addEventListener('keydown', onKeyDown);

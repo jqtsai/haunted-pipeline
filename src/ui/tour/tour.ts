@@ -93,9 +93,10 @@ export function createTour(button: HTMLElement, host: TourHost, steps: readonly 
       h('p', { id: 'tour-caption' }, step.caption),
       h('div', { class: 'button-row' }, back, next, h('button', { type: 'button', id: 'tour-close', onclick: close }, 'Close (Esc)')));
     if (hadFocus) next.focus();
-    host.announce(`Step ${index + 1} of ${steps.length}: ${step.title}. ${step.caption}`);
     await host.setup(step.setup);
     if (mine !== token) return;
+    // After the setup, so the announcement is not replaced by the run's own status message.
+    host.announce(`Step ${index + 1} of ${steps.length}: ${step.title}. ${step.caption}`);
     const target = document.querySelector(step.target);
     setHighlight(target);
     target?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });

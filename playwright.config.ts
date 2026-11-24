@@ -1,0 +1,24 @@
+// End-to-end tests (v3 R2). Chromium only, against the production build served by `vite preview`.
+// Not part of `npm test`; run with `npm run e2e`.
+import { defineConfig, devices } from '@playwright/test';
+const PORT = 4173;
+export default defineConfig({
+  testDir: 'tests/e2e',
+  testMatch: '**/*.spec.ts',
+  fullyParallel: true,
+  forbidOnly: !!process.env['CI'],
+  retries: process.env['CI'] ? 1 : 0,
+  reporter: process.env['CI'] ? [['list'], ['github']] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}/haunted-pipeline/`,
+    reducedMotion: 'reduce', // deterministic screenshots and no animation races
+    trace: 'retain-on-failure',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } }],
+  webServer: {
+    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/haunted-pipeline/`,
+    reuseExistingServer: !process.env['CI'],
+    timeout: 120_000,
+  },
+});

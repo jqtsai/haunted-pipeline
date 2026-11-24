@@ -11,10 +11,10 @@ Conventions for every task:
   - [x] 1.1 `src/ui/tour/steps.ts` (pure) and **PBT (T1)**.
   - [x] 1.2 `tour.ts`, `TourHost` in `app.ts`, header button, CSS, live announcements.
   - _Requirements: 1_
-- [ ] 2. Accessibility pass and e2e
-  - [ ] 2.1 Landmarks, headings, timeline table names, equal-width columns, 200% zoom fixes.
-  - [ ] 2.2 Playwright, `@axe-core/playwright`, `npm run e2e`, tests for first load, after Run, tour open, challenge loaded, keyboard-only loop-sum, zoom.
-  - [ ] 2.3 `e2e` job in the Pages workflow; `deploy` needs it.
+- [x] 2. Accessibility pass and e2e
+  - [x] 2.1 Landmarks, headings, timeline table names, equal-width columns, 200% zoom fixes.
+  - [x] 2.2 Playwright, `@axe-core/playwright`, `npm run e2e`, tests for first load, after Run, tour open, challenge loaded, keyboard-only loop-sum, zoom.
+  - [x] 2.3 `e2e` job in the Pages workflow; `deploy` needs it.
   - _Requirements: 2_
 - [ ] 3. Checkpoint: demo and judging
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v3 entry to `docs/acceptance.md`.
