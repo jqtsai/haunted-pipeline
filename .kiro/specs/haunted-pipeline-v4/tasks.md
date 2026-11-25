@@ -30,7 +30,7 @@ Conventions for every task:
   - [x] 5.1 Download the jar, `.gitignore`, `scripts/mars-diff.mjs`, `npm run mars-diff`.
   - [x] 5.2 Run, fix or explain every mismatch, write `docs/mars-differential.md`.
   - _Requirements: 3.7 to 3.10_
-- [ ] 6. Checkpoint: MARS
+- [x] 6. Checkpoint: MARS
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
 - [ ] 7. Haunted Cache
   - [ ] 7.1 `TraceEntry.mem`, `src/core/cache`; **PBT (V4-18 to V4-22)**.
