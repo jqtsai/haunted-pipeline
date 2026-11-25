@@ -19,6 +19,7 @@ export interface ResolveInput {
   labelDefs: readonly LabelDef[];
   dataBytes: Uint8Array;
   wordFixups: readonly WordFixup[];
+  delayedBranching?: boolean;
 }
 
 export interface ResolveResult {
@@ -56,7 +57,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       if (!textLabels.has(item.name)) textLabels.set(item.name, pc);
       continue;
     }
-    const r = expand(item);
+    const r = expand(item, { delayedBranching: input.delayedBranching ?? false });
     if (!r.ok) {
       errors.push(r.error);
       continue;

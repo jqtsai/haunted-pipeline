@@ -18,7 +18,8 @@ function show(t: InstrTemplate): string {
   switch (t.op) {
     case 'sll': case 'srl': case 'sra': return `${t.op} ${r(t.rd)},${r(t.rt)},${t.shamt}`;
     case 'addu': case 'slt': case 'add': case 'mul': return `${t.op} ${r(t.rd)},${r(t.rs)},${r(t.rt)}`;
-    case 'addiu': case 'ori': case 'addi': case 'andi': return `${t.op} ${r(t.rt)},${r(t.rs)},${imm}`;
+    case 'break': return 'break';
+    case 'addiu': case 'ori': case 'addi': case 'andi': case 'slti': return `${t.op} ${r(t.rt)},${r(t.rs)},${imm}`;
     case 'lui': return `lui ${r(t.rt)},${imm}`;
     case 'beq': case 'bne': return `${t.op} ${r(t.rs)},${r(t.rt)},${imm}`;
     case 'blez': case 'bgtz': case 'bltz': case 'bgez': return `${t.op} ${r(t.rs)},${imm}`;
@@ -47,7 +48,7 @@ describe('pseudo-instruction expansion (design.md §4 table)', () => {
   it('nop, move, b', () => {
     expect(exp('nop')).toEqual(['sll $zero,$zero,0']);
     expect(exp('move $t0, $t1')).toEqual(['addu $t0,$zero,$t1']);
-    expect(exp('b done')).toEqual(['beq $zero,$zero,branch(done)']);
+    expect(exp('b done')).toEqual(['bgez $zero,branch(done)']); // MARS PseudoOps.txt
   });
 
   it('li: signed 16-bit, unsigned 16-bit and 32-bit (via $at)', () => {
@@ -76,17 +77,27 @@ describe('pseudo-instruction expansion (design.md §4 table)', () => {
     expect(exp('bge $t0, $t1, L')).toEqual(['slt $at,$t0,$t1', 'beq $at,$zero,branch(L)']);
   });
 
-  it('blt, bgt, ble, bge with a 16-bit or 32-bit immediate second operand', () => {
-    expect(exp('blt $t0, 10, L')).toEqual(['addiu $at,$zero,10', 'slt $at,$t0,$at', 'bne $at,$zero,branch(L)']);
-    expect(exp('bgt $t0, 10, L')).toEqual(['addiu $at,$zero,10', 'slt $at,$at,$t0', 'bne $at,$zero,branch(L)']);
-    expect(exp('ble $t0, 0xffff, L')).toEqual(['ori $at,$zero,65535', 'slt $at,$at,$t0', 'beq $at,$zero,branch(L)']);
+  it('blt, bgt, ble, bge with a 16-bit or 32-bit immediate second operand (MARS PseudoOps.txt)', () => {
+    expect(exp('blt $t0, 10, L')).toEqual(['slti $at,$t0,10', 'bne $at,$zero,branch(L)']);
+    expect(exp('bge $t0, -3, L')).toEqual(['slti $at,$t0,-3', 'beq $at,$zero,branch(L)']);
+    expect(exp('bgt $t0, 10, L')).toEqual(['addi $at,$zero,10', 'slt $at,$at,$t0', 'bne $at,$zero,branch(L)']);
+    expect(exp('ble $t0, 10, L')).toEqual(['addi $at,$t0,-1', 'slti $at,$at,10', 'bne $at,$zero,branch(L)']);
+    // 32 bits: lui + ori into $at, then slt $at, rs, $at; bgt and ble compare with the immediate + 1.
+    expect(exp('ble $t0, 0xffff, L')).toEqual(['lui $at,1', 'ori $at,$at,0', 'slt $at,$t0,$at', 'bne $at,$zero,branch(L)']);
+    expect(exp('bgt $t0, 0xffff, L')).toEqual(['lui $at,1', 'ori $at,$at,0', 'slt $at,$t0,$at', 'beq $at,$zero,branch(L)']);
     expect(exp('bge $t0, 0x10000, L')).toEqual(['lui $at,1', 'ori $at,$at,0', 'slt $at,$t0,$at', 'beq $at,$zero,branch(L)']);
+    expect(exp('blt $t0, 0x10000, L')).toEqual(['lui $at,1', 'ori $at,$at,0', 'slt $at,$t0,$at', 'bne $at,$zero,branch(L)']);
   });
 
   it('3-operand div and rem; 2-operand div stays real', () => {
-    expect(exp('div $t0, $t1, $t2')).toEqual(['div $t1,$t2', 'mflo $t0']);
-    expect(exp('rem $t0, $t1, $t2')).toEqual(['div $t1,$t2', 'mfhi $t0']);
+    // MARS: a zero check that branches over a break, then div and mflo/mfhi.
+    expect(exp('div $t0, $t1, $t2')).toEqual(['bne $t2,$zero,1', 'break', 'div $t1,$t2', 'mflo $t0']);
+    expect(exp('rem $t0, $t1, $t2')).toEqual(['bne $t2,$zero,1', 'break', 'div $t1,$t2', 'mfhi $t0']);
     expect(exp('div $t1, $t2')).toEqual(['div $t1,$t2']);
+    // With an immediate: no check (MARS).
+    expect(exp('div $t0, $t1, 7')).toEqual(['addi $at,$zero,7', 'div $t1,$at', 'mflo $t0']);
+    expect(exp('rem $t0, $t1, 100000')).toEqual(['lui $at,1', 'ori $at,$at,34464', 'div $t1,$at', 'mfhi $t0']);
+    expect(exp('mul $t0, $t1, -3')).toEqual(['addi $at,$zero,-3', 'mul $t0,$t1,$at']);
   });
 
   it('load/store addressing forms', () => {
@@ -95,6 +106,16 @@ describe('pseudo-instruction expansion (design.md §4 table)', () => {
     expect(exp('lw $t0, value')).toEqual(['lui $at,hiAdj(value)', 'lw $t0,loMem(value)($at)']);
     expect(exp('sb $t0, buf($t1)')).toEqual(['lui $at,hiAdj(buf)', 'addu $at,$at,$t1', 'sb $t0,loMem(buf)($at)']);
     expect(exp('lw $t0, 100')).toEqual(['lw $t0,100($zero)']);
+    // MARS: a 16-bit unsigned address or offset goes through ori $at; 32 bits through lui $at (hi adjusted).
+    expect(exp('lw $t0, 40000')).toEqual(['ori $at,$zero,40000', 'lw $t0,0($at)']);
+    expect(exp('sw $t0, 40000($t1)')).toEqual(['ori $at,$zero,40000', 'addu $at,$at,$t1', 'sw $t0,0($at)']);
+    expect(exp('lw $t0, 0x10010000')).toEqual(['lui $at,4097', 'lw $t0,0($at)']);
+    expect(exp('lb $t0, 100000($t1)')).toEqual(['lui $at,2', 'addu $at,$at,$t1', 'lb $t0,-31072($at)']);
+    // MARS has no 16-bit offset form for the pseudo names l.d, s.d, l.s, s.s (PseudoOps.txt): lui + addu.
+    const fp = (src: string) => { const r = expand(stmt(src)); if (!r.ok) throw new Error(r.error.message); return r.templates.map((t) => t.op); };
+    expect(fp('l.d $f2, 8($t0)')).toEqual(['lui', 'addu', 'ldc1']);
+    expect(fp('ldc1 $f2, 8($t0)')).toEqual(['ldc1']);
+    expect(fp('s.s $f1, ($t0)')).toEqual(['swc1']);
   });
 
   it('tags every expansion with the source line and pseudo text; real instructions are untagged', () => {
@@ -122,7 +143,7 @@ describe('operand errors', () => {
     expect(expErr('addi $t0, $t1, 40000')).toEqual([1, 16, 'Immediate 40000 does not fit in 16 bits (signed range -32768 to 32767)']);
     expect(expErr('ori $t0, $t1, -1')).toEqual([1, 15, 'Immediate -1 does not fit in 16 bits (unsigned range 0 to 65535)']);
     expect(expErr('sll $t0, $t1, 32')).toEqual([1, 15, 'Shift amount 32 must be 0 to 31']);
-    expect(expErr('lw $t0, 40000($sp)')).toEqual([1, 9, 'Immediate 40000 does not fit in 16 bits (signed range -32768 to 32767)']);
+    expect(expErr('lw $t0, 0x100000000($sp)')).toEqual([1, 9, 'Offset 0x100000000 does not fit in 32 bits']);
     expect(expErr('li $t0, 0x100000000')).toEqual([1, 9, 'Immediate 0x100000000 does not fit in 32 bits']);
     expect(expErr('beq $t0, $t1, 8')).toEqual([1, 15, 'The third operand of beq must be a label']);
     expect(expErr('blt $t0, L, L')).toEqual([1, 10, 'The second operand of blt must be a register or an immediate value']);

@@ -7,7 +7,7 @@
 //   I-type: addi, addiu, andi, ori, xori, slti, sltiu, lui, lw, sw, lb, lbu, sb,
 //           beq, bne, blez, bgtz, bltz, bgez
 //   J-type: j, jal
-//   syscall
+//   syscall, break (v4: MARS uses it in the div/rem expansion)
 //   Coprocessor 1 (v4): lwc1 swc1 ldc1 sdc1 mtc1 mfc1 bc1t bc1f, add/sub/mul/div/sqrt/abs/neg/mov .s/.d,
 //   cvt.s.d cvt.s.w cvt.d.s cvt.d.w cvt.w.s cvt.w.d, trunc/round/ceil/floor.w .s/.d, c.eq/c.lt/c.le .s/.d.
 //   "FP registers and the flag are tracked as registers for hazards (ids 34..65 and 66)."
@@ -82,7 +82,7 @@ export type Op =
   | 'addi' | 'addiu' | 'andi' | 'ori' | 'xori' | 'slti' | 'sltiu' | 'lui'
   | 'lw' | 'sw' | 'lb' | 'lbu' | 'sb'
   | 'beq' | 'bne' | 'blez' | 'bgtz' | 'bltz' | 'bgez'
-  | 'j' | 'jal' | 'syscall'
+  | 'j' | 'jal' | 'syscall' | 'break'
   | FpOp;
 /** Coprocessor 1 ops (v4). */
 export type FpOp =
@@ -175,6 +175,7 @@ export const OPS: Readonly<Record<Op, OpInfo>> = {
   j: info('j', 'J', 'label'),
   jal: info('jal', 'J', 'label'),
   syscall: info('syscall', 'R', 'none'),
+  break: info('break', 'R', 'none'),
   lwc1: info('lwc1', 'I', 'ft,mem', 'signed16'),
   swc1: info('swc1', 'I', 'ft,mem', 'signed16'),
   ldc1: info('ldc1', 'I', 'ft,mem', 'signed16'),

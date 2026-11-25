@@ -65,6 +65,7 @@ export function staticAccess(i: Instr): Access {
     case 'jal': return { reads: [], writes: [RA], mem: null, barrier: true };
     case 'jr': return { reads: regs(rs), writes: [], mem: null, barrier: true };
     case 'syscall': return { reads: [V0, A0], writes: regs(V0), mem: null, barrier: true };
+    case 'break': return { reads: [], writes: [], mem: null, barrier: true };
     default: {
       // v4: coprocessor 1. The same static access lists the CPU records in the trace (fpExecute.ts).
       return { ...fpAccess(i), mem: fpMemRole(i.op), barrier: i.op === 'bc1t' || i.op === 'bc1f' };

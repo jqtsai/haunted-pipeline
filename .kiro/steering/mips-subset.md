@@ -13,7 +13,8 @@ Since v4 the subset also covers the course part of coprocessor 1 and the MARS di
 - Sections: `.data`, `.text`; `main:` is the entry point (fall back to first `.text` instruction).
 - Directives: `.word`, `.half`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored),
   `.eqv NAME tokens` (textual substitution of later occurrences of NAME, as MARS does).
-  Alignment as in MARS: `.half` 2, `.word` and `.float` 4, `.double` 8; `.align 0` turns it off for the next directive.
+  Alignment as in MARS: `.half` 2, `.word` and `.float` 4, `.double` 8; `.align 0` turns it off for the rest of the
+  current data segment (until the next `.data`).
 - Comments with `#`. Labels `name:`. Registers by name (`$t0`) and number (`$8`).
 - Addressing: `offset($reg)` and `label($reg)` / `label` for loads and stores.
 - Errors: report line number, column and a short message; never crash on bad input.
@@ -23,6 +24,8 @@ R-type: add, addu, sub, subu, and, or, xor, nor, slt, sltu, sll, srl, sra, jr, m
 MIPS32: mul rd, rs, rt (rd = low 32 bits of the signed product; like MARS it also sets HI and LO)
 I-type: addi, addiu, andi, ori, xori, slti, sltiu, lui, lw, sw, lb, lbu, sb, beq, bne, blez, bgtz, bltz, bgez
 J-type: j, jal
+`break` (stops with a runtime error; MARS uses it in the `div`/`rem` expansion). Real `div`/`divu` by zero raise no
+exception and leave HI and LO unchanged, as in MARS ("no arithmetic exception under any circumstances").
 Coprocessor 1 (v4, floating point): FP registers `$f0`..`$f31` (32 bits; a double is an even/odd pair, even = low word)
 and one condition flag (MARS has 8; `c.xx` and `bc1t/bc1f` accept an optional condition code 0..7).
   lwc1, swc1, ldc1, sdc1 (ldc1/sdc1 need an 8-byte aligned address), mtc1, mfc1, bc1t, bc1f
@@ -38,11 +41,20 @@ Reads come from the input box one line at a time, as in MARS. Float and double t
 
 ## Pseudo-instructions (expand to real instructions; the pipeline sees the expansion)
 li, la, move, b, blt, bgt, ble, bge, beqz, bnez, nop, l.s, s.s, l.d, s.d (aliases of lwc1, swc1, ldc1, sdc1, with
-the same label forms as `lw`/`sw`), and 3-operand `div rd, rs, rt` / `rem rd, rs, rt`
-(expand to `div rs, rt` + `mflo rd` / `mfhi rd`; divide by zero is a runtime error naming the line).
-`blt/bgt/ble/bge` also accept an immediate second operand (load it into `$at` first, as MARS does).
-Use `$at` for temporaries exactly as MARS does: `la rd, L` and 32-bit `li` are `lui $at, hi` + `ori rd, $at, lo`.
-For `lw/sw rt, label`, `hi` must be adjusted (+1) when the signed low half is negative.
+the same label forms as `lw`/`sw`), 3-operand `div rd, rs, rt` / `rem rd, rs, rt`, and `div`/`rem`/`mul rd, rs, imm`.
+Expansions are MARS 4.5's (its PseudoOps.txt), so `$at`, addresses and the pipeline match MARS exactly:
+- `b L` is `bgez $zero, L`; `move` is `addu rd, $zero, rs`; `nop` is `sll $zero, $zero, 0`.
+- `div rd, rs, rt` is `bne rt, $zero, +1` + `break` + `div rs, rt` + `mflo rd` (`rem`: `mfhi rd`); with delayed branching
+  a `nop` follows the `bne`. Divide by zero therefore stops at the `break`, a runtime error naming the line.
+  `div/rem/mul rd, rs, imm` load the immediate into `$at` (`addi $at, $zero, imm`, or `lui`+`ori` for 32 bits), no check.
+- With an immediate: `blt rs, i` is `slti $at, rs, i` + `bne`; `bge` the same with `beq`; `bgt rs, i` is
+  `addi $at, $zero, i` + `slt $at, $at, rs` + `bne`; `ble rs, i` is `addi $at, rs, -1` + `slti $at, $at, i` + `bne`
+  (so `ble` on -2^31 overflows, as in MARS). A 32-bit immediate is `lui`+`ori` into `$at` + `slt $at, rs, $at`, with
+  `i + 1` for `bgt` (then `beq`) and `ble` (then `bne`).
+- `la rd, L` and 32-bit `li` are `lui $at, hi` + `ori rd, $at, lo`; 16-bit `li` is `addiu` (signed) or `ori` (unsigned).
+- Loads and stores: `label` is `lui $at, hi` + `op rt, lo($at)`, `label($r)` adds `addu $at, $at, $r`; a 16-bit unsigned
+  absolute address or offset uses `ori $at, $zero, v` (integer loads and stores only), a 32-bit one `lui $at, hi`.
+  `hi` is adjusted (+1) when the signed low half is negative.
 
 ## Semantics to property-test
 - `$zero` is always 0 after any instruction.

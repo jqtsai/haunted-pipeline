@@ -42,7 +42,9 @@ export function stallHazard(
 
 /** A taken branch or jump `transfer` flushed the instruction fetched after it; `next` runs instead. */
 export function controlHazard(transfer: TraceEntry, next: TraceEntry, atCycle: number, cyclesLost = 1): Hazard {
+  const from = transfer.instr.fromPseudo?.split(/\s+/)[0]?.toLowerCase();
   return {
+    ...(from === undefined ? {} : { producerPseudo: from }),
     kind: 'control',
     producerLine: transfer.line,
     consumerLine: next.line,

@@ -1,8 +1,8 @@
 import { assemble, type Program } from '../../src/core/assembler';
 import { Machine } from '../../src/core/cpu/machine';
 
-export function assembleOk(src: string): Program {
-  const r = assemble(src);
+export function assembleOk(src: string, opts: { delayedBranching?: boolean } = {}): Program {
+  const r = assemble(src, opts);
   if (!r.ok) throw new Error(`assembly failed:\n${src}\n${JSON.stringify(r.errors, null, 1)}`);
   return r.program;
 }

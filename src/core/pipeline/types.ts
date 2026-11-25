@@ -47,6 +47,8 @@ export interface Hazard {
   atCycle: number;
   producerSeq: number;
   consumerSeq: number;
+  /** v4: the pseudo-instruction the producer came from (e.g. "div" for MARS's zero check), if any. */
+  producerPseudo?: string;
 }
 
 export interface Cell {

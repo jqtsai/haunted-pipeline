@@ -24,7 +24,7 @@ export const KIND_BADGE: Readonly<Record<HazardKind, string>> = {
   'branch-data': 'BRANCH',
   control: 'FLUSH',
 };
-const BRANCHES: ReadonlySet<Op> = new Set<Op>(['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez']);
+const BRANCHES: ReadonlySet<Op> = new Set<Op>(['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'bc1t', 'bc1f']);
 const STORES: ReadonlySet<Op> = new Set<Op>(['sw', 'sb']);
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** "the branch on line 9", "the jr on line 9", "the store on line 7", "the syscall on line 8", "line 6". */
@@ -64,6 +64,10 @@ export function ghostText(h: Hazard, config: { forwarding: boolean }): string {
       return t('g.branchData', { label, subject, reg, source: source(h), purpose, lost, fix });
     }
     case 'control': {
+      // mips-subset.md: MARS expands div/rem rd, rs, rt with a zero check that branches over a break.
+      if (h.producerPseudo === 'div' || h.producerPseudo === 'rem') {
+        return t('g.controlDivCheck', { label, line: h.producerLine, pseudo: h.producerPseudo, thrown: tn('g.thrown', h.cyclesLost), lost, next: h.consumerLine });
+      }
       const what = t(BRANCHES.has(h.producerOp) ? 'g.taken' : 'g.changedPc');
       const thrown = tn('g.thrown', h.cyclesLost);
       return t('g.control', { label, subject: cap(transferName(h.producerOp, h.producerLine)), what, thrown, lost, line: h.consumerLine });

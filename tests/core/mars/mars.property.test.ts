@@ -45,7 +45,7 @@ describe('MARS compatibility properties', () => {
     );
   });
 
-  it('V4-13: data layout equals a little-endian reference with MARS alignment', () => {
+  it('V4-13: data layout equals a little-endian reference with MARS alignment (.align 0 lasts until the next .data)', () => {
     type D = { d: '.byte' | '.half' | '.word' | '.float' | '.double'; v: number } | { d: '.ascii'; s: string } | { d: '.space'; n: number } | { d: '.align'; n: number };
     const item: fc.Arbitrary<D> = fc.oneof(
       fc.integer({ min: -128, max: 255 }).map((v) => ({ d: '.byte' as const, v })),
@@ -85,7 +85,6 @@ describe('MARS compatibility properties', () => {
           else if (it.d === '.double') { const p = doubleToRawPair(it.v); word(p.lo); word(p.hi); }
           else if (it.d === '.ascii') for (const c of it.s) bytes.push(c.charCodeAt(0));
           else if (it.d === '.space') for (let k = 0; k < it.n; k++) bytes.push(0);
-          if (it.d !== '.align') auto = true;
         });
         src.push('.text', 'nop');
         const p = assembleOk(src.join('\n'));
@@ -150,7 +149,7 @@ syscall`;
       fc.property(arbProgram({ maxItems: 25, fp: true }), (src) => {
         const off = new Machine(assembleOk(src));
         off.run();
-        const on = new Machine(assembleOk(withDelayNops(src)), { delayedBranching: true });
+        const on = new Machine(assembleOk(withDelayNops(src), { delayedBranching: true }));
         on.run();
         const a = machineState(off);
         const b = machineState(on);
@@ -167,7 +166,7 @@ syscall`;
   it('V4-17: with delayed branching, flushes are (penalty - 1) per taken transfer and the totals formula holds', () => {
     fc.assert(
       fc.property(arbProgram({ maxItems: 25 }), fc.boolean(), fc.constantFrom('ID' as const, 'MEM' as const), (src, forwarding, branch) => {
-        const m = new Machine(assembleOk(withDelayNops(src)), { delayedBranching: true });
+        const m = new Machine(assembleOk(withDelayNops(src), { delayedBranching: true }));
         m.run();
         const r = simulatePipeline(m.trace, { forwarding, branchResolution: branch, delayed: true });
         const taken = m.trace.filter((e, i) => isTransfer(e.kind) && e.taken && i + 2 < m.trace.length + 1 && i + 1 < m.trace.length).length;

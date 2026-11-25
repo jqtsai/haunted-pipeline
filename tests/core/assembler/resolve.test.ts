@@ -71,11 +71,11 @@ describe('addresses, labels and entry point', () => {
   it('assigns consecutive addresses after expansion and resolves forward references', () => {
     const p = ok('main:\n  li $t0, 0x12345678\n  b end\n  nop\nend:\n  li $v0, 10\n  syscall');
     expect(p.text.map((i) => [i.op, i.pc, i.line])).toEqual([
-      ['lui', TEXT_BASE, 2], ['ori', TEXT_BASE + 4, 2], ['beq', TEXT_BASE + 8, 3],
+      ['lui', TEXT_BASE, 2], ['ori', TEXT_BASE + 4, 2], ['bgez', TEXT_BASE + 8, 3],
       ['sll', TEXT_BASE + 12, 4], ['addiu', TEXT_BASE + 16, 6], ['syscall', TEXT_BASE + 20, 7],
     ]);
     expect(p.labels.get('end')).toBe(TEXT_BASE + 16);
-    // beq at +8: target = (pc + 4) + offset * 4 = +16, so offset = 1
+    // bgez $zero (MARS's `b`) at +8: target = (pc + 4) + offset * 4 = +16, so offset = 1
     expect(p.text[2]!.imm).toBe(1);
   });
 

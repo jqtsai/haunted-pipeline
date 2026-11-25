@@ -8,7 +8,7 @@ import { arbProgram } from '../helpers/arbProgram';
 import { runSource } from '../helpers/run';
 
 const ops = Object.keys(OPS) as Op[];
-const BRANCHES = ['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez'];
+const BRANCHES = ['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'bc1t', 'bc1f'];
 
 const hazardArb: fc.Arbitrary<Hazard> = fc
   .record({
@@ -28,6 +28,7 @@ const hazardArb: fc.Arbitrary<Hazard> = fc
 
 function expectedSubject(h: Hazard): string {
   if (h.kind === 'control') {
+    if (h.producerPseudo === 'div' || h.producerPseudo === 'rem') return `The ${h.producerPseudo} on line ${h.producerLine}`;
     if (BRANCHES.includes(h.producerOp)) return `The branch on line ${h.producerLine}`;
     if (h.producerOp === 'jr') return `The jr on line ${h.producerLine}`;
     return `The jump on line ${h.producerLine}`;

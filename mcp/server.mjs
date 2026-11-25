@@ -36975,7 +36975,8 @@ var en = {
   "delay.label": "Delayed branching",
   "delay.help": "Off by default, as in MARS. When on, the instruction after a branch or jump (the delay slot) always runs, and jal stores PC + 8. Changing it starts the run over.",
   "status.delayed": "Delayed branching is {state}. Press Run to run the program again.",
-  "input.helpWaitingText": "The program is waiting for a line of text (syscall 8 reads a string, 12 reads one character). Everything you type is one line."
+  "input.helpWaitingText": "The program is waiting for a line of text (syscall 8 reads a string, 12 reads one character). Everything you type is one line.",
+  "g.controlDivCheck": "{label}: The {pseudo} on line {line} starts with the divide-by-zero check MARS adds (a branch over a break), which is taken whenever the divisor is not zero, so {thrown} ({lost} lost) and execution continued at line {next}."
 };
 
 // src/ui/i18n/zhTW.ts
@@ -37298,7 +37299,8 @@ var zhTW = {
   "delay.label": "\u5EF6\u9072\u5206\u652F",
   "delay.help": "\u9810\u8A2D\u95DC\u9589\uFF0C\u8207 MARS \u76F8\u540C\u3002\u958B\u555F\u6642\uFF0C\u5206\u652F\u6216\u8DF3\u8E8D\u5F8C\u7684\u90A3\u4E00\u689D\u6307\u4EE4\uFF08\u5EF6\u9072\u69FD\uFF09\u4E00\u5B9A\u6703\u57F7\u884C\uFF0Cjal \u6703\u5B58\u5165 PC + 8\u3002\u8B8A\u66F4\u5F8C\u6703\u91CD\u65B0\u958B\u59CB\u57F7\u884C\u3002",
   "status.delayed": "\u5EF6\u9072\u5206\u652F\u5DF2{state}\u3002\u8ACB\u6309\u57F7\u884C\u91CD\u65B0\u57F7\u884C\u7A0B\u5F0F\u3002",
-  "input.helpWaitingText": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u4E00\u884C\u6587\u5B57\uFF08syscall 8 \u8B80\u53D6\u5B57\u4E32\uFF0C12 \u8B80\u53D6\u4E00\u500B\u5B57\u5143\uFF09\u3002\u4F60\u8F38\u5165\u7684\u5168\u90E8\u5167\u5BB9\u662F\u4E00\u884C\u3002"
+  "input.helpWaitingText": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u4E00\u884C\u6587\u5B57\uFF08syscall 8 \u8B80\u53D6\u5B57\u4E32\uFF0C12 \u8B80\u53D6\u4E00\u500B\u5B57\u5143\uFF09\u3002\u4F60\u8F38\u5165\u7684\u5168\u90E8\u5167\u5BB9\u662F\u4E00\u884C\u3002",
+  "g.controlDivCheck": "{label}\uFF1A\u7B2C {line} \u884C\u7684 {pseudo} \u4E00\u958B\u59CB\u662F MARS \u52A0\u5165\u7684\u9664\u4EE5\u96F6\u6AA2\u67E5\uFF08\u8DF3\u904E break \u7684\u5206\u652F\uFF09\uFF0C\u53EA\u8981\u9664\u6578\u4E0D\u662F\u96F6\u9019\u500B\u5206\u652F\u5C31\u6703\u6210\u7ACB\uFF0C\u6240\u4EE5{thrown}\uFF08\u640D\u5931 {lost}\uFF09\uFF0C\u4E26\u5F9E\u7B2C {next} \u884C\u7E7C\u7E8C\u57F7\u884C\u3002"
 };
 
 // src/ui/i18n/index.ts
@@ -37606,6 +37608,7 @@ var OPS = {
   j: info("j", "J", "label"),
   jal: info("jal", "J", "label"),
   syscall: info("syscall", "R", "none"),
+  break: info("break", "R", "none"),
   lwc1: info("lwc1", "I", "ft,mem", "signed16"),
   swc1: info("swc1", "I", "ft,mem", "signed16"),
   ldc1: info("ldc1", "I", "ft,mem", "signed16"),
@@ -37885,7 +37888,6 @@ function layout2(statements) {
       default:
         err(d, `Unknown directive ${quote(d.name)}`);
     }
-    autoAlign = true;
   };
   for (const s of statements) {
     try {
@@ -37904,7 +37906,7 @@ function layout2(statements) {
         requireArgs(s, 0, 0);
         if (section === "data") placePending();
         section = s.name === ".text" ? "text" : "data";
-        autoAlign = true;
+        if (s.name === ".data") autoAlign = true;
         continue;
       }
       if (s.name === ".globl") {
@@ -37919,7 +37921,6 @@ function layout2(statements) {
     } catch (e) {
       if (!(e instanceof DirectiveError)) throw e;
       errors.push(e.error);
-      if (s.kind === "directive") autoAlign = true;
     }
   }
   placePending();
@@ -38459,7 +38460,24 @@ function expandMemory(s, op, fromAlias = false) {
   switch (o.kind) {
     case "mem": {
       if (o.offset === null) return [{ op, ...dest, rs: o.base, imm: 0, ...simple }];
-      if (o.offset.kind === "imm") return [{ op, ...dest, rs: o.base, imm: checkSigned16(o.offset.value, o.tok), ...simple }];
+      if (o.offset.kind === "imm") {
+        const v = o.offset.value;
+        if (fitsSigned16(v) && !fromAlias) return [{ op, ...dest, rs: o.base, imm: v, ...simple }];
+        if (!fits32(v)) fail2(o.tok, `Offset ${o.tok.text} does not fit in 32 bits`);
+        if (!fp && fitsUnsigned16(v)) {
+          return [
+            { op: "ori", rt: AT, rs: ZERO, imm: v, ...pseudo },
+            { op: "addu", rd: AT, rs: AT, rt: o.base, ...pseudo },
+            { op, ...dest, rs: AT, imm: 0, ...pseudo }
+          ];
+        }
+        const { hi, lo } = splitSigned(v);
+        return [
+          { op: "lui", rt: AT, imm: hi, ...pseudo },
+          { op: "addu", rd: AT, rs: AT, rt: o.base, ...pseudo },
+          { op, ...dest, rs: AT, imm: lo, ...pseudo }
+        ];
+      }
       const name = o.offset.name;
       return [
         { op: "lui", rt: AT, ref: ref(name, "hiAdj", o.tok), ...pseudo },
@@ -38475,6 +38493,12 @@ function expandMemory(s, op, fromAlias = false) {
     case "imm": {
       if (!fits32(o.value)) fail2(o.tok, `Address ${o.tok.text} does not fit in 32 bits`);
       if (fitsSigned16(o.value)) return [{ op, ...dest, rs: ZERO, imm: o.value, ...simple }];
+      if (!fp && fitsUnsigned16(o.value)) {
+        return [
+          { op: "ori", rt: AT, rs: ZERO, imm: o.value, ...pseudo },
+          { op, ...dest, rs: AT, imm: 0, ...pseudo }
+        ];
+      }
       const { hi, lo } = splitSigned(o.value);
       return [
         { op: "lui", rt: AT, imm: hi, ...pseudo },
@@ -38495,7 +38519,7 @@ function loadImmediate(rd, value, line, fromPseudo) {
     { op: "ori", rt: rd, rs: AT, imm: lo, ...p }
   ];
 }
-function expandPseudo(s) {
+function expandPseudo(s, ctx) {
   const line = s.line;
   const p = { line, fromPseudo: s.text };
   switch (s.mnemonic) {
@@ -38525,7 +38549,7 @@ function expandPseudo(s) {
     case "b": {
       checkCount(s, 1);
       const l = label(s, 0);
-      return [{ op: "beq", rs: ZERO, rt: ZERO, ref: ref(l.name, "branch", l.tok), ...p }];
+      return [{ op: "bgez", rs: ZERO, ref: ref(l.name, "branch", l.tok), ...p }];
     }
     case "beqz":
     case "bnez": {
@@ -38542,22 +38566,41 @@ function expandPseudo(s) {
       const rs = reg(s, 0);
       const second = operand(s, 1);
       const l = label(s, 2);
-      const out = [];
-      let rt;
+      const target = ref(l.name, "branch", l.tok);
+      const br = (op) => ({ op, rs: AT, rt: ZERO, ref: target, ...p });
       if (second.kind === "reg") {
-        rt = second.reg;
-      } else if (second.kind === "imm") {
-        if (!fits32(second.value)) fail2(second.tok, `Immediate ${second.tok.text} does not fit in 32 bits`);
-        out.push(...loadImmediate(AT, second.value, line, s.text));
-        rt = AT;
-      } else {
+        const rt = second.reg;
+        const swap = s.mnemonic === "bgt" || s.mnemonic === "ble";
+        return [
+          { op: "slt", rd: AT, rs: swap ? rt : rs, rt: swap ? rs : rt, ...p },
+          br(s.mnemonic === "blt" || s.mnemonic === "bgt" ? "bne" : "beq")
+        ];
+      }
+      if (second.kind !== "imm") {
         return fail2(second.tok, `The second operand of ${s.mnemonic} must be a register or an immediate value`);
       }
-      const swap = s.mnemonic === "bgt" || s.mnemonic === "ble";
-      const branch = s.mnemonic === "blt" || s.mnemonic === "bgt" ? "bne" : "beq";
-      out.push({ op: "slt", rd: AT, rs: swap ? rt : rs, rt: swap ? rs : rt, ...p });
-      out.push({ op: branch, rs: AT, rt: ZERO, ref: ref(l.name, "branch", l.tok), ...p });
-      return out;
+      const v = second.value;
+      if (!fits32(v)) fail2(second.tok, `Immediate ${second.tok.text} does not fit in 32 bits`);
+      if (fitsSigned16(v)) {
+        switch (s.mnemonic) {
+          case "blt":
+            return [{ op: "slti", rt: AT, rs, imm: v, ...p }, br("bne")];
+          case "bge":
+            return [{ op: "slti", rt: AT, rs, imm: v, ...p }, br("beq")];
+          case "bgt":
+            return [{ op: "addi", rt: AT, rs: ZERO, imm: v, ...p }, { op: "slt", rd: AT, rs: AT, rt: rs, ...p }, br("bne")];
+          default:
+            return [{ op: "addi", rt: AT, rs, imm: -1, ...p }, { op: "slti", rt: AT, rs: AT, imm: v, ...p }, br("bne")];
+        }
+      }
+      const plusOne = s.mnemonic === "bgt" || s.mnemonic === "ble";
+      const { hi, lo } = splitUnsigned(plusOne ? v + 1 | 0 : v);
+      return [
+        { op: "lui", rt: AT, imm: hi, ...p },
+        { op: "ori", rt: AT, rs: AT, imm: lo, ...p },
+        { op: "slt", rd: AT, rs, rt: AT, ...p },
+        br(s.mnemonic === "blt" || s.mnemonic === "ble" ? "bne" : "beq")
+      ];
     }
     case "l.s":
       return expandMemory(s, "lwc1", true);
@@ -38568,26 +38611,41 @@ function expandPseudo(s) {
     case "s.d":
       return expandMemory(s, "sdc1", true);
     case "div":
-    case "rem": {
+    case "rem":
+    case "mul": {
       checkCount(s, 3);
       const rd = reg(s, 0);
       const rs = reg(s, 1);
+      const third = operand(s, 2);
+      const move = s.mnemonic === "rem" ? "mfhi" : "mflo";
+      if (third.kind === "imm") {
+        const v = third.value;
+        if (!fits32(v)) fail2(third.tok, `Immediate ${third.tok.text} does not fit in 32 bits`);
+        const load = fitsSigned16(v) ? [{ op: "addi", rt: AT, rs: ZERO, imm: v, ...p }] : [{ op: "lui", rt: AT, imm: splitUnsigned(v).hi, ...p }, { op: "ori", rt: AT, rs: AT, imm: splitUnsigned(v).lo, ...p }];
+        if (s.mnemonic === "mul") return [...load, { op: "mul", rd, rs, rt: AT, ...p }];
+        return [...load, { op: "div", rs, rt: AT, ...p }, { op: move, rd, ...p }];
+      }
       const rt = reg(s, 2);
+      if (s.mnemonic === "mul") return [{ op: "mul", rd, rs, rt, line }];
       return [
+        { op: "bne", rs: rt, rt: ZERO, imm: ctx.delayedBranching ? 2 : 1, ...p },
+        ...ctx.delayedBranching ? [{ op: "sll", rd: ZERO, rt: ZERO, shamt: 0, ...p }] : [],
+        { op: "break", ...p },
         { op: "div", rs, rt, ...p },
-        { op: s.mnemonic === "div" ? "mflo" : "mfhi", rd, ...p }
+        { op: move, rd, ...p }
       ];
     }
     default:
       return fail2(s, `Unknown instruction ${quote(s.mnemonic)}`);
   }
 }
-function expand(s) {
+function expand(s, ctx = { delayedBranching: false }) {
   try {
     const m = s.mnemonic;
-    if (m === "div" && s.operands.length === 3) return { ok: true, templates: expandPseudo(s) };
+    if (m === "div" && s.operands.length === 3) return { ok: true, templates: expandPseudo(s, ctx) };
+    if (m === "mul" && s.operands[2]?.kind === "imm") return { ok: true, templates: expandPseudo(s, ctx) };
     if (isRealOp(m)) return { ok: true, templates: expandReal(s, m, OPS[m].shape) };
-    return { ok: true, templates: expandPseudo(s) };
+    return { ok: true, templates: expandPseudo(s, ctx) };
   } catch (e) {
     if (e instanceof ExpandError) return { ok: false, error: e.error };
     return { ok: false, error: asmError(s.line, s.column, "Internal assembler error") };
@@ -38618,7 +38676,7 @@ function resolve(input2) {
       if (!textLabels.has(item.name)) textLabels.set(item.name, pc);
       continue;
     }
-    const r = expand(item);
+    const r = expand(item, { delayedBranching: input2.delayedBranching ?? false });
     if (!r.ok) {
       errors.push(r.error);
       continue;
@@ -38712,7 +38770,8 @@ function resolve(input2) {
 // src/core/assembler/index.ts
 var TEXT_BASE = 4194304;
 var DATA_BASE = 268500992;
-function assemble(source2) {
+function assemble(source2, opts = {}) {
+  const delayedBranching = opts.delayedBranching ?? false;
   try {
     const parsed = parse3(source2);
     const laid = layout2(parsed.statements);
@@ -38721,6 +38780,7 @@ function assemble(source2) {
     const resolved = resolve({
       textBase: TEXT_BASE,
       textItems: laid.textItems,
+      delayedBranching,
       dataLabels,
       labelDefs: laid.labelDefs,
       dataBytes: laid.dataBytes,
@@ -38736,7 +38796,8 @@ function assemble(source2) {
         data: { base: DATA_BASE, bytes: laid.dataBytes },
         labels: resolved.labels,
         entry: resolved.entry,
-        sourceLines: parsed.sourceLines
+        sourceLines: parsed.sourceLines,
+        delayedBranching
       }
     };
   } catch {
@@ -39390,12 +39451,19 @@ function execute(instr, s, seq, opts = {}) {
     case "multu":
       hiLo(multu);
       break;
+    // mips-subset.md: real div/divu by zero raise no exception and leave HI and LO unchanged (MARS).
     case "div":
-      hiLo(div);
-      break;
     case "divu":
-      hiLo(divu);
+      if (g(rt) === 0) {
+        reads = regList(rs, rt);
+        writes = [HI, LO];
+      } else hiLo(op === "div" ? div : divu);
       break;
+    case "break":
+      if (instr.fromPseudo !== void 0 && /^(div|rem)\b/i.test(instr.fromPseudo)) {
+        throw new Fault("divzero", `Divide by zero in "${instr.fromPseudo}"`);
+      }
+      throw new Fault("break", "break instruction executed");
     case "mul": {
       const r = hiLo(mult);
       writes = regList(rd, HI, LO);
@@ -39534,7 +39602,7 @@ var Machine = class _Machine {
     this.program = program;
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
     this.recordTrace = opts.recordTrace ?? true;
-    this.delayedBranching = opts.delayedBranching ?? false;
+    this.delayedBranching = opts.delayedBranching ?? program.delayedBranching ?? false;
     this.inputValues = (opts.input ?? []).map(String);
     this.reset();
   }
@@ -39795,7 +39863,9 @@ function stallHazard(producer, consumer, register, cyclesLost, atCycle, wouldFor
   };
 }
 function controlHazard(transfer, next, atCycle, cyclesLost = 1) {
+  const from = transfer.instr.fromPseudo?.split(/\s+/)[0]?.toLowerCase();
   return {
+    ...from === void 0 ? {} : { producerPseudo: from },
     kind: "control",
     producerLine: transfer.line,
     consumerLine: next.line,
@@ -39937,7 +40007,7 @@ var KIND_BADGE = {
   "branch-data": "BRANCH",
   control: "FLUSH"
 };
-var BRANCHES = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez"]);
+var BRANCHES = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "bc1t", "bc1f"]);
 var STORES = /* @__PURE__ */ new Set(["sw", "sb"]);
 var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function consumerName(op, line) {
@@ -39975,6 +40045,9 @@ function ghostText(h, config2) {
       return t("g.branchData", { label: label2, subject, reg: reg2, source: source(h), purpose, lost, fix });
     }
     case "control": {
+      if (h.producerPseudo === "div" || h.producerPseudo === "rem") {
+        return t("g.controlDivCheck", { label: label2, line: h.producerLine, pseudo: h.producerPseudo, thrown: tn("g.thrown", h.cyclesLost), lost, next: h.consumerLine });
+      }
       const what = t(BRANCHES.has(h.producerOp) ? "g.taken" : "g.changedPc");
       const thrown = tn("g.thrown", h.cyclesLost);
       return t("g.control", { label: label2, subject: cap(transferName(h.producerOp, h.producerLine)), what, thrown, lost, line: h.consumerLine });
@@ -39994,7 +40067,7 @@ function analyse(source2, opts = {}) {
   const branch = opts.branch ?? "ID";
   const delayed = opts.delayed ?? false;
   const settings = { forwarding, branch, delayed };
-  const a = assemble(source2);
+  const a = assemble(source2, { delayedBranching: delayed });
   if (!a.ok) {
     return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors, runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
   }

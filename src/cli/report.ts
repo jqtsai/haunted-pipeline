@@ -68,7 +68,7 @@ export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const branch = opts.branch ?? 'ID';
   const delayed = opts.delayed ?? false;
   const settings = { forwarding, branch, delayed };
-  const a = assemble(source);
+  const a = assemble(source, { delayedBranching: delayed });
   if (!a.ok) {
     return { ok: false, outcome: 'assembly-error', settings, exitCode: null, errors: a.errors, runtimeError: null, console: '', totals: null, ghosts: EMPTY_GHOSTS };
   }

@@ -101,7 +101,7 @@ export class Machine {
   constructor(readonly program: Program, opts: MachineOptions = {}) {
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
     this.recordTrace = opts.recordTrace ?? true;
-    this.delayedBranching = opts.delayedBranching ?? false;
+    this.delayedBranching = opts.delayedBranching ?? program.delayedBranching ?? false;
     this.inputValues = (opts.input ?? []).map(String);
     this.reset();
   }

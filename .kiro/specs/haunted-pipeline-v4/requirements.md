@@ -37,7 +37,7 @@ All steering rules still apply. `src/core` stays free of DOM code and determinis
 10. The file `tests/fixtures/matrix-fp.s` shall be a copy of the owner's matrix program, with no reference to the folder it came from anywhere in the repository. A test shall assemble it, run it on a hand-checked input and compare the console with a hand-checked expected output.
 ## Requirement 3: MARS compatibility and differential test
 **User story:** As an instructor who knows MARS, I want the simulator to behave like MARS on the programs students write, with evidence.
-1. The assembler shall accept `.word`, `.half`, `.byte`, `.ascii`, `.asciiz`, `.space`, `.align`, `.globl` and `.eqv`, with MARS alignment rules (`.half` to 2, `.word` and `.float` to 4, `.double` to 8, `.align 0` turns automatic alignment off for the next directive).
+1. The assembler shall accept `.word`, `.half`, `.byte`, `.ascii`, `.asciiz`, `.space`, `.align`, `.globl` and `.eqv`, with MARS alignment rules (`.half` to 2, `.word` and `.float` to 4, `.double` to 8, `.align 0` turns automatic alignment off for the rest of the current data segment, until the next `.data`).
 2. When `.eqv NAME tokens` appears, the assembler shall replace every later occurrence of the identifier NAME by those tokens before parsing the line.
 3. The simulator shall implement syscalls 1 to 12 and 17: 8 (read string, `$a0` buffer, `$a1` length, MARS semantics), 9 (sbrk, heap from `0x10040000`, word-aligned), 12 (read char) and 17 (exit with the value of `$a0`).
 4. The input box and `--input` shall feed reads one line at a time, as MARS does: syscalls 5, 6, 7 and 12 each consume one value or line, and syscall 8 consumes a whole line.

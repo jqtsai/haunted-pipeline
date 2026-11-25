@@ -154,7 +154,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
 
   function doAssemble(): Machine | null {
     stopRunner();
-    const result = assemble(store.get().source);
+    const result = assemble(store.get().source, { delayedBranching: store.get().delayed });
     if (!result.ok) {
       store.set({ program: null, machine: null, errors: result.errors, running: false, edited: false, ...fresh });
       const first = result.errors[0]!;

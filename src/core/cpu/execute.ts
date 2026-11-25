@@ -14,6 +14,7 @@
 
 import { HI, LO, RA, V0, type Instr, type Reg } from '../isa';
 import * as alu from './alu';
+import { Fault } from './errors';
 import { kindOf, readStageOf, type TraceEntry } from './trace';
 import { checkService, runSyscall, syscallReads, syscallWrites, type SyscallContext } from './syscalls';
 import { executeFp } from './fpExecute';
@@ -104,8 +105,20 @@ export function execute(instr: Instr, s: CpuState, seq: number, opts: { delayed?
 
     case 'mult': hiLo(alu.mult); break;
     case 'multu': hiLo(alu.multu); break;
-    case 'div': hiLo(alu.div); break;
-    case 'divu': hiLo(alu.divu); break;
+    // mips-subset.md: real div/divu by zero raise no exception and leave HI and LO unchanged (MARS).
+    case 'div':
+    case 'divu':
+      if (g(rt) === 0) {
+        reads = regList(rs, rt);
+        writes = [HI, LO];
+      } else hiLo(op === 'div' ? alu.div : alu.divu);
+      break;
+    case 'break':
+      // MARS's div/rem expansion branches over this break unless the divisor is zero.
+      if (instr.fromPseudo !== undefined && /^(div|rem)\b/i.test(instr.fromPseudo)) {
+        throw new Fault('divzero', `Divide by zero in "${instr.fromPseudo}"`);
+      }
+      throw new Fault('break', 'break instruction executed');
     case 'mul': {
       const r = hiLo(alu.mult);
       writes = regList(rd, HI, LO);

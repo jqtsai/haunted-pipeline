@@ -28,11 +28,18 @@ export interface Program {
   /** Byte address of the first instruction to execute. */
   entry: number;
   sourceLines: string[];
+  /** v4: assembled for delayed branching (MARS adds a nop to the div/rem expansion). */
+  delayedBranching: boolean;
+}
+export interface AssembleOptions {
+  /** mips-subset.md: "Delayed branching" setting, off by default. */
+  delayedBranching?: boolean;
 }
 
 export type AsmResult = { ok: true; program: Program } | { ok: false; errors: AsmError[] };
 
-export function assemble(source: string): AsmResult {
+export function assemble(source: string, opts: AssembleOptions = {}): AsmResult {
+  const delayedBranching = opts.delayedBranching ?? false;
   try {
     const parsed = parse(source);
     const laid = layout(parsed.statements);
@@ -43,6 +50,7 @@ export function assemble(source: string): AsmResult {
     const resolved = resolve({
       textBase: TEXT_BASE,
       textItems: laid.textItems,
+      delayedBranching,
       dataLabels,
       labelDefs: laid.labelDefs,
       dataBytes: laid.dataBytes,
@@ -60,6 +68,7 @@ export function assemble(source: string): AsmResult {
         labels: resolved.labels,
         entry: resolved.entry,
         sourceLines: parsed.sourceLines,
+        delayedBranching,
       },
     };
   } catch {

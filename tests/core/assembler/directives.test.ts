@@ -47,12 +47,14 @@ describe('data directives', () => {
     expect(bytes(p)).toEqual([1, 0, 0, 0, 5, 0, 0, 0]);
   });
 
-  it('.align n pads to 2^n and .align 0 disables auto-alignment for the next directive', () => {
+  it('.align n pads to 2^n and .align 0 disables auto-alignment until the next .data (MARS)', () => {
     expect(ok('.data\n.byte 1\n.align 3\nd: .byte 2').labels.get('d')).toBe(DATA_BASE + 8);
     expect(ok('.data\n.byte 1\n.align 1\nh: .byte 2').labels.get('h')).toBe(DATA_BASE + 2);
     const p = ok('.data\n.byte 1\n.align 0\nu: .word 9\nv: .word 9');
     expect(p.labels.get('u')).toBe(DATA_BASE + 1);
-    expect(p.labels.get('v')).toBe(DATA_BASE + 8);
+    expect(p.labels.get('v')).toBe(DATA_BASE + 5); // MARS 4.5 puts v at +5 too
+    const q = ok('.data\n.byte 1\n.align 0\n.text\nnop\n.data\nx: .byte 1\ny: .word 2');
+    expect(q.labels.get('y')).toBe(DATA_BASE + 4); // a new .data turns it back on
   });
 
   it('a label with .align 2 and .space, as course programs write arrays', () => {

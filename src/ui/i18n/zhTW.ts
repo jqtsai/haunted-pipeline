@@ -321,4 +321,5 @@ export const zhTW: Readonly<Record<MessageKey, string>> = {
   'delay.help': '預設關閉，與 MARS 相同。開啟時，分支或跳躍後的那一條指令（延遲槽）一定會執行，jal 會存入 PC + 8。變更後會重新開始執行。',
   'status.delayed': '延遲分支已{state}。請按執行重新執行程式。',
   'input.helpWaitingText': '程式正在等待一行文字（syscall 8 讀取字串，12 讀取一個字元）。你輸入的全部內容是一行。',
+  'g.controlDivCheck': '{label}：第 {line} 行的 {pseudo} 一開始是 MARS 加入的除以零檢查（跳過 break 的分支），只要除數不是零這個分支就會成立，所以{thrown}（損失 {lost}），並從第 {next} 行繼續執行。',
 };

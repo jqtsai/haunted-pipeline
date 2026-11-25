@@ -321,5 +321,6 @@ export const en = {
   'delay.help': 'Off by default, as in MARS. When on, the instruction after a branch or jump (the delay slot) always runs, and jal stores PC + 8. Changing it starts the run over.',
   'status.delayed': 'Delayed branching is {state}. Press Run to run the program again.',
   'input.helpWaitingText': 'The program is waiting for a line of text (syscall 8 reads a string, 12 reads one character). Everything you type is one line.',
+  'g.controlDivCheck': '{label}: The {pseudo} on line {line} starts with the divide-by-zero check MARS adds (a branch over a break), which is taken whenever the divisor is not zero, so {thrown} ({lost} lost) and execution continued at line {next}.',
 } as const;
 export type MessageKey = keyof typeof en;

@@ -163,7 +163,10 @@ describe('P6: branch and jump targets', () => {
 
           let seen = 0;
           for (const ins of p.text) {
-            if (BRANCH_OPS.has(ins.op)) {
+            // The div/rem expansion has its own zero-check branch over a break (MARS); it does not target T.
+            if (BRANCH_OPS.has(ins.op) && /^(div|rem)\b/.test(ins.fromPseudo ?? '')) {
+              expect(ins.imm).toBe(1);
+            } else if (BRANCH_OPS.has(ins.op)) {
               seen += 1;
               expect(ins.pc + 4 + ins.imm! * 4).toBe(target);
             } else if (ins.op === 'j' || ins.op === 'jal') {

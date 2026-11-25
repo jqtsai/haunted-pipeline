@@ -111,13 +111,20 @@ describe('P4 and P5/P25: li and branch pseudo-instructions', () => {
     }), { numRuns: 300 });
   });
 
-  it('P25: blt/bgt/ble/bge with an immediate second operand', () => {
+  it('P25: blt/bgt/ble/bge with an immediate second operand, as MARS expands them', () => {
+    // MARS 4.5 (PseudoOps.txt) compares bgt and ble against i + 1 for a 32-bit immediate, so i = 2^31 - 1 wraps;
+    // and its 16-bit ble starts with addi $at, rs, -1, which overflows for rs = -2^31. Both are reproduced.
+    const fits16 = (b: number) => b >= -32768 && b <= 32767;
     fc.assert(fc.property(int32, int32, (a, b) => {
       const pre = `li $t0, ${a}\n`;
       expect(takes(`${pre}blt $t0, ${b}, T`)).toBe(a < b);
-      expect(takes(`${pre}bgt $t0, ${b}, T`)).toBe(a > b);
-      expect(takes(`${pre}ble $t0, ${b}, T`)).toBe(a <= b);
       expect(takes(`${pre}bge $t0, ${b}, T`)).toBe(a >= b);
+      expect(takes(`${pre}bgt $t0, ${b}, T`)).toBe(!fits16(b) && b === 0x7fffffff ? true : a > b);
+      if (fits16(b) && a === -0x80000000) {
+        expect(runSource(`${pre}ble $t0, ${b}, T\nT: nop${EXIT}`).error?.kind).toBe('overflow');
+      } else {
+        expect(takes(`${pre}ble $t0, ${b}, T`)).toBe(!fits16(b) && b === 0x7fffffff ? false : a <= b);
+      }
     }), { numRuns: 300 });
   });
 
@@ -191,11 +198,16 @@ div $t2, $t0, $t1\nrem $t3, $t0, $t1\nmul $t4, $t0, $t1${EXIT}`);
     }), { numRuns: 500 });
   });
 
-  it('divide by zero stops on the line (the pseudo line) and changes nothing', () => {
-    for (const [code, line] of [['div $t0, $t1', 5], ['divu $t0, $t1', 5], ['div $t2, $t0, $t1', 5], ['rem $t2, $t0, $t1', 5]] as const) {
+  it('divide by zero: the pseudo stops at its break on the line and changes nothing; real div and divu do nothing (MARS)', () => {
+    for (const code of ['div $t2, $t0, $t1', 'rem $t2, $t0, $t1']) {
       const m = runSource(`li $t0, 9\nli $t2, 77\nli $s0, 3\nmult $s0, $s0\n${code}${EXIT}`);
-      expect(m.error).toEqual({ kind: 'divzero', line, message: 'Divide by zero' });
+      expect(m.error).toEqual({ kind: 'divzero', line: 5, message: `Divide by zero in "${code}"` });
       expect([m.registers.get(10), m.registers.get(HI), m.registers.get(LO)]).toEqual([77, 0, 9]);
+    }
+    for (const code of ['div $t0, $t1', 'divu $t0, $t1']) {
+      const m = runSource(`li $t0, 9\nli $t2, 77\nli $s0, 3\nmult $s0, $s0\n${code}${EXIT}`);
+      expect(m.error).toBeNull();
+      expect([m.registers.get(HI), m.registers.get(LO)]).toEqual([0, 9]);
     }
   });
 });

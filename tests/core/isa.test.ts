@@ -47,7 +47,7 @@ describe('opcode table', () => {
     'add', 'addu', 'sub', 'subu', 'and', 'or', 'xor', 'nor', 'slt', 'sltu', 'sll', 'srl', 'sra', 'jr',
     'mult', 'multu', 'div', 'divu', 'mfhi', 'mflo', 'mul',
     'addi', 'addiu', 'andi', 'ori', 'xori', 'slti', 'sltiu', 'lui', 'lw', 'sw', 'lb', 'lbu', 'sb',
-    'beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'j', 'jal', 'syscall',
+    'beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'j', 'jal', 'syscall', 'break',
     // Coprocessor 1 (v4)
     'lwc1', 'swc1', 'ldc1', 'sdc1', 'mtc1', 'mfc1', 'bc1t', 'bc1f',
     ...['add', 'sub', 'mul', 'div', 'sqrt', 'abs', 'neg', 'mov'].flatMap((o) => [`${o}.s`, `${o}.d`]),

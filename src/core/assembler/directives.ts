@@ -8,7 +8,9 @@
 //
 // MARS conventions followed here:
 //   - The assembler starts in .text.
-//   - `.word` is aligned to 4 automatically; `.align 0` turns that off for the next data directive.
+//   - `.half`, `.word`, `.float` and `.double` are aligned automatically; `.align 0` turns that off for the rest
+//     of the current data segment, until the next `.data` (MARS Assembler.java: "for remainder of current data
+//     segment"). Found by property V4-13 and checked against MARS 4.5 in v4; before v4 it lasted one directive.
 //   - A label that is followed directly by an aligned directive gets the aligned address.
 //   - Strings are stored as UTF-8 bytes (ASCII programs are unaffected).
 
@@ -223,8 +225,8 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         const n = numberArg(a, '.align amount');
         if (!Number.isInteger(n) || n < 0 || n > 3) err(a, `.align amount must be 0, 1, 2 or 3, found ${a.text}`);
         if (n === 0) {
-          autoAlign = false;
-          return; // keep autoAlign off for the next directive only
+          autoAlign = false; // until the next .data (MARS)
+          return;
         }
         data.alignTo(n, a);
         placePending();
@@ -233,7 +235,6 @@ export function layout(statements: readonly Statement[]): LayoutResult {
       default:
         err(d, `Unknown directive ${quote(d.name)}`);
     }
-    autoAlign = true;
   };
 
   for (const s of statements) {
@@ -254,7 +255,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         requireArgs(s, 0, 0);
         if (section === 'data') placePending();
         section = s.name === '.text' ? 'text' : 'data';
-        autoAlign = true;
+        if (s.name === '.data') autoAlign = true;
         continue;
       }
       if (s.name === '.globl') {
@@ -269,7 +270,6 @@ export function layout(statements: readonly Statement[]): LayoutResult {
     } catch (e) {
       if (!(e instanceof DirectiveError)) throw e;
       errors.push(e.error);
-      if (s.kind === 'directive') autoAlign = true;
     }
   }
   placePending();

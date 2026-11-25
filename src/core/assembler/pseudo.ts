@@ -1,11 +1,12 @@
 // Instruction expansion: one source instruction -> one or more real-instruction templates.
 //
 // mips-subset.md, "Pseudo-instructions (expand to real instructions; the pipeline sees the expansion)":
-//   li, la, move, b, blt, bgt, ble, bge, beqz, bnez, nop, and 3-operand `div rd, rs, rt` / `rem rd, rs, rt`
-//   (expand to `div rs, rt` + `mflo rd` / `mfhi rd`).
-//   `blt/bgt/ble/bge` also accept an immediate second operand (load it into `$at` first, as MARS does).
-//   Use `$at` for temporaries exactly as MARS does: `la rd, L` and 32-bit `li` are `lui $at, hi` + `ori rd, $at, lo`.
+//   "Expansions are MARS 4.5's (its PseudoOps.txt), so $at, addresses and the pipeline match MARS exactly."
+//   b = bgez $zero; div/rem rd, rs, rt = bne rt, $zero, +1 (+ nop with delayed branching) + break + div + mflo/mfhi;
+//   div/rem/mul with an immediate load it into $at; blt/bge/bgt/ble with an immediate use slti/addi forms (16 bits)
+//   or lui+ori+slt (32 bits, i + 1 for bgt and ble); loads and stores use ori $at for a 16-bit unsigned address.
 //   For `lw/sw rt, label`, `hi` must be adjusted (+1) when the signed low half is negative.
+//   Checked by `npm run mars-diff` (docs/mars-differential.md).
 // mips-subset.md, Pseudo-instructions (v4): l.s, s.s, l.d, s.d are aliases of lwc1, swc1, ldc1, sdc1 with the
 //   same label forms as lw/sw. Coprocessor 1: "Double operations need even register numbers (an odd one is an
 //   assembly error)"; c.xx and bc1t/bc1f accept an optional condition code 0..7.
@@ -265,7 +266,27 @@ function expandMemory(s: InstrStatement, op: Op, fromAlias = false): InstrTempla
   switch (o.kind) {
     case 'mem': {
       if (o.offset === null) return [{ op, ...dest, rs: o.base, imm: 0, ...simple }];
-      if (o.offset.kind === 'imm') return [{ op, ...dest, rs: o.base, imm: checkSigned16(o.offset.value, o.tok), ...simple }];
+      if (o.offset.kind === 'imm') {
+        const v = o.offset.value;
+        // MARS: the pseudo names l.s, s.s, l.d, s.d have no 16-bit offset($reg) form, so even 0($t0) takes
+        // lui $at + addu + the real op. The real lwc1/ldc1 keep the 1-instruction form.
+        if (fitsSigned16(v) && !fromAlias) return [{ op, ...dest, rs: o.base, imm: v, ...simple }];
+        // MARS: a 16-bit unsigned offset (integer ops only) is ori $at; else lui $at, hi. Then addu $at, $at, base.
+        if (!fits32(v)) fail(o.tok, `Offset ${o.tok.text} does not fit in 32 bits`);
+        if (!fp && fitsUnsigned16(v)) {
+          return [
+            { op: 'ori', rt: AT, rs: ZERO, imm: v, ...pseudo },
+            { op: 'addu', rd: AT, rs: AT, rt: o.base, ...pseudo },
+            { op, ...dest, rs: AT, imm: 0, ...pseudo },
+          ];
+        }
+        const { hi, lo } = splitSigned(v);
+        return [
+          { op: 'lui', rt: AT, imm: hi, ...pseudo },
+          { op: 'addu', rd: AT, rs: AT, rt: o.base, ...pseudo },
+          { op, ...dest, rs: AT, imm: lo, ...pseudo },
+        ];
+      }
       // label($reg): lui $at, hi ; addu $at, $at, $reg ; op rt, lo($at)
       const name = o.offset.name;
       return [
@@ -284,6 +305,12 @@ function expandMemory(s: InstrStatement, op: Op, fromAlias = false): InstrTempla
       // Absolute address.
       if (!fits32(o.value)) fail(o.tok, `Address ${o.tok.text} does not fit in 32 bits`);
       if (fitsSigned16(o.value)) return [{ op, ...dest, rs: ZERO, imm: o.value, ...simple }];
+      if (!fp && fitsUnsigned16(o.value)) {
+        return [
+          { op: 'ori', rt: AT, rs: ZERO, imm: o.value, ...pseudo },
+          { op, ...dest, rs: AT, imm: 0, ...pseudo },
+        ];
+      }
       const { hi, lo } = splitSigned(o.value);
       return [
         { op: 'lui', rt: AT, imm: hi, ...pseudo },
@@ -307,7 +334,11 @@ function loadImmediate(rd: Reg, value: number, line: number, fromPseudo: string)
   ];
 }
 
-function expandPseudo(s: InstrStatement): InstrTemplate[] {
+export interface ExpandContext {
+  /** MARS adds a nop to the div/rem expansion when delayed branching is on. */
+  delayedBranching: boolean;
+}
+function expandPseudo(s: InstrStatement, ctx: ExpandContext): InstrTemplate[] {
   const line = s.line;
   const p = { line, fromPseudo: s.text };
   switch (s.mnemonic) {
@@ -337,7 +368,7 @@ function expandPseudo(s: InstrStatement): InstrTemplate[] {
     case 'b': {
       checkCount(s, 1);
       const l = label(s, 0);
-      return [{ op: 'beq', rs: ZERO, rt: ZERO, ref: ref(l.name, 'branch', l.tok), ...p }];
+      return [{ op: 'bgez', rs: ZERO, ref: ref(l.name, 'branch', l.tok), ...p }];
     }
     case 'beqz':
     case 'bnez': {
@@ -354,40 +385,70 @@ function expandPseudo(s: InstrStatement): InstrTemplate[] {
       const rs = reg(s, 0);
       const second = operand(s, 1);
       const l = label(s, 2);
-      const out: InstrTemplate[] = [];
-      let rt: Reg;
+      const target = ref(l.name, 'branch', l.tok);
+      const br = (op: Op): InstrTemplate => ({ op, rs: AT, rt: ZERO, ref: target, ...p });
       if (second.kind === 'reg') {
-        rt = second.reg;
-      } else if (second.kind === 'imm') {
-        if (!fits32(second.value)) fail(second.tok, `Immediate ${second.tok.text} does not fit in 32 bits`);
-        out.push(...loadImmediate(AT, second.value, line, s.text));
-        rt = AT;
-      } else {
+        // blt: slt $at, rs, rt ; bne   bge: ... ; beq   bgt: slt $at, rt, rs ; bne   ble: ... ; beq
+        const rt = second.reg;
+        const swap = s.mnemonic === 'bgt' || s.mnemonic === 'ble';
+        return [
+          { op: 'slt', rd: AT, rs: swap ? rt : rs, rt: swap ? rs : rt, ...p },
+          br(s.mnemonic === 'blt' || s.mnemonic === 'bgt' ? 'bne' : 'beq'),
+        ];
+      }
+      if (second.kind !== 'imm') {
         return fail(second.tok, `The second operand of ${s.mnemonic} must be a register or an immediate value`);
       }
-      // blt: rs < rt  -> slt $at, rs, rt ; bne
-      // bge: rs >= rt -> slt $at, rs, rt ; beq
-      // bgt: rs > rt  -> slt $at, rt, rs ; bne
-      // ble: rs <= rt -> slt $at, rt, rs ; beq
-      const swap = s.mnemonic === 'bgt' || s.mnemonic === 'ble';
-      const branch: Op = s.mnemonic === 'blt' || s.mnemonic === 'bgt' ? 'bne' : 'beq';
-      out.push({ op: 'slt', rd: AT, rs: swap ? rt : rs, rt: swap ? rs : rt, ...p });
-      out.push({ op: branch, rs: AT, rt: ZERO, ref: ref(l.name, 'branch', l.tok), ...p });
-      return out;
+      const v = second.value;
+      if (!fits32(v)) fail(second.tok, `Immediate ${second.tok.text} does not fit in 32 bits`);
+      if (fitsSigned16(v)) {
+        switch (s.mnemonic) {
+          case 'blt': return [{ op: 'slti', rt: AT, rs, imm: v, ...p }, br('bne')];
+          case 'bge': return [{ op: 'slti', rt: AT, rs, imm: v, ...p }, br('beq')];
+          case 'bgt': return [{ op: 'addi', rt: AT, rs: ZERO, imm: v, ...p }, { op: 'slt', rd: AT, rs: AT, rt: rs, ...p }, br('bne')];
+          default: return [{ op: 'addi', rt: AT, rs, imm: -1, ...p }, { op: 'slti', rt: AT, rs: AT, imm: v, ...p }, br('bne')];
+        }
+      }
+      // 32-bit: lui/ori into $at, then slt $at, rs, $at. bgt and ble compare with i + 1 (wrapping, as MARS).
+      const plusOne = s.mnemonic === 'bgt' || s.mnemonic === 'ble';
+      const { hi, lo } = splitUnsigned(plusOne ? (v + 1) | 0 : v);
+      return [
+        { op: 'lui', rt: AT, imm: hi, ...p },
+        { op: 'ori', rt: AT, rs: AT, imm: lo, ...p },
+        { op: 'slt', rd: AT, rs, rt: AT, ...p },
+        br(s.mnemonic === 'blt' || s.mnemonic === 'ble' ? 'bne' : 'beq'),
+      ];
     }
     case 'l.s': return expandMemory(s, 'lwc1', true);
     case 's.s': return expandMemory(s, 'swc1', true);
     case 'l.d': return expandMemory(s, 'ldc1', true);
     case 's.d': return expandMemory(s, 'sdc1', true);
     case 'div':
-    case 'rem': {
+    case 'rem':
+    case 'mul': {
       checkCount(s, 3);
       const rd = reg(s, 0);
       const rs = reg(s, 1);
+      const third = operand(s, 2);
+      const move: Op = s.mnemonic === 'rem' ? 'mfhi' : 'mflo';
+      if (third.kind === 'imm') {
+        const v = third.value;
+        if (!fits32(v)) fail(third.tok, `Immediate ${third.tok.text} does not fit in 32 bits`);
+        const load: InstrTemplate[] = fitsSigned16(v)
+          ? [{ op: 'addi', rt: AT, rs: ZERO, imm: v, ...p }]
+          : [{ op: 'lui', rt: AT, imm: splitUnsigned(v).hi, ...p }, { op: 'ori', rt: AT, rs: AT, imm: splitUnsigned(v).lo, ...p }];
+        if (s.mnemonic === 'mul') return [...load, { op: 'mul', rd, rs, rt: AT, ...p }];
+        return [...load, { op: 'div', rs, rt: AT, ...p }, { op: move, rd, ...p }];
+      }
       const rt = reg(s, 2);
+      if (s.mnemonic === 'mul') return [{ op: 'mul', rd, rs, rt, line }];
+      // MARS: bne rt, $zero, over the break (a nop sits in the delay slot when delayed branching is on).
       return [
+        { op: 'bne', rs: rt, rt: ZERO, imm: ctx.delayedBranching ? 2 : 1, ...p },
+        ...(ctx.delayedBranching ? [{ op: 'sll' as const, rd: ZERO, rt: ZERO, shamt: 0, ...p }] : []),
+        { op: 'break', ...p },
         { op: 'div', rs, rt, ...p },
-        { op: s.mnemonic === 'div' ? 'mflo' : 'mfhi', rd, ...p },
+        { op: move, rd, ...p },
       ];
     }
     default:
@@ -398,13 +459,14 @@ function expandPseudo(s: InstrStatement): InstrTemplate[] {
 export type ExpandResult = { ok: true; templates: InstrTemplate[] } | { ok: false; error: AsmError };
 
 /** Never throws. Errors use the statement's own line (R3.5). */
-export function expand(s: InstrStatement): ExpandResult {
+export function expand(s: InstrStatement, ctx: ExpandContext = { delayedBranching: false }): ExpandResult {
   try {
     const m = s.mnemonic;
-    // `div` with 3 operands is the pseudo; with 2 it is the real instruction.
-    if (m === 'div' && s.operands.length === 3) return { ok: true, templates: expandPseudo(s) };
+    // `div` with 3 operands is the pseudo; with 2 it is the real instruction. `mul rd, rs, imm` is a pseudo.
+    if (m === 'div' && s.operands.length === 3) return { ok: true, templates: expandPseudo(s, ctx) };
+    if (m === 'mul' && s.operands[2]?.kind === 'imm') return { ok: true, templates: expandPseudo(s, ctx) };
     if (isRealOp(m)) return { ok: true, templates: expandReal(s, m, OPS[m].shape) };
-    return { ok: true, templates: expandPseudo(s) };
+    return { ok: true, templates: expandPseudo(s, ctx) };
   } catch (e) {
     if (e instanceof ExpandError) return { ok: false, error: e.error };
     return { ok: false, error: asmError(s.line, s.column, 'Internal assembler error') };
