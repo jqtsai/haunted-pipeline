@@ -58,7 +58,7 @@ li $v0, 4\nsyscall${EXIT}`);
       expect(m.error).toEqual({
         kind: 'syscall',
         line: 3,
-        message: `Unsupported syscall service ${service} (supported: 1, 2, 3, 4, 5, 6, 7, 10, 11)`,
+        message: `Unsupported syscall service ${service} (supported: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17)`,
       });
       expect(m.trace).toHaveLength(2);
     }

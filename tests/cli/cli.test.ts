@@ -83,4 +83,18 @@ describe('CLI', () => {
     expect(bad.code).toBe(1);
     expect(bad.err).toMatch(/"x" is not a number/);
   });
+  it('v4: --input-file feeds whole lines (syscall 8) and --delayed-branching runs delay slots', () => {
+    const prog = tmp('rs.s', '.data\nbuf: .space 32\n.text\nmain: la $a0, buf\nli $a1, 32\nli $v0, 8\nsyscall\nla $a0, buf\nli $v0, 4\nsyscall\nli $v0, 10\nsyscall\n');
+    const lines = tmp('in.txt', 'hello world\r\n');
+    const r = cli([prog, '--input-file', lines, '--json']);
+    expect(JSON.parse(r.out).console).toBe('hello world\n');
+    const db = tmp('db.s', 'main: li $t0, 0\nj next\naddiu $t0, $t0, 7\nnext: move $a0, $t0\nli $v0, 1\nsyscall\nli $v0, 17\nli $a0, 4\nsyscall\n');
+    expect(cli([db]).out.startsWith('0')).toBe(true);
+    const on = cli([db, '--delayed-branching', '--json']);
+    const report = JSON.parse(on.out);
+    expect(report.console).toBe('7');
+    expect(report.settings.delayed).toBe(true);
+    expect(report.exitCode).toBe(4);
+    expect(cli([prog, '--input-file', '/no/such/file']).code).toBe(1);
+  });
 });

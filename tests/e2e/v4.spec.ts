@@ -92,3 +92,26 @@ test('floating point: the matrix program runs in the page and the FP panel shows
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await noHScroll(page)).toBe(true);
 });
+
+test('MARS compatibility: delayed branching switch and a line of text for syscall 8', async ({ page }) => {
+  await page.goto('./');
+  const prog = `.data\nbuf: .space 32\n.text\nmain: la $a0, buf\nli $a1, 32\nli $v0, 8\nsyscall\nla $a0, buf\nli $v0, 4\nsyscall\nli $t0, 0\nj next\naddiu $t0, $t0, 7\nnext: move $a0, $t0\nli $v0, 1\nsyscall\nli $v0, 10\nsyscall`;
+  await page.locator('textarea').first().fill(prog);
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('#syscall-input-help')).toContainText('line of text');
+  await page.locator('#syscall-input').fill('boo hoo');
+  await page.locator('#syscall-input').press('Enter');
+  await expect(page.locator('#console-output')).toContainText('boo hoo\n0');
+  // Delayed branching: the slot after `j next` runs, so 7 is printed.
+  await page.getByLabel('Delayed branching').check();
+  await expect(page.locator('#live-status')).toContainText('Delayed branching is on');
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('#syscall-input-help')).toContainText('line of text');
+  await page.locator('#syscall-input').fill('x');
+  await page.locator('#syscall-input').press('Enter');
+  await expect(page.locator('#console-output')).toContainText('x\n7');
+  expect(await serious(page)).toEqual([]);
+  await page.locator('#lang-select').selectOption('zh-TW');
+  await expect(page.getByLabel('延遲分支')).toBeChecked();
+  expect(await serious(page)).toEqual([]);
+});

@@ -13,6 +13,8 @@ import type { Program } from '../assembler';
 import { REGISTER_COUNT, Registers } from './registers';
 import { Memory } from './memory';
 import { FpRegisters } from './fpregs';
+import { HEAP_BASE } from './syscalls';
+import { kindOf } from './trace';
 import { execute, type CpuState } from './execute';
 import { Fault, type RuntimeError } from './errors';
 import type { TraceEntry } from './trace';
@@ -37,6 +39,9 @@ export interface Checkpoint {
   readonly mem: Memory;
   readonly console: readonly string[];
   readonly inputNext: number;
+  readonly heap: number;
+  readonly exitCode: number | null;
+  readonly delayTarget: number | null;
   readonly status: Status;
   readonly error: RuntimeError | null;
   readonly lastLine: number | null;
@@ -52,6 +57,8 @@ export interface MachineOptions {
   input?: InputValue[];
   /** Default true. A replica used for time travel does not need the trace. */
   recordTrace?: boolean;
+  /** mips-subset.md: "Delayed branching" setting, off by default (MARS default). */
+  delayedBranching?: boolean;
 }
 export interface MachineSnapshot {
   /** 34 signed values: $0..$31, HI (32), LO (33). */
@@ -84,6 +91,9 @@ export class Machine {
   private steps = 0;
   private lastLine: number | null = null;
   private readonly recordTrace: boolean;
+  readonly delayedBranching: boolean;
+  /** With delayed branching: where execution continues after the delay slot now running, or null. */
+  private delayTarget: number | null = null;
   private changedRegs = new Set<Reg>();
   private changedBytes = new Set<number>();
   private changedFp = new Set<number>();
@@ -91,6 +101,7 @@ export class Machine {
   constructor(readonly program: Program, opts: MachineOptions = {}) {
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
     this.recordTrace = opts.recordTrace ?? true;
+    this.delayedBranching = opts.delayedBranching ?? false;
     this.inputValues = (opts.input ?? []).map(String);
     this.reset();
   }
@@ -141,7 +152,15 @@ export class Machine {
   }
   /** A fresh machine on the same program and input that does not keep a trace, for time travel. */
   replica(): Machine {
-    return new Machine(this.program, { stepLimit: this.stepLimit, input: [...this.inputValues], recordTrace: false });
+    return new Machine(this.program, { stepLimit: this.stepLimit, input: [...this.inputValues], recordTrace: false, delayedBranching: this.delayedBranching });
+  }
+  /** $a0 of an exit through syscall 17, or null (syscall 10 or still running). */
+  get exitCode(): number | null {
+    return this.state.exitCode;
+  }
+  /** The syscall service the machine is waiting on, or null when it is not waiting for input. */
+  get waitingService(): number | null {
+    return this.statusValue === 'awaiting-input' ? this.state.regs.get(2) : null;
   }
   get isStopped(): boolean {
     return this.statusValue === 'exited' || this.statusValue === 'error' || this.statusValue === 'limit';
@@ -156,12 +175,13 @@ export class Machine {
     const regs = Registers.initial(this.program.entry);
     const mem = new Memory();
     mem.loadBytes(this.program.data.base, this.program.data.bytes);
-    this.state = { regs, fp: new FpRegisters(), mem, console: [], input: { values: this.inputValues, next: 0 } };
+    this.state = { regs, fp: new FpRegisters(), mem, console: [], input: { values: this.inputValues, next: 0 }, heap: HEAP_BASE, exitCode: null };
     this.traceList = [];
     this.statusValue = 'ready';
     this.errorValue = null;
     this.steps = 0;
     this.lastLine = null;
+    this.delayTarget = null;
     this.changedFp = new Set();
     this.changedRegs = new Set();
     this.changedBytes = new Set();
@@ -175,6 +195,9 @@ export class Machine {
       mem: this.state.mem.clone(),
       console: [...this.state.console],
       inputNext: this.state.input.next,
+      heap: this.state.heap,
+      exitCode: this.state.exitCode,
+      delayTarget: this.delayTarget,
       status: this.statusValue,
       error: this.errorValue,
       lastLine: this.lastLine,
@@ -185,11 +208,12 @@ export class Machine {
   }
   /** Returns to a checkpoint taken from this machine or from a replica of it. The trace is not rewound (replicas keep none). */
   restore(cp: Checkpoint): void {
-    this.state = { regs: cp.regs.clone(), fp: cp.fp.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
+    this.state = { regs: cp.regs.clone(), fp: cp.fp.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext }, heap: cp.heap, exitCode: cp.exitCode };
     this.steps = cp.steps;
     this.statusValue = cp.status;
     this.errorValue = cp.error;
     this.lastLine = cp.lastLine;
+    this.delayTarget = cp.delayTarget;
     this.changedRegs = new Set(cp.changedRegs);
     this.changedFp = new Set(cp.changedFp);
     this.changedBytes = new Set(cp.changedBytes);
@@ -208,6 +232,9 @@ export class Machine {
       error: this.errorValue,
       steps: this.steps,
       inputNext: this.state.input.next,
+      heap: this.state.heap,
+      exitCode: this.state.exitCode,
+      delayTarget: this.delayTarget,
     });
   }
 
@@ -281,11 +308,16 @@ export class Machine {
       );
     }
 
+    const inSlot = this.delayTarget !== null;
+    const transfer = (k: string): boolean => k === 'branch' || k === 'jump' || k === 'jr';
+    if (inSlot && transfer(kindOf(instr.op))) {
+      return this.fail({ kind: 'delay-slot', line: instr.line, message: 'A branch or jump in a delay slot is not supported (delayed branching is on)' });
+    }
     const before = regs.values();
     const fpBefore = this.state.fp.values();
     let result;
     try {
-      result = execute(instr, this.state, this.steps);
+      result = execute(instr, this.state, this.steps, { delayed: this.delayedBranching });
     } catch (e) {
       if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
       throw e;
@@ -297,7 +329,15 @@ export class Machine {
 
     if (this.recordTrace) this.traceList.push(result.entry);
     this.lastLine = instr.line;
-    regs.pc = result.nextPc;
+    if (this.delayedBranching && transfer(result.entry.kind)) {
+      // The next sequential instruction (the delay slot) runs first; then execution goes on at the target,
+      // or after the slot when the branch was not taken.
+      this.delayTarget = result.entry.taken ? result.nextPc : (instr.pc + 8) >>> 0;
+      regs.pc = (instr.pc + 4) >>> 0;
+    } else if (inSlot) {
+      regs.pc = this.delayTarget!;
+      this.delayTarget = null;
+    } else regs.pc = result.nextPc;
     this.steps += 1;
     const after = regs.values();
     this.changedRegs = new Set();

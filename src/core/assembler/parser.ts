@@ -12,6 +12,7 @@
 import { parseFpRegister, parseRegister, type Reg } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
 import { lexLine, splitLines, type Token } from './lexer';
+import { EqvTable } from './eqv';
 
 export type MemOffset = { kind: 'imm'; value: number } | { kind: 'label'; name: string } | null;
 
@@ -209,10 +210,14 @@ export function parse(source: string): ParseResult {
   const sourceLines = splitLines(source);
   const statements: Statement[] = [];
   const errors: AsmError[] = [];
-  sourceLines.forEach((text, index) => {
+  const eqv = new EqvTable();
+  sourceLines.forEach((raw, index) => {
     const lineNo = index + 1;
     const lineStatements: Statement[] = [];
     try {
+      // v4: .eqv definitions are consumed here and later uses substituted (eqv.ts).
+      const text = eqv.process(raw, lineNo, errors);
+      if (text === null) return;
       parseLine(text, lineNo, lineStatements);
       statements.push(...lineStatements);
     } catch (e) {

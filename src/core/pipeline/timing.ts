@@ -46,16 +46,20 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
   const rows: RowTiming[] = [];
   let stallCycles = 0;
   let flushCycles = 0;
-  const penalty = FLUSH_PENALTY[config.branchResolution];
+  const delayed = config.delayed === true;
+  const penalty = FLUSH_PENALTY[config.branchResolution] - (delayed ? 1 : 0);
 
   for (let i = 0; i < n; i++) {
     const e = trace[i]!;
-    const prev = i > 0 ? trace[i - 1]! : undefined;
-    const flushed = prev !== undefined && isTransfer(prev) && prev.taken;
+    // The transfer whose flush lands before `e`: the previous entry, or with delayed branching the one
+    // before the delay slot.
+    const back = delayed ? 2 : 1;
+    const transfer = i >= back ? trace[i - back]! : undefined;
+    const flushed = penalty > 0 && transfer !== undefined && isTransfer(transfer) && transfer.taken;
     if (flushed) {
       flushAfter[i - 1] = true;
       flushCycles += penalty;
-      hazards.push(controlHazard(prev, e, id[i - 1]!, penalty));
+      hazards.push(controlHazard(transfer, e, id[i - 1]!, penalty));
     }
     base[i] = i === 0 ? 2 : id[i - 1]! + 1 + (flushed ? penalty : 0);
     // Where this instruction reads its registers: a branch or jr reads in EX when decided in MEM.

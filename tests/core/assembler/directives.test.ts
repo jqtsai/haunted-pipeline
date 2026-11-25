@@ -76,7 +76,7 @@ describe('data directives', () => {
   });
 
   it('reports unknown directives, wrong argument counts and out-of-range values', () => {
-    expect(errorsOf('.data\n.half 3')).toEqual([[2, 1, 'Unknown directive ".half"']]);
+    expect(errorsOf('.data\n.foo 3')).toEqual([[2, 1, 'Unknown directive ".foo"']]);
     expect(errorsOf('.data\n.word')).toEqual([[2, 1, '.word expects at least 1 argument, found 0']]);
     expect(errorsOf('.data\n.space 1, 2')).toEqual([[2, 11, '.space expects 1 argument, found 2']]);
     expect(errorsOf('.data\n.byte 256')).toEqual([[2, 7, 'Value 256 does not fit in a byte']]);
@@ -96,6 +96,6 @@ describe('data directives', () => {
   });
 
   it('keeps going after an error and reports later errors too', () => {
-    expect(errorsOf('.data\n.byte 300\n.word 1\n.half 2').map((e) => e[0])).toEqual([2, 4]);
+    expect(errorsOf('.data\n.byte 300\n.word 1\n.foo 2').map((e) => e[0])).toEqual([2, 4]);
   });
 });

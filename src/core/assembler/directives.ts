@@ -2,8 +2,8 @@
 //
 // mips-subset.md, "Assembler":
 //   - Sections: `.data`, `.text`.
-//   - Directives: `.word`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored).
-//   - Alignment as in MARS: `.word` and `.float` 4, `.double` 8; `.align 0` turns it off for the next directive.
+//   - Directives: `.word`, `.half`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored).
+//   - Alignment as in MARS: `.half` 2, `.word` and `.float` 4, `.double` 8; `.align 0` turns it off for the next directive.
 // mips-subset.md, "Semantics": Byte order: little-endian (MARS default).
 //
 // MARS conventions followed here:
@@ -174,6 +174,18 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         }
         break;
       }
+      case '.half': {
+        requireArgs(d, 1, Infinity);
+        if (autoAlign) data.alignTo(1, d);
+        placePending();
+        for (const a of d.args) {
+          const v = numberArg(a, '.half value');
+          if (!Number.isInteger(v) || v < -32768 || v > 65535) err(a, `Value ${a.text} does not fit in 16 bits`);
+          data.pushByte(v & 0xff, a);
+          data.pushByte((v >> 8) & 0xff, a);
+        }
+        break;
+      }
       case '.byte': {
         requireArgs(d, 1, Infinity);
         placePending();
@@ -250,7 +262,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         continue; // accepted, ignored
       }
       if (section === 'text') {
-        const known = ['.word', '.byte', '.float', '.double', '.ascii', '.asciiz', '.space', '.align'].includes(s.name);
+        const known = ['.word', '.half', '.byte', '.float', '.double', '.ascii', '.asciiz', '.space', '.align'].includes(s.name);
         err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
       }
       dataDirective(s);

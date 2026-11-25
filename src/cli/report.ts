@@ -16,6 +16,8 @@ export interface AnalyseOptions {
   forwarding?: boolean;
   /** Default 'ID'. */
   branch?: BranchResolution;
+  /** v4: delayed branching (default false, as in MARS). */
+  delayed?: boolean;
   stepLimit?: number;
 }
 export type Outcome = 'exited' | 'error' | 'limit' | 'input' | 'assembly-error';
@@ -42,7 +44,9 @@ export interface Totals {
 export interface Report {
   ok: boolean;
   outcome: Outcome;
-  settings: { forwarding: boolean; branch: BranchResolution };
+  settings: { forwarding: boolean; branch: BranchResolution; delayed: boolean };
+  /** $a0 of syscall 17, or null. */
+  exitCode: number | null;
   errors: AsmError[];
   runtimeError: { line: number; message: string } | null;
   console: string;
@@ -62,15 +66,16 @@ export function assembleOnly(source: string): { ok: true; instructions: number; 
 export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const forwarding = opts.forwarding ?? true;
   const branch = opts.branch ?? 'ID';
-  const settings = { forwarding, branch };
+  const delayed = opts.delayed ?? false;
+  const settings = { forwarding, branch, delayed };
   const a = assemble(source);
   if (!a.ok) {
-    return { ok: false, outcome: 'assembly-error', settings, errors: a.errors, runtimeError: null, console: '', totals: null, ghosts: EMPTY_GHOSTS };
+    return { ok: false, outcome: 'assembly-error', settings, exitCode: null, errors: a.errors, runtimeError: null, console: '', totals: null, ghosts: EMPTY_GHOSTS };
   }
-  const m = new Machine(a.program, { input: [...(opts.input ?? [])], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT });
+  const m = new Machine(a.program, { input: [...(opts.input ?? [])], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
-  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch });
-  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch });
+  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed });
+  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed });
   const chosen = forwarding ? on : off;
   const groups: GroupReport[] = groupHazards(chosen.hazards).map((g) => ({
     kind: g.first.kind,
@@ -86,12 +91,14 @@ export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const outcome: Outcome = m.status === 'exited' ? 'exited' : m.status === 'awaiting-input' ? 'input' : m.status === 'limit' ? 'limit' : 'error';
   const runtimeError =
     outcome === 'input'
-      ? { line: m.currentLine ?? 0, message: 'The program asked for input (syscall 5) but no more input values were given. Use --input.' }
+      ? { line: m.currentLine ?? 0, message: `The program asked for input (syscall ${m.waitingService ?? 5}) but no more input lines were given. Use --input or --input-file.` }
       : m.error === null ? null : { line: m.error.line, message: formatRuntimeError(m.error) };
+  // Note: syscall 5 waiting is reported above; syscalls 6, 7, 8 and 12 wait the same way.
   return {
     ok: outcome === 'exited',
     outcome,
     settings,
+    exitCode: m.exitCode,
     errors: [],
     runtimeError,
     console: m.consoleText,
@@ -114,7 +121,7 @@ export function formatText(r: Report, file = 'program'): string {
     const t = r.totals;
     out.push(
       `Instructions: ${t.instructions}`,
-      `Cycles (forwarding ${r.settings.forwarding ? 'on' : 'off'}, branches decided in ${r.settings.branch}): ${t.cycles}`,
+      `Cycles (forwarding ${r.settings.forwarding ? 'on' : 'off'}, branches decided in ${r.settings.branch}${r.settings.delayed ? ', delayed branching' : ''}): ${t.cycles}`,
       `  forwarding on: ${t.forwardingOn}, forwarding off: ${t.forwardingOff}`,
       `  stall cycles: ${t.stallCycles}, flush cycles: ${t.flushCycles}`,
       '',

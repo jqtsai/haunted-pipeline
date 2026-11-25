@@ -4,7 +4,7 @@
 // mips-subset.md, "Pseudo-instructions": divide by zero is a runtime error naming the line.
 // Every runtime error names the source line of the failing instruction (R4.3, R4.9, R4.15, R5.5, R7.8).
 
-export type RuntimeErrorKind = 'overflow' | 'alignment' | 'divzero' | 'syscall' | 'limit' | 'memory';
+export type RuntimeErrorKind = 'overflow' | 'alignment' | 'divzero' | 'syscall' | 'limit' | 'memory' | 'delay-slot';
 
 export interface RuntimeError {
   kind: RuntimeErrorKind;

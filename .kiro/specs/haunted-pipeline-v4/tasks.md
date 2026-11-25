@@ -22,9 +22,9 @@ Conventions for every task:
   - _Requirements: 2_
 - [x] 3. Checkpoint: time travel and floating point
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
-- [ ] 4. MARS compatibility
-  - [ ] 4.1 `.half`, `.eqv`, input lines, syscalls 8, 9, 12, 17; **PBT (V4-12 to V4-15)**.
-  - [ ] 4.2 Delayed branching in the machine and the pipeline, UI setting; **PBT (V4-16, V4-17)**.
+- [x] 4. MARS compatibility
+  - [x] 4.1 `.half`, `.eqv`, input lines, syscalls 8, 9, 12, 17; **PBT (V4-12 to V4-15)**.
+  - [x] 4.2 Delayed branching in the machine and the pipeline, UI setting; **PBT (V4-16, V4-17)**.
   - _Requirements: 3.1 to 3.6_
 - [ ] 5. MARS differential test
   - [ ] 5.1 Download the jar, `.gitignore`, `scripts/mars-diff.mjs`, `npm run mars-diff`.

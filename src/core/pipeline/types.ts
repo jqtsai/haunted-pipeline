@@ -16,6 +16,12 @@ export interface PipelineConfig {
    * instruction (no branch-data stalls beyond normal EX forwarding).
    */
   branchResolution: 'ID' | 'MEM';
+  /**
+   * mips-subset.md: "With delayed branching on, a taken branch or jump flushes one instruction fewer
+   * (0 when decided in ID, 2 in MEM)." The trace must come from a machine run with delayed branching on,
+   * so the instruction after each transfer is its delay slot. Default false.
+   */
+  delayed?: boolean;
 }
 
 /** Instructions flushed by a taken branch or jump (mips-subset.md: 1 when decided in ID). */

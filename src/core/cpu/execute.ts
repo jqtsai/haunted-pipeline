@@ -7,7 +7,8 @@
 //     andi/ori/xori. The assembler stores imm already extended per op (isa.ts, Instr.imm).
 //   - add/sub/addi raise an overflow error; addu/subu/addiu wrap modulo 2^32.
 //   - lb sign-extends, lbu zero-extends. Little-endian (memory.ts).
-//   - Branch targets are PC-relative (PC+4 + offset*4); delayed branches are OFF.
+//   - Branch targets are PC-relative (PC+4 + offset*4); delayed branches are OFF by default and are a
+//     setting. With "Delayed branching" on, `jal` stores PC+8 in $ra (the machine runs the delay slot).
 //
 // A failing instruction throws a Fault before it changes any register, HI, LO or memory (R4.3).
 
@@ -32,7 +33,7 @@ function regList(...rs: (Reg | undefined)[]): Reg[] {
   return out;
 }
 
-export function execute(instr: Instr, s: CpuState, seq: number): ExecResult {
+export function execute(instr: Instr, s: CpuState, seq: number, opts: { delayed?: boolean } = {}): ExecResult {
   const regs = s.regs;
   const g = (r: Reg | undefined): number => (r === undefined ? 0 : regs.get(r));
   const { op, rd, rs, rt, pc } = instr;
@@ -178,7 +179,7 @@ export function execute(instr: Instr, s: CpuState, seq: number): ExecResult {
     case 'jal':
       taken = true;
       writes = [RA];
-      regs.set(RA, pc + 4);
+      regs.set(RA, pc + (opts.delayed === true ? 8 : 4));
       nextPc = instr.target! >>> 0;
       break;
     case 'jr':
@@ -190,11 +191,12 @@ export function execute(instr: Instr, s: CpuState, seq: number): ExecResult {
     case 'syscall': {
       const service = regs.get(V0);
       checkService(service);
-      const outcome = runSyscall(s);
-      if (outcome === 'await-input') return { kind: 'await-input' };
+      const res = runSyscall(s);
+      if (res.outcome === 'await-input') return { kind: 'await-input' };
       reads = syscallReads(service);
       writes = syscallWrites(service);
-      exit = outcome === 'exit';
+      exit = res.outcome === 'exit';
+      stored = res.stored;
       break;
     }
   }

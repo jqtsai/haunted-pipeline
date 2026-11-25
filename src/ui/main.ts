@@ -48,13 +48,13 @@ function freshMounts(): void {
 let app: App | null = null;
 let tour: Tour | null = null;
 /** Builds every panel in the current language. `carry` keeps the program and the pipeline settings across a language change. */
-function build(source: string, hint: string | null, carry: { forwarding: boolean; branchResolution: 'ID' | 'MEM' } | null): void {
+function build(source: string, hint: string | null, carry: { forwarding: boolean; branchResolution: 'ID' | 'MEM'; delayed: boolean } | null): void {
   applyStatic();
   const a = mountApp(source, hint);
   app = a;
   if (carry !== null) {
     a.setForwarding(carry.forwarding);
-    a.store.set({ branchResolution: carry.branchResolution });
+    a.store.set({ branchResolution: carry.branchResolution, delayed: carry.delayed });
   }
   createExamplesPicker(byId('examples-mount'), EXAMPLES, (e) => a.loadSource(e.source, hintFor(e.id)));
   createFileControls(byId('files-mount'), byId('editor-mount'), {
@@ -133,7 +133,7 @@ onLangChange(() => {
   const s = old.store.get();
   old.destroy();
   freshMounts();
-  build(s.source, null, { forwarding: s.forwarding, branchResolution: s.branchResolution });
+  build(s.source, null, { forwarding: s.forwarding, branchResolution: s.branchResolution, delayed: s.delayed });
   byId('lang-select').focus();
   app?.announce(t('lang.changed'));
 });

@@ -27,7 +27,8 @@ import { createTimeline } from './timeline';
 import { createHazardList } from './hazardList';
 import { pageCountOf, pageOfRow, pageWindow } from './timelinePage';
 import { downloadSvg, svgFileName, timelineSvg } from './timelineSvg';
-import { createBranchSelect, createForwardingSwitch, createTotals } from './totals';
+import { createBranchSelect, createDelayedSwitch, createForwardingSwitch, createTotals } from './totals';
+import { readsText } from '../core/cpu/syscalls';
 import { Runner } from './runner';
 import { TimeTravel } from '../core/timetravel';
 import { ghostsAt, retiredBy, stagesAt } from '../core/pipeline/moment';
@@ -54,6 +55,8 @@ export interface AppState {
   hint: string | null;
   /** v4 R1: the cycle being viewed, or null to follow the live machine. */
   cycle: number | null;
+  /** v4 R3.5: delayed branching, off by default as in MARS. */
+  delayed: boolean;
 }
 
 export interface App {
@@ -85,21 +88,24 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     selected: null,
     hint: initialHint,
     cycle: null,
+    delayed: false,
   });
   let runner: Runner | null = null;
   let lastSummary: string | null = null;
 
   // simulatePipeline is pure, so results are cached per machine and trace length.
-  let cache: { machine: Machine; length: number; branch: BranchResolution; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
+  let cache: { machine: Machine; length: number; branch: BranchResolution; delayed: boolean; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
   function pipelines(m: Machine | null, branch: BranchResolution): NonNullable<typeof cache> | null {
     if (m === null) return null;
-    if (cache === null || cache.machine !== m || cache.length !== m.trace.length || cache.branch !== branch) {
+    const delayed = m.delayedBranching;
+    if (cache === null || cache.machine !== m || cache.length !== m.trace.length || cache.branch !== branch || cache.delayed !== delayed) {
       cache = {
         machine: m,
         length: m.trace.length,
         branch,
-        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: branch }),
-        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: branch }),
+        delayed,
+        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed }),
+        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed }),
         coach: new Map(),
       };
     }
@@ -155,7 +161,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       announcer.error(t('status.asmFirst', { count: tn('unit.asmError', result.errors.length), line: first.line, column: first.column, message: first.message }));
       return null;
     }
-    const machine = new Machine(result.program);
+    const machine = new Machine(result.program, { delayedBranching: store.get().delayed });
     store.set({ program: result.program, machine, errors: [], running: false, edited: false, ...fresh });
     announcer.status(t('status.assembled', { count: tn('unit.instruction', result.program.text.length) }));
     return machine;
@@ -263,6 +269,12 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ branchResolution: value, selected: null });
     announcer.status(t('status.branch', { where: value, summary: lastSummary ?? '' }).trim());
   }
+  function setDelayed(on: boolean): void {
+    stopRunner();
+    // The setting changes what the program computes, so the run is discarded and Run starts over.
+    store.set({ delayed: on, machine: null, running: false, ...fresh });
+    announcer.status(t('status.delayed', { state: t(on ? 'state.on' : 'state.off') }));
+  }
   function currentResult(s: AppState = store.get()): PipelineResult | null {
     const p = pipelines(s.machine, s.branchResolution);
     return p === null ? null : s.forwarding ? p.on : p.off;
@@ -320,6 +332,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
   const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
+  const delayedSwitch = createDelayedSwitch(controls.extra, setDelayed);
   const totals = createTotals(byId('totals-mount'));
   const timeTravelPanel = createTimeTravel(byId('timetravel-mount'), {
     go: goCycle,
@@ -357,7 +370,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       status: text,
       tone,
     });
-    inputBox.render({ awaiting: m?.status === 'awaiting-input', pending: m?.pendingInput ?? 0 });
+    inputBox.render({ awaiting: m?.status === 'awaiting-input', pending: m?.pendingInput ?? 0, textMode: m?.waitingService != null && readsText(m.waitingService) });
     const v = viewMachine(s);
     editor.setCurrentLine(v === null ? null : v.isStopped ? (v.error?.line ?? null) : v.currentLine);
     const snap = v?.snapshot() ?? null;
@@ -378,6 +391,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     renderLight();
     forwardingSwitch.render(s.forwarding);
     branchSelect.render(s.branchResolution);
+    delayedSwitch.render(s.delayed);
     if (s.running) return; // the timeline is drawn when Run stops
 
     const both = pipelines(s.machine, s.branchResolution);

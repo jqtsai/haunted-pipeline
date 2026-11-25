@@ -47,6 +47,22 @@ export function createBranchSelect(
   };
 }
 
+/**
+ * v4 R3.5: "Delayed branching", off by default as in MARS. A native checkbox with a visible label.
+ * Changing it changes what the program computes, so the run is discarded.
+ */
+export function createDelayedSwitch(mount: HTMLElement, change: (on: boolean) => void): { render(on: boolean): void } {
+  const box = h('input', { type: 'checkbox', id: 'delayed-check', 'aria-describedby': 'delayed-help' });
+  box.addEventListener('change', () => change(box.checked));
+  mount.append(
+    h('span', { class: 'switch' }, box, h('label', { for: 'delayed-check' }, t('delay.label'))),
+    h('span', { id: 'delayed-help', class: 'note' }, t('delay.help')));
+  return {
+    render(on) {
+      box.checked = on;
+    },
+  };
+}
 export interface TotalsView {
   on: PipelineResult | null;
   off: PipelineResult | null;

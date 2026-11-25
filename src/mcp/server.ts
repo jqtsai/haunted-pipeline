@@ -11,8 +11,9 @@ const options = {
   input: z.union([z.string(), z.array(z.union([z.number(), z.string()]))]).optional().describe('Input for syscalls 5, 6 and 7, one value per read, as "1 2.5 3" or [1, 2.5, 3]'),
   forwarding: z.boolean().optional().describe('Forwarding on (default true)'),
   branch: z.enum(['ID', 'MEM']).optional().describe('Where branches and jumps are decided (default ID)'),
+  delayedBranching: z.boolean().optional().describe('Delayed branching (default false, as in MARS)'),
 };
-type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM' };
+type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM'; delayedBranching?: boolean };
 const json = (value: unknown, isError = false) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }], isError });
 function run(a: Args) {
   let input: (number | string)[] = [];
@@ -23,7 +24,7 @@ function run(a: Args) {
       input = p.values;
     }
   } else if (a.input !== undefined) input = a.input;
-  return { report: analyse(a.source, { input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID' }) } as const;
+  return { report: analyse(a.source, { input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID', delayed: a.delayedBranching ?? false }) } as const;
 }
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'haunted-pipeline', version: '0.1.0' });

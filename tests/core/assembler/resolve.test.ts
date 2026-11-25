@@ -59,7 +59,7 @@ describe('R3.5: errors inside pseudo-instructions report the pseudo line', () =>
 
 describe('R3.3: several errors, in source order, capped at 50', () => {
   it('reports independent errors from different passes in source order', () => {
-    const src = 'add $t0\n.data\n.half 1\n.text\nfoo $t0\nj nowhere\nx: nop\nx: nop';
+    const src = 'add $t0\n.data\n.foo 1\n.text\nfoo $t0\nj nowhere\nx: nop\nx: nop';
     expect(errs(src).map((e) => e[0])).toEqual([1, 3, 5, 6, 8]);
   });
   it('caps at 50', () => {

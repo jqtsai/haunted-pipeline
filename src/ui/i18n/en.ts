@@ -16,7 +16,7 @@ export const en = {
   'h.timeline': 'Pipeline timeline',
   'h.hazards': 'Ghosts (hazards)',
   'h.challenges': 'Exorcism challenges',
-  footer: 'Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, no delayed branches. MIT licensed.',
+  footer: 'Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, delayed branching off (a setting). MIT licensed.',
   'lang.label': 'Language',
   'lang.changed': 'Language changed to English. The program text was kept; press Run to run it again.',
   // ---- units ----
@@ -316,5 +316,10 @@ export const en = {
   'fpr.double': 'Double (pair)',
   'fpr.highWord': 'high word of {reg}',
   'fpr.flags': 'Condition flags (0 to 7): {flags}',
+  // ---- v4: MARS compatibility ----
+  'delay.label': 'Delayed branching',
+  'delay.help': 'Off by default, as in MARS. When on, the instruction after a branch or jump (the delay slot) always runs, and jal stores PC + 8. Changing it starts the run over.',
+  'status.delayed': 'Delayed branching is {state}. Press Run to run the program again.',
+  'input.helpWaitingText': 'The program is waiting for a line of text (syscall 8 reads a string, 12 reads one character). Everything you type is one line.',
 } as const;
 export type MessageKey = keyof typeof en;

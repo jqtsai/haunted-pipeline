@@ -36671,7 +36671,7 @@ var en = {
   "h.timeline": "Pipeline timeline",
   "h.hazards": "Ghosts (hazards)",
   "h.challenges": "Exorcism challenges",
-  footer: "Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, no delayed branches. MIT licensed.",
+  footer: "Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, delayed branching off (a setting). MIT licensed.",
   "lang.label": "Language",
   "lang.changed": "Language changed to English. The program text was kept; press Run to run it again.",
   // ---- units ----
@@ -36970,7 +36970,12 @@ var en = {
   "fpr.float": "Float",
   "fpr.double": "Double (pair)",
   "fpr.highWord": "high word of {reg}",
-  "fpr.flags": "Condition flags (0 to 7): {flags}"
+  "fpr.flags": "Condition flags (0 to 7): {flags}",
+  // ---- v4: MARS compatibility ----
+  "delay.label": "Delayed branching",
+  "delay.help": "Off by default, as in MARS. When on, the instruction after a branch or jump (the delay slot) always runs, and jal stores PC + 8. Changing it starts the run over.",
+  "status.delayed": "Delayed branching is {state}. Press Run to run the program again.",
+  "input.helpWaitingText": "The program is waiting for a line of text (syscall 8 reads a string, 12 reads one character). Everything you type is one line."
 };
 
 // src/ui/i18n/zhTW.ts
@@ -36989,7 +36994,7 @@ var zhTW = {
   "h.timeline": "\u7BA1\u7DDA\u6642\u9593\u7DDA",
   "h.hazards": "\u5E7D\u9748\uFF08\u5371\u969C\uFF09",
   "h.challenges": "\u9A45\u9B54\u6311\u6230",
-  footer: "\u5B8C\u5168\u5728\u700F\u89BD\u5668\u5167\u57F7\u884C\uFF0C\u96E2\u7DDA\u4E5F\u80FD\u4F7F\u7528\u3002\u63A1\u7528\u8AB2\u672C\u7684\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\uFF1A\u5206\u652F\u8207\u8DF3\u8E8D\u9810\u8A2D\u5728 ID \u968E\u6BB5\u6C7A\u5B9A\uFF08\u53EF\u6539\u70BA MEM\uFF09\uFF0C\u9810\u6E2C\u4E0D\u8DF3\uFF0C\u6C92\u6709\u5EF6\u9072\u5206\u652F\u3002MIT \u6388\u6B0A\u3002",
+  footer: "\u5B8C\u5168\u5728\u700F\u89BD\u5668\u5167\u57F7\u884C\uFF0C\u96E2\u7DDA\u4E5F\u80FD\u4F7F\u7528\u3002\u63A1\u7528\u8AB2\u672C\u7684\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\uFF1A\u5206\u652F\u8207\u8DF3\u8E8D\u9810\u8A2D\u5728 ID \u968E\u6BB5\u6C7A\u5B9A\uFF08\u53EF\u6539\u70BA MEM\uFF09\uFF0C\u9810\u6E2C\u4E0D\u8DF3\uFF0C\u5EF6\u9072\u5206\u652F\u9810\u8A2D\u95DC\u9589\uFF08\u53EF\u8A2D\u5B9A\uFF09\u3002MIT \u6388\u6B0A\u3002",
   "lang.label": "\u8A9E\u8A00",
   "lang.changed": "\u5DF2\u5207\u63DB\u70BA\u7E41\u9AD4\u4E2D\u6587\u3002\u7A0B\u5F0F\u6587\u5B57\u5DF2\u4FDD\u7559\uFF1B\u8ACB\u518D\u6309\u4E00\u6B21\u57F7\u884C\u3002",
   // ---- 單位 ----
@@ -37288,7 +37293,12 @@ var zhTW = {
   "fpr.float": "\u55AE\u7CBE\u5EA6",
   "fpr.double": "\u96D9\u7CBE\u5EA6\uFF08\u4E00\u5C0D\uFF09",
   "fpr.highWord": "{reg} \u7684\u9AD8\u4F4D\u5B57",
-  "fpr.flags": "\u689D\u4EF6\u65D7\u6A19\uFF080 \u5230 7\uFF09\uFF1A{flags}"
+  "fpr.flags": "\u689D\u4EF6\u65D7\u6A19\uFF080 \u5230 7\uFF09\uFF1A{flags}",
+  // ---- v4：MARS 相容 ----
+  "delay.label": "\u5EF6\u9072\u5206\u652F",
+  "delay.help": "\u9810\u8A2D\u95DC\u9589\uFF0C\u8207 MARS \u76F8\u540C\u3002\u958B\u555F\u6642\uFF0C\u5206\u652F\u6216\u8DF3\u8E8D\u5F8C\u7684\u90A3\u4E00\u689D\u6307\u4EE4\uFF08\u5EF6\u9072\u69FD\uFF09\u4E00\u5B9A\u6703\u57F7\u884C\uFF0Cjal \u6703\u5B58\u5165 PC + 8\u3002\u8B8A\u66F4\u5F8C\u6703\u91CD\u65B0\u958B\u59CB\u57F7\u884C\u3002",
+  "status.delayed": "\u5EF6\u9072\u5206\u652F\u5DF2{state}\u3002\u8ACB\u6309\u57F7\u884C\u91CD\u65B0\u57F7\u884C\u7A0B\u5F0F\u3002",
+  "input.helpWaitingText": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u4E00\u884C\u6587\u5B57\uFF08syscall 8 \u8B80\u53D6\u5B57\u4E32\uFF0C12 \u8B80\u53D6\u4E00\u500B\u5B57\u5143\uFF09\u3002\u4F60\u8F38\u5165\u7684\u5168\u90E8\u5167\u5BB9\u662F\u4E00\u884C\u3002"
 };
 
 // src/ui/i18n/index.ts
@@ -37816,6 +37826,18 @@ function layout2(statements) {
         }
         break;
       }
+      case ".half": {
+        requireArgs(d, 1, Infinity);
+        if (autoAlign) data.alignTo(1, d);
+        placePending();
+        for (const a of d.args) {
+          const v = numberArg(a, ".half value");
+          if (!Number.isInteger(v) || v < -32768 || v > 65535) err(a, `Value ${a.text} does not fit in 16 bits`);
+          data.pushByte(v & 255, a);
+          data.pushByte(v >> 8 & 255, a);
+        }
+        break;
+      }
       case ".byte": {
         requireArgs(d, 1, Infinity);
         placePending();
@@ -37890,7 +37912,7 @@ function layout2(statements) {
         continue;
       }
       if (section === "text") {
-        const known = [".word", ".byte", ".float", ".double", ".ascii", ".asciiz", ".space", ".align"].includes(s.name);
+        const known = [".word", ".half", ".byte", ".float", ".double", ".ascii", ".asciiz", ".space", ".align"].includes(s.name);
         err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
       }
       dataDirective(s);
@@ -38057,6 +38079,55 @@ function lexLine(text, line) {
   return tokens;
 }
 
+// src/core/assembler/eqv.ts
+var MAX_SUBSTITUTIONS = 200;
+var EqvTable = class {
+  map = /* @__PURE__ */ new Map();
+  /**
+   * Returns the line text to parse (after substitution), or null when the line is a .eqv definition.
+   * Problems are added to `errors`; the line is then returned unchanged.
+   */
+  process(text, lineNo, errors) {
+    const tokens = lexLine(text, lineNo);
+    const dirPos = tokens[0]?.text.toLowerCase() === ".eqv" ? 0 : tokens[2]?.text.toLowerCase() === ".eqv" && tokens[1]?.kind === "colon" ? 2 : -1;
+    if (dirPos >= 0) {
+      const dir = tokens[dirPos];
+      const name = tokens[dirPos + 1];
+      if (name === void 0 || tokens.length < dirPos + 3) {
+        errors.push(asmError(lineNo, dir.column, "Too few operands for .eqv (write .eqv NAME value)"));
+        return null;
+      }
+      if (name.kind !== "ident" || name.text.startsWith(".")) {
+        errors.push(asmError(lineNo, name.column, `Malformed .eqv: ${quote(name.text)} is not a name`));
+        return null;
+      }
+      const rest = tokens.slice(dirPos + 2);
+      if (rest.some((t2) => t2.text === name.text)) {
+        errors.push(asmError(lineNo, dir.column, `Cannot substitute ${name.text} for itself in .eqv`));
+        return null;
+      }
+      const last = rest[rest.length - 1];
+      const expression = text.slice(rest[0].column - 1, last.column - 1 + last.text.length);
+      const old = this.map.get(name.text);
+      if (old !== void 0 && old !== expression) {
+        errors.push(asmError(lineNo, name.column, `${quote(name.text)} is already defined by .eqv`));
+        return null;
+      }
+      this.map.set(name.text, expression);
+      return null;
+    }
+    if (this.map.size === 0) return text;
+    let line = text;
+    for (let n = 0; n < MAX_SUBSTITUTIONS; n++) {
+      const hit = lexLine(line, lineNo).find((t2) => t2.kind === "ident" && this.map.has(t2.text));
+      if (hit === void 0) return line;
+      line = line.slice(0, hit.column - 1) + this.map.get(hit.text) + line.slice(hit.column - 1 + hit.text.length);
+    }
+    errors.push(asmError(lineNo, 1, `Too many .eqv substitutions on this line (more than ${MAX_SUBSTITUTIONS})`));
+    return text;
+  }
+};
+
 // src/core/assembler/parser.ts
 var describe3 = (t2) => t2.kind === "comma" ? '","' : quote(t2.text);
 var LineError = class extends Error {
@@ -38195,10 +38266,13 @@ function parse3(source2) {
   const sourceLines = splitLines(source2);
   const statements = [];
   const errors = [];
-  sourceLines.forEach((text, index) => {
+  const eqv = new EqvTable();
+  sourceLines.forEach((raw, index) => {
     const lineNo = index + 1;
     const lineStatements = [];
     try {
+      const text = eqv.process(raw, lineNo, errors);
+      if (text === null) return;
       parseLine(text, lineNo, lineStatements);
       statements.push(...lineStatements);
     } catch (e) {
@@ -38818,6 +38892,182 @@ var FpRegisters = class _FpRegisters {
   }
 };
 
+// src/core/cpu/syscalls.ts
+var A1 = 5;
+var HEAP_BASE = 268697600;
+var HEAP_LIMIT = 2147418112;
+var MAX_STRING_BYTES = 64 * 1024;
+var SERVICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17];
+function syscallReads(service) {
+  switch (service) {
+    case 1:
+    case 4:
+    case 9:
+    case 11:
+    case 17:
+      return [V0, A0];
+    case 8:
+      return [V0, A0, A1];
+    case 2:
+      return [V0, fpReg(12)];
+    case 3:
+      return [V0, fpReg(12), fpReg(13)];
+    default:
+      return [V0];
+  }
+}
+function syscallWrites(service) {
+  switch (service) {
+    case 5:
+    case 9:
+    case 12:
+      return [V0];
+    case 6:
+      return [fpReg(0)];
+    case 7:
+      return [fpReg(0), fpReg(1)];
+    default:
+      return [];
+  }
+}
+var readsInput = (service) => [5, 6, 7, 8, 12].includes(service);
+var decoder = new TextDecoder("utf-8");
+function readString(mem, addr) {
+  const bytes = [];
+  for (let i = 0; i < MAX_STRING_BYTES; i++) {
+    const b = mem.readByte(addr + i);
+    if (b === 0) break;
+    bytes.push(b);
+  }
+  return decoder.decode(Uint8Array.from(bytes));
+}
+function checkService(service) {
+  if (!SERVICES.includes(service)) {
+    throw new Fault("syscall", `Unsupported syscall service ${service} (supported: ${SERVICES.join(", ")})`);
+  }
+}
+var shown = (line) => JSON.stringify(line.length > 40 ? `${line.slice(0, 40)}...` : line);
+function parseJavaInt(line) {
+  const t2 = line.trim();
+  if (!/^[+-]?\d+$/.test(t2)) return null;
+  const v = Number(t2);
+  return v >= -2147483648 && v <= 2147483647 ? v : null;
+}
+var go = (stored = null) => ({ outcome: "continue", stored });
+function runSyscall(ctx) {
+  const service = ctx.regs.get(V0);
+  checkService(service);
+  const a0 = ctx.regs.get(A0);
+  if (readsInput(service)) {
+    if (ctx.input.next >= ctx.input.values.length) return { outcome: "await-input", stored: null };
+    const line = ctx.input.values[ctx.input.next];
+    if (service === 8) {
+      const buf2 = a0 >>> 0;
+      let max = ctx.regs.get(A1) - 1;
+      const addNul = max >= 0;
+      if (max < 0) max = 0;
+      const text = line.length > max ? line.slice(0, max) : line;
+      const bytes = Array.from({ length: text.length }, (_, i) => text.charCodeAt(i) & 255);
+      if (bytes.length < max) bytes.push(10);
+      if (addNul) bytes.push(0);
+      bytes.forEach((b, i) => ctx.mem.writeByte(buf2 + i, b));
+      ctx.input.next += 1;
+      return go(bytes.length > 0 ? { addr: buf2, size: bytes.length } : null);
+    }
+    if (service === 12) {
+      if (line.length === 0) throw new Fault("syscall", "Invalid char input: the line is empty (syscall 12)");
+      ctx.regs.set(V0, line.charCodeAt(0));
+      ctx.input.next += 1;
+      return go();
+    }
+    if (service === 5) {
+      const v = parseJavaInt(line);
+      if (v === null) throw new Fault("syscall", `Invalid integer input ${shown(line)} (syscall 5 reads an integer)`);
+      ctx.regs.set(V0, v);
+    } else {
+      const v = parseJavaNumber(line);
+      if (v === null) throw new Fault("syscall", `Invalid ${service === 6 ? "float" : "double"} input ${shown(line)} (syscall ${service})`);
+      if (service === 6) ctx.fp.set(0, singleToRawBits(Math.fround(v)));
+      else {
+        const p = doubleToRawPair(v);
+        ctx.fp.setPair(0, p.lo, p.hi);
+      }
+    }
+    ctx.input.next += 1;
+    return go();
+  }
+  switch (service) {
+    case 1:
+      ctx.console.push(String(a0));
+      return go();
+    case 2:
+      ctx.console.push(formatFloat(ctx.fp.get(12)));
+      return go();
+    case 3:
+      ctx.console.push(formatDouble(ctx.fp.getPair(12)));
+      return go();
+    case 4:
+      ctx.console.push(readString(ctx.mem, a0 >>> 0));
+      return go();
+    case 11:
+      ctx.console.push(String.fromCharCode(a0 & 255));
+      return go();
+    case 9: {
+      if (a0 < 0) throw new Fault("syscall", `sbrk request (${a0}) is a negative heap amount (syscall 9)`);
+      let next = ctx.heap + a0;
+      if (next % 4 !== 0) next += 4 - next % 4;
+      if (next >= HEAP_LIMIT) throw new Fault("syscall", `sbrk request (${a0}) exceeds the available heap (syscall 9)`);
+      ctx.regs.set(V0, ctx.heap);
+      ctx.heap = next;
+      return go();
+    }
+    case 17:
+      ctx.exitCode = a0;
+      return { outcome: "exit", stored: null };
+    default:
+      return { outcome: "exit", stored: null };
+  }
+}
+
+// src/core/cpu/trace.ts
+var ID_READERS = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "jr", "bc1t", "bc1f"]);
+function readStageOf(op) {
+  return ID_READERS.has(op) ? "ID" : "EX";
+}
+function kindOf(op) {
+  switch (op) {
+    case "lw":
+    case "lb":
+    case "lbu":
+    case "lwc1":
+    case "ldc1":
+      return "load";
+    case "sw":
+    case "sb":
+    case "swc1":
+    case "sdc1":
+      return "store";
+    case "beq":
+    case "bne":
+    case "blez":
+    case "bgtz":
+    case "bltz":
+    case "bgez":
+    case "bc1t":
+    case "bc1f":
+      return "branch";
+    case "j":
+    case "jal":
+      return "jump";
+    case "jr":
+      return "jr";
+    case "syscall":
+      return "syscall";
+    default:
+      return "alu";
+  }
+}
+
 // src/core/cpu/alu.ts
 var INT32_MIN = -2147483648;
 var INT32_MAX = 2147483647;
@@ -38860,141 +39110,6 @@ function divu(a, b) {
   const ub = b >>> 0;
   if (ub === 0) throw new Fault("divzero", "Divide by zero");
   return { lo: Math.trunc(ua / ub) | 0, hi: ua % ub | 0 };
-}
-
-// src/core/cpu/trace.ts
-var ID_READERS = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "jr", "bc1t", "bc1f"]);
-function readStageOf(op) {
-  return ID_READERS.has(op) ? "ID" : "EX";
-}
-function kindOf(op) {
-  switch (op) {
-    case "lw":
-    case "lb":
-    case "lbu":
-    case "lwc1":
-    case "ldc1":
-      return "load";
-    case "sw":
-    case "sb":
-    case "swc1":
-    case "sdc1":
-      return "store";
-    case "beq":
-    case "bne":
-    case "blez":
-    case "bgtz":
-    case "bltz":
-    case "bgez":
-    case "bc1t":
-    case "bc1f":
-      return "branch";
-    case "j":
-    case "jal":
-      return "jump";
-    case "jr":
-      return "jr";
-    case "syscall":
-      return "syscall";
-    default:
-      return "alu";
-  }
-}
-
-// src/core/cpu/syscalls.ts
-var MAX_STRING_BYTES = 64 * 1024;
-var SERVICES = [1, 2, 3, 4, 5, 6, 7, 10, 11];
-function syscallReads(service) {
-  switch (service) {
-    case 1:
-    case 4:
-    case 11:
-      return [V0, A0];
-    case 2:
-      return [V0, fpReg(12)];
-    case 3:
-      return [V0, fpReg(12), fpReg(13)];
-    default:
-      return [V0];
-  }
-}
-function syscallWrites(service) {
-  switch (service) {
-    case 5:
-      return [V0];
-    case 6:
-      return [fpReg(0)];
-    case 7:
-      return [fpReg(0), fpReg(1)];
-    default:
-      return [];
-  }
-}
-var readsInput = (service) => service === 5 || service === 6 || service === 7;
-var decoder = new TextDecoder("utf-8");
-function readString(mem, addr) {
-  const bytes = [];
-  for (let i = 0; i < MAX_STRING_BYTES; i++) {
-    const b = mem.readByte(addr + i);
-    if (b === 0) break;
-    bytes.push(b);
-  }
-  return decoder.decode(Uint8Array.from(bytes));
-}
-function checkService(service) {
-  if (!SERVICES.includes(service)) {
-    throw new Fault("syscall", `Unsupported syscall service ${service} (supported: ${SERVICES.join(", ")})`);
-  }
-}
-var shown = (line) => JSON.stringify(line.length > 40 ? `${line.slice(0, 40)}...` : line);
-function parseJavaInt(line) {
-  const t2 = line.trim();
-  if (!/^[+-]?\d+$/.test(t2)) return null;
-  const v = Number(t2);
-  return v >= -2147483648 && v <= 2147483647 ? v : null;
-}
-function runSyscall(ctx) {
-  const service = ctx.regs.get(V0);
-  checkService(service);
-  const a0 = ctx.regs.get(A0);
-  if (readsInput(service)) {
-    if (ctx.input.next >= ctx.input.values.length) return "await-input";
-    const line = ctx.input.values[ctx.input.next];
-    if (service === 5) {
-      const v = parseJavaInt(line);
-      if (v === null) throw new Fault("syscall", `Invalid integer input ${shown(line)} (syscall 5 reads an integer)`);
-      ctx.regs.set(V0, v);
-    } else {
-      const v = parseJavaNumber(line);
-      if (v === null) throw new Fault("syscall", `Invalid ${service === 6 ? "float" : "double"} input ${shown(line)} (syscall ${service})`);
-      if (service === 6) ctx.fp.set(0, singleToRawBits(Math.fround(v)));
-      else {
-        const p = doubleToRawPair(v);
-        ctx.fp.setPair(0, p.lo, p.hi);
-      }
-    }
-    ctx.input.next += 1;
-    return "continue";
-  }
-  switch (service) {
-    case 1:
-      ctx.console.push(String(a0));
-      return "continue";
-    case 2:
-      ctx.console.push(formatFloat(ctx.fp.get(12)));
-      return "continue";
-    case 3:
-      ctx.console.push(formatDouble(ctx.fp.getPair(12)));
-      return "continue";
-    case 4:
-      ctx.console.push(readString(ctx.mem, a0 >>> 0));
-      return "continue";
-    case 11:
-      ctx.console.push(String.fromCharCode(a0 & 255));
-      return "continue";
-    default:
-      return "exit";
-  }
 }
 
 // src/core/fpAccess.ts
@@ -39178,7 +39293,7 @@ function regList(...rs) {
   for (const r of rs) if (r !== void 0 && r !== 0 && !out.includes(r)) out.push(r);
   return out;
 }
-function execute(instr, s, seq) {
+function execute(instr, s, seq, opts = {}) {
   const regs = s.regs;
   const g = (r) => r === void 0 ? 0 : regs.get(r);
   const { op, rd, rs, rt, pc } = instr;
@@ -39376,7 +39491,7 @@ function execute(instr, s, seq) {
     case "jal":
       taken = true;
       writes = [RA];
-      regs.set(RA, pc + 4);
+      regs.set(RA, pc + (opts.delayed === true ? 8 : 4));
       nextPc = instr.target >>> 0;
       break;
     case "jr":
@@ -39387,11 +39502,12 @@ function execute(instr, s, seq) {
     case "syscall": {
       const service = regs.get(V0);
       checkService(service);
-      const outcome = runSyscall(s);
-      if (outcome === "await-input") return { kind: "await-input" };
+      const res = runSyscall(s);
+      if (res.outcome === "await-input") return { kind: "await-input" };
       reads = syscallReads(service);
       writes = syscallWrites(service);
-      exit = outcome === "exit";
+      exit = res.outcome === "exit";
+      stored = res.stored;
       break;
     }
   }
@@ -39418,6 +39534,7 @@ var Machine = class _Machine {
     this.program = program;
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
     this.recordTrace = opts.recordTrace ?? true;
+    this.delayedBranching = opts.delayedBranching ?? false;
     this.inputValues = (opts.input ?? []).map(String);
     this.reset();
   }
@@ -39431,6 +39548,9 @@ var Machine = class _Machine {
   steps = 0;
   lastLine = null;
   recordTrace;
+  delayedBranching;
+  /** With delayed branching: where execution continues after the delay slot now running, or null. */
+  delayTarget = null;
   changedRegs = /* @__PURE__ */ new Set();
   changedBytes = /* @__PURE__ */ new Set();
   changedFp = /* @__PURE__ */ new Set();
@@ -39472,7 +39592,15 @@ var Machine = class _Machine {
   }
   /** A fresh machine on the same program and input that does not keep a trace, for time travel. */
   replica() {
-    return new _Machine(this.program, { stepLimit: this.stepLimit, input: [...this.inputValues], recordTrace: false });
+    return new _Machine(this.program, { stepLimit: this.stepLimit, input: [...this.inputValues], recordTrace: false, delayedBranching: this.delayedBranching });
+  }
+  /** $a0 of an exit through syscall 17, or null (syscall 10 or still running). */
+  get exitCode() {
+    return this.state.exitCode;
+  }
+  /** The syscall service the machine is waiting on, or null when it is not waiting for input. */
+  get waitingService() {
+    return this.statusValue === "awaiting-input" ? this.state.regs.get(2) : null;
   }
   get isStopped() {
     return this.statusValue === "exited" || this.statusValue === "error" || this.statusValue === "limit";
@@ -39485,12 +39613,13 @@ var Machine = class _Machine {
     const regs = Registers.initial(this.program.entry);
     const mem = new Memory();
     mem.loadBytes(this.program.data.base, this.program.data.bytes);
-    this.state = { regs, fp: new FpRegisters(), mem, console: [], input: { values: this.inputValues, next: 0 } };
+    this.state = { regs, fp: new FpRegisters(), mem, console: [], input: { values: this.inputValues, next: 0 }, heap: HEAP_BASE, exitCode: null };
     this.traceList = [];
     this.statusValue = "ready";
     this.errorValue = null;
     this.steps = 0;
     this.lastLine = null;
+    this.delayTarget = null;
     this.changedFp = /* @__PURE__ */ new Set();
     this.changedRegs = /* @__PURE__ */ new Set();
     this.changedBytes = /* @__PURE__ */ new Set();
@@ -39504,6 +39633,9 @@ var Machine = class _Machine {
       mem: this.state.mem.clone(),
       console: [...this.state.console],
       inputNext: this.state.input.next,
+      heap: this.state.heap,
+      exitCode: this.state.exitCode,
+      delayTarget: this.delayTarget,
       status: this.statusValue,
       error: this.errorValue,
       lastLine: this.lastLine,
@@ -39514,11 +39646,12 @@ var Machine = class _Machine {
   }
   /** Returns to a checkpoint taken from this machine or from a replica of it. The trace is not rewound (replicas keep none). */
   restore(cp) {
-    this.state = { regs: cp.regs.clone(), fp: cp.fp.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
+    this.state = { regs: cp.regs.clone(), fp: cp.fp.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext }, heap: cp.heap, exitCode: cp.exitCode };
     this.steps = cp.steps;
     this.statusValue = cp.status;
     this.errorValue = cp.error;
     this.lastLine = cp.lastLine;
+    this.delayTarget = cp.delayTarget;
     this.changedRegs = new Set(cp.changedRegs);
     this.changedFp = new Set(cp.changedFp);
     this.changedBytes = new Set(cp.changedBytes);
@@ -39536,7 +39669,10 @@ var Machine = class _Machine {
       status: this.statusValue,
       error: this.errorValue,
       steps: this.steps,
-      inputNext: this.state.input.next
+      inputNext: this.state.input.next,
+      heap: this.state.heap,
+      exitCode: this.state.exitCode,
+      delayTarget: this.delayTarget
     });
   }
   /** Queues one input line (syscalls 5, 6, 7) and resumes an awaiting machine. */
@@ -39598,11 +39734,16 @@ var Machine = class _Machine {
         "limit"
       );
     }
+    const inSlot = this.delayTarget !== null;
+    const transfer = (k) => k === "branch" || k === "jump" || k === "jr";
+    if (inSlot && transfer(kindOf(instr.op))) {
+      return this.fail({ kind: "delay-slot", line: instr.line, message: "A branch or jump in a delay slot is not supported (delayed branching is on)" });
+    }
     const before = regs.values();
     const fpBefore = this.state.fp.values();
     let result;
     try {
-      result = execute(instr, this.state, this.steps);
+      result = execute(instr, this.state, this.steps, { delayed: this.delayedBranching });
     } catch (e) {
       if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
       throw e;
@@ -39613,7 +39754,13 @@ var Machine = class _Machine {
     }
     if (this.recordTrace) this.traceList.push(result.entry);
     this.lastLine = instr.line;
-    regs.pc = result.nextPc;
+    if (this.delayedBranching && transfer(result.entry.kind)) {
+      this.delayTarget = result.entry.taken ? result.nextPc : instr.pc + 8 >>> 0;
+      regs.pc = instr.pc + 4 >>> 0;
+    } else if (inSlot) {
+      regs.pc = this.delayTarget;
+      this.delayTarget = null;
+    } else regs.pc = result.nextPc;
     this.steps += 1;
     const after = regs.values();
     this.changedRegs = /* @__PURE__ */ new Set();
@@ -39684,15 +39831,17 @@ function schedule(trace, config2) {
   const rows = [];
   let stallCycles = 0;
   let flushCycles = 0;
-  const penalty = FLUSH_PENALTY[config2.branchResolution];
+  const delayed = config2.delayed === true;
+  const penalty = FLUSH_PENALTY[config2.branchResolution] - (delayed ? 1 : 0);
   for (let i = 0; i < n; i++) {
     const e = trace[i];
-    const prev = i > 0 ? trace[i - 1] : void 0;
-    const flushed = prev !== void 0 && isTransfer(prev) && prev.taken;
+    const back = delayed ? 2 : 1;
+    const transfer = i >= back ? trace[i - back] : void 0;
+    const flushed = penalty > 0 && transfer !== void 0 && isTransfer(transfer) && transfer.taken;
     if (flushed) {
       flushAfter[i - 1] = true;
       flushCycles += penalty;
-      hazards.push(controlHazard(prev, e, id[i - 1], penalty));
+      hazards.push(controlHazard(transfer, e, id[i - 1], penalty));
     }
     base[i] = i === 0 ? 2 : id[i - 1] + 1 + (flushed ? penalty : 0);
     const stage = config2.branchResolution === "MEM" ? "EX" : e.readStage;
@@ -39843,15 +39992,16 @@ function assembleOnly(source2) {
 function analyse(source2, opts = {}) {
   const forwarding = opts.forwarding ?? true;
   const branch = opts.branch ?? "ID";
-  const settings = { forwarding, branch };
+  const delayed = opts.delayed ?? false;
+  const settings = { forwarding, branch, delayed };
   const a = assemble(source2);
   if (!a.ok) {
-    return { ok: false, outcome: "assembly-error", settings, errors: a.errors, runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
+    return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors, runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
   }
-  const m = new Machine(a.program, { input: [...opts.input ?? []], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT });
+  const m = new Machine(a.program, { input: [...opts.input ?? []], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
-  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch });
-  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch });
+  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed });
+  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed });
   const chosen = forwarding ? on : off;
   const groups = groupHazards(chosen.hazards).map((g) => ({
     kind: g.first.kind,
@@ -39865,11 +40015,12 @@ function analyse(source2, opts = {}) {
     sentence: ghostText(g.first, { forwarding })
   }));
   const outcome = m.status === "exited" ? "exited" : m.status === "awaiting-input" ? "input" : m.status === "limit" ? "limit" : "error";
-  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: "The program asked for input (syscall 5) but no more input values were given. Use --input." } : m.error === null ? null : { line: m.error.line, message: formatRuntimeError(m.error) };
+  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: `The program asked for input (syscall ${m.waitingService ?? 5}) but no more input lines were given. Use --input or --input-file.` } : m.error === null ? null : { line: m.error.line, message: formatRuntimeError(m.error) };
   return {
     ok: outcome === "exited",
     outcome,
     settings,
+    exitCode: m.exitCode,
     errors: [],
     runtimeError,
     console: m.consoleText,
@@ -39890,7 +40041,8 @@ var options = {
   source: external_exports.string().describe("MIPS assembly source text"),
   input: external_exports.union([external_exports.string(), external_exports.array(external_exports.union([external_exports.number(), external_exports.string()]))]).optional().describe('Input for syscalls 5, 6 and 7, one value per read, as "1 2.5 3" or [1, 2.5, 3]'),
   forwarding: external_exports.boolean().optional().describe("Forwarding on (default true)"),
-  branch: external_exports.enum(["ID", "MEM"]).optional().describe("Where branches and jumps are decided (default ID)")
+  branch: external_exports.enum(["ID", "MEM"]).optional().describe("Where branches and jumps are decided (default ID)"),
+  delayedBranching: external_exports.boolean().optional().describe("Delayed branching (default false, as in MARS)")
 };
 var json2 = (value, isError = false) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }], isError });
 function run(a) {
@@ -39902,7 +40054,7 @@ function run(a) {
       input2 = p.values;
     }
   } else if (a.input !== void 0) input2 = a.input;
-  return { report: analyse(a.source, { input: input2, forwarding: a.forwarding ?? true, branch: a.branch ?? "ID" }) };
+  return { report: analyse(a.source, { input: input2, forwarding: a.forwarding ?? true, branch: a.branch ?? "ID", delayed: a.delayedBranching ?? false }) };
 }
 function createServer() {
   const server2 = new McpServer({ name: "haunted-pipeline", version: "0.1.0" });

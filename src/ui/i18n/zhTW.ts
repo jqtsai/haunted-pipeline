@@ -16,7 +16,7 @@ export const zhTW: Readonly<Record<MessageKey, string>> = {
   'h.timeline': '管線時間線',
   'h.hazards': '幽靈（危障）',
   'h.challenges': '驅魔挑戰',
-  footer: '完全在瀏覽器內執行，離線也能使用。採用課本的經典五級管線：分支與跳躍預設在 ID 階段決定（可改為 MEM），預測不跳，沒有延遲分支。MIT 授權。',
+  footer: '完全在瀏覽器內執行，離線也能使用。採用課本的經典五級管線：分支與跳躍預設在 ID 階段決定（可改為 MEM），預測不跳，延遲分支預設關閉（可設定）。MIT 授權。',
   'lang.label': '語言',
   'lang.changed': '已切換為繁體中文。程式文字已保留；請再按一次執行。',
   // ---- 單位 ----
@@ -316,4 +316,9 @@ export const zhTW: Readonly<Record<MessageKey, string>> = {
   'fpr.double': '雙精度（一對）',
   'fpr.highWord': '{reg} 的高位字',
   'fpr.flags': '條件旗標（0 到 7）：{flags}',
+  // ---- v4：MARS 相容 ----
+  'delay.label': '延遲分支',
+  'delay.help': '預設關閉，與 MARS 相同。開啟時，分支或跳躍後的那一條指令（延遲槽）一定會執行，jal 會存入 PC + 8。變更後會重新開始執行。',
+  'status.delayed': '延遲分支已{state}。請按執行重新執行程式。',
+  'input.helpWaitingText': '程式正在等待一行文字（syscall 8 讀取字串，12 讀取一個字元）。你輸入的全部內容是一行。',
 };
