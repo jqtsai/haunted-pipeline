@@ -1,0 +1,64 @@
+# Implementation Plan: Haunted Pipeline v4
+Conventions for every task:
+- One commit per top-level task. Each leaves `npm test`, `npm run build` and `npm run e2e` green. Never push.
+- Modules that implement an ISA or pipeline rule cite the rule from `mips-subset.md` (cache and predictor modules cite `design.md`).
+- Property tests (fast-check) are written in the same task as the code and carry the id `V4-n` from `design.md` section 10.
+- `src/core` stays free of DOM code. No runtime network calls.
+- Every UI addition exists in English and Traditional Chinese, keeps axe at zero serious or critical violations and keeps the 375 px layout free of horizontal scroll.
+- Sub-tasks marked `*` are optional and skipped.
+- Priority order follows the owner's list. Do not wait for the owner between tasks.
+## Tasks
+- [ ] 0. Spec and steering
+  - `mips-subset.md` gains the new instructions, directives, syscalls, FP timing note and the delayed-branching setting.
+  - _Requirements: all_
+- [ ] 1. Time-travel debugging
+  - [ ] 1.1 `Registers.clone`, `Memory.clone`, `Machine.checkpoint/restore`, `src/core/timetravel`, `src/core/pipeline/moment.ts`; **PBT (V4-1, V4-2, V4-3, V4-4, V4-5)**.
+  - [ ] 1.2 `timeTravel.ts` panel, `app.ts` cycle state, panels read the viewed state, timeline and ghost list at cycle n, keyboard, live announcements, i18n, e2e.
+  - _Requirements: 1_
+- [ ] 2. Floating point
+  - [ ] 2.1 ISA tables, lexer float literals, `.float` and `.double`, pseudo `l.s s.s l.d s.d`, even-register check, remove the "not supported" error.
+  - [ ] 2.2 `FpRegisters`, `fpu.ts`, `javaFormat.ts`, execute, syscalls 2, 3, 6, 7, trace and timing integration, checkpoint support; **PBT (V4-6 to V4-11)**.
+  - [ ] 2.3 FP register panel, input box decimals, i18n, `tests/fixtures/matrix-fp.s` with hand-checked output, e2e.
+  - _Requirements: 2_
+- [ ] 3. Checkpoint: time travel and floating point
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
+- [ ] 4. MARS compatibility
+  - [ ] 4.1 `.half`, `.eqv`, input lines, syscalls 8, 9, 12, 17; **PBT (V4-12 to V4-15)**.
+  - [ ] 4.2 Delayed branching in the machine and the pipeline, UI setting; **PBT (V4-16, V4-17)**.
+  - _Requirements: 3.1 to 3.6_
+- [ ] 5. MARS differential test
+  - [ ] 5.1 Download the jar, `.gitignore`, `scripts/mars-diff.mjs`, `npm run mars-diff`.
+  - [ ] 5.2 Run, fix or explain every mismatch, write `docs/mars-differential.md`.
+  - _Requirements: 3.7 to 3.10_
+- [ ] 6. Checkpoint: MARS
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
+- [ ] 7. Haunted Cache
+  - [ ] 7.1 `TraceEntry.mem`, `src/core/cache`; **PBT (V4-18 to V4-22)**.
+  - [ ] 7.2 `cachePanel.ts`, miss ghosts, set view at the viewed cycle, i18n, two challenge levels; **PBT (V4-23)**.
+  - _Requirements: 4_
+- [ ] 8. Branch prediction
+  - [ ] 8.1 `predictor.ts`, `timing.ts` changes, `mispredict` hazard kind, ghost text; **PBT (V4-24, V4-25)**.
+  - [ ] 8.2 Re-run every pipeline property for each predictor and both branch settings; **PBT (V4-26, V4-27)**.
+  - [ ] 8.3 Predictor controls and table view, i18n, e2e.
+  - _Requirements: 5_
+- [ ] 9. Checkpoint: cache and prediction
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
+- [ ] 10. Teacher mode
+  - [ ] 10.1 `src/teacher/*`, `grade` subcommand, bundle; **PBT (V4-28 to V4-30)**.
+  - [ ] 10.2 Example pack, sample submissions, `docs/autograde-workflow.yml`.
+  - _Requirements: 6_
+- [ ] 11. Mutation testing
+  - [ ] 11.1 Stryker config, `npm run mutate`, first run.
+  - [ ] 11.2 Kill the surviving mutants that change behaviour; record the score and the fixes.
+  - _Requirements: 7_
+- [ ] 12. Checkpoint: teacher mode and mutation testing
+  - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
+- [ ] 13. Custom agent and review
+  - Read the Powers and custom agents documentation, create `.kiro/agents/pipeline-reviewer.md`, run the review on the v4 changes, save findings and fix real ones.
+  - _Requirements: 8_
+- [ ] 14. Demo and video
+  - [ ] 14.1 Tour stops, `?record=1`; **PBT (V4-31, V4-32)**.
+  - [ ] 14.2 README (features, limitations, MARS results, teacher mode, How Kiro was used).
+  - _Requirements: 9_
+- [ ] 15. Final checkpoint
+  - Clean `npm ci`, all checks, final acceptance entry, final report with the `mcp.json` snippet.

@@ -6,11 +6,14 @@ inclusion: always
 Goal: run the small programs a typical intro course assigns (print string, add from memory, compare, summation loop,
 string reverse, Fibonacci array, bubble sort, recursive factorial, quicksort) without edits.
 Checked against real course homework: it uses `mul`, 3-operand `div`, `blez`, `beqz`/`bnez`, `bgt`/`ble`,
-bare-label `lw`/`sw`, `.align 2/3`, `.space`, and ends with syscall 10. Floating point (`l.d`, syscall 3/7) stays out of scope.
+bare-label `lw`/`sw`, `.align 2/3`, `.space`, `l.d`/`mul.d`/syscall 3 and 7, and ends with syscall 10.
+Since v4 the subset also covers the course part of coprocessor 1 and the MARS directives and syscalls students use.
 
 ## Assembler
 - Sections: `.data`, `.text`; `main:` is the entry point (fall back to first `.text` instruction).
-- Directives: `.word`, `.byte`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored).
+- Directives: `.word`, `.half`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored),
+  `.eqv NAME tokens` (textual substitution of later occurrences of NAME, as MARS does).
+  Alignment as in MARS: `.half` 2, `.word` and `.float` 4, `.double` 8; `.align 0` turns it off for the next directive.
 - Comments with `#`. Labels `name:`. Registers by name (`$t0`) and number (`$8`).
 - Addressing: `offset($reg)` and `label($reg)` / `label` for loads and stores.
 - Errors: report line number, column and a short message; never crash on bad input.
@@ -20,10 +23,22 @@ R-type: add, addu, sub, subu, and, or, xor, nor, slt, sltu, sll, srl, sra, jr, m
 MIPS32: mul rd, rs, rt (rd = low 32 bits of the signed product; like MARS it also sets HI and LO)
 I-type: addi, addiu, andi, ori, xori, slti, sltiu, lui, lw, sw, lb, lbu, sb, beq, bne, blez, bgtz, bltz, bgez
 J-type: j, jal
-`syscall` with $v0 = 1 (print int), 4 (print string), 5 (read int, from an input box), 10 (exit), 11 (print char).
+Coprocessor 1 (v4, floating point): FP registers `$f0`..`$f31` (32 bits; a double is an even/odd pair, even = low word)
+and one condition flag (MARS has 8; `c.xx` and `bc1t/bc1f` accept an optional condition code 0..7).
+  lwc1, swc1, ldc1, sdc1 (ldc1/sdc1 need an 8-byte aligned address), mtc1, mfc1, bc1t, bc1f
+  add.s/.d, sub.s/.d, mul.s/.d, div.s/.d, sqrt.s/.d, abs.s/.d, neg.s/.d, mov.s/.d
+  cvt.s.d, cvt.s.w, cvt.d.s, cvt.d.w, cvt.w.s, cvt.w.d (round to nearest even), trunc.w, round.w, ceil.w, floor.w (.s/.d)
+  c.eq, c.lt, c.le (.s/.d); a NaN operand makes the comparison false.
+  Double operations need even register numbers (an odd one is an assembly error).
+`syscall` with $v0 = 1 (print int), 2 (print float, $f12), 3 (print double, $f12/$f13), 4 (print string), 5 (read int),
+6 (read float, to $f0), 7 (read double, to $f0/$f1), 8 (read string: $a0 buffer, $a1 length), 9 (sbrk: $a0 bytes, heap from
+0x10040000, word aligned), 10 (exit), 11 (print char), 12 (read char), 17 (exit with the value of $a0).
+Reads come from the input box one line at a time, as in MARS. Float and double text is the text of Java's
+`Float.toString` / `Double.toString`, as MARS prints it.
 
 ## Pseudo-instructions (expand to real instructions; the pipeline sees the expansion)
-li, la, move, b, blt, bgt, ble, bge, beqz, bnez, nop, and 3-operand `div rd, rs, rt` / `rem rd, rs, rt`
+li, la, move, b, blt, bgt, ble, bge, beqz, bnez, nop, l.s, s.s, l.d, s.d (aliases of lwc1, swc1, ldc1, sdc1, with
+the same label forms as `lw`/`sw`), and 3-operand `div rd, rs, rt` / `rem rd, rs, rt`
 (expand to `div rs, rt` + `mflo rd` / `mfhi rd`; divide by zero is a runtime error naming the line).
 `blt/bgt/ble/bge` also accept an immediate second operand (load it into `$at` first, as MARS does).
 Use `$at` for temporaries exactly as MARS does: `la rd, L` and 32-bit `li` are `lui $at, hi` + `ori rd, $at, lo`.
@@ -35,7 +50,11 @@ For `lw/sw rt, label`, `hi` must be adjusted (+1) when the signed low half is ne
 - add/sub/addi raise an overflow error; addu/subu/addiu wrap modulo 2^32.
 - lb sign-extends, lbu zero-extends.
 - Byte order: little-endian (MARS default); show it in the UI.
-- Branch targets are PC-relative (PC+4 + offset*4); delayed branches are OFF (MARS default).
+- Branch targets are PC-relative (PC+4 + offset*4); delayed branches are OFF by default (MARS default) and are a setting.
+  With "Delayed branching" on, the instruction after a branch or jump (the delay slot) runs before the transfer takes
+  effect, and `jal` stores PC+8 in `$ra`.
+- FP: single results are rounded with `Math.fround`, NaN results are canonical (0x7fc00000, 0x7ff8000000000000);
+  `cvt.w` out of range or NaN gives 0x7fffffff.
 
 ## Pipeline timing model (classic textbook 5-stage, configurable)
 - Stages IF, ID, EX, MEM, WB; one instruction issued per cycle when no hazard.
@@ -50,6 +69,10 @@ For `lw/sw rt, label`, `hi` must be adjusted (+1) when the signed low half is ne
   as registers for hazards.
 - syscall: reads $v0 (and $a0 for services 1, 4, 11) in EX, like an ALU instruction, so `li $v0, n; syscall`
   does not create a ghost when forwarding is on.
+- FP operations are single-cycle in EX (a simplification; say so under Limitations). FP loads follow the load-use rule,
+  `c.xx` writes the condition flag, `bc1t`/`bc1f` read it in ID like a branch. FP registers and the flag are tracked as
+  registers for hazards (ids 34..65 and 66).
+- With delayed branching on, a taken branch or jump flushes one instruction fewer (0 when decided in ID, 2 in MEM).
 - Every stall/flush records a Hazard {kind, producerLine, consumerLine, register, cyclesLost, wouldForwardingFix}.
 
 Invariant: for any program, final registers and memory are identical with forwarding on and off,
