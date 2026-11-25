@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { parseInputLines } from '../ui/parseInput';
 import { isValidEntries, type PredictorConfig } from '../core/pipeline/predictor';
 import { analyse, exitCode, formatErrors, formatText, type BranchResolution } from './report';
+import { grade } from './grade';
 const USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]';
 interface Args {
   file: string;
@@ -74,6 +75,15 @@ export function inputLines(text: string): string[] {
   return lines;
 }
 export function main(argv: readonly string[]): number {
+  // v4 R6: teacher mode. A file named "grade" can still be run as ./grade.
+  if (argv[0] === 'grade') {
+    try {
+      return grade(argv.slice(1));
+    } catch (e) {
+      process.stderr.write(`Internal error while grading: ${e instanceof Error ? e.message : 'unknown'}\n`);
+      return 2;
+    }
+  }
   const args = parseArgs(argv);
   if (typeof args === 'string') {
     process.stderr.write(`${args}\n${USAGE}\n`);

@@ -1,0 +1,11 @@
+{
+  "title": "Homework 1: sum of n integers",
+  "forwarding": true,
+  "branch": "ID",
+  "cycleLimit": 400,
+  "cases": [
+    { "name": "three numbers", "input": ["3", "4", "-5", "10"], "expected": "9\n", "cycleLimit": 100 },
+    { "name": "no numbers", "input": ["0"], "expected": "0\n" },
+    { "name": "large values", "input": ["2", "2147483647", "1"], "expected": "-2147483648\n" }
+  ]
+}

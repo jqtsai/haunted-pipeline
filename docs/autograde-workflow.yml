@@ -1,0 +1,41 @@
+# GitHub Actions template for course autograding with Haunted Pipeline teacher mode (v4 R6.7).
+#
+# Copy this file to .github/workflows/autograde.yml in a course or student repository that contains:
+#   pack/assignment.json      the assignment (see docs/teacher-mode.md in the Haunted Pipeline repository)
+#   submissions/*.s, *.asm    the programs to grade
+# It downloads nothing at run time except the Haunted Pipeline repository itself (for the bundled CLI,
+# which needs only Node.js). Pin HP_REF to a tag or commit you have reviewed.
+name: Autograde MIPS submissions
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  HP_REPO: <owner>/haunted-pipeline   # replace with the repository that hosts Haunted Pipeline
+  HP_REF: main                        # replace with a reviewed tag or commit SHA
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.HP_REPO }}
+          ref: ${{ env.HP_REF }}
+          path: .haunted-pipeline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Exit code 0: every case of every submission passed. 1: something failed. 2: the pack is wrong.
+      - name: Grade
+        run: node .haunted-pipeline/bin/haunted-pipeline.mjs grade pack submissions --md --out report.md
+      - name: Show the report on the run page
+        if: always()
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grade-report
+          path: report.md

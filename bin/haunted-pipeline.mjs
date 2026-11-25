@@ -3,7 +3,7 @@
 import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);
 
 // src/cli/main.ts
-import { readFileSync } from "node:fs";
+import { readFileSync as readFileSync2 } from "node:fs";
 
 // src/ui/i18n/en.ts
 var en = {
@@ -3748,6 +3748,235 @@ function formatErrors(r, file) {
   return [];
 }
 
+// src/cli/grade.ts
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+// src/teacher/grade.ts
+function normalizeOutput(text) {
+  const lines2 = text.replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/[ \t]+$/, ""));
+  while (lines2.length > 0 && lines2[lines2.length - 1] === "") lines2.pop();
+  return lines2;
+}
+function compareOutput(expected, actual) {
+  const e = normalizeOutput(expected);
+  const a = normalizeOutput(actual);
+  const n = Math.max(e.length, a.length);
+  for (let i = 0; i < n; i++) {
+    if (e[i] !== a[i]) return { equal: false, line: i + 1, expected: e[i] ?? null, actual: a[i] ?? null };
+  }
+  return { equal: true };
+}
+var show = (s) => s === null ? "(no line)" : JSON.stringify(s.length > 60 ? `${s.slice(0, 60)}...` : s);
+function gradeCase(source2, pack, c) {
+  const cycleLimit = c.cycleLimit ?? pack.cycleLimit;
+  const r = analyse(source2, { input: c.input, forwarding: pack.forwarding, branch: pack.branch });
+  const cycles = r.totals?.cycles ?? null;
+  const base = { name: c.name, cycles, cycleLimit };
+  if (r.outcome === "assembly-error") {
+    const e = r.errors[0];
+    return { ...base, pass: false, reason: "assembly-error", detail: `Assembly error at line ${e.line}, column ${e.column}: ${e.message}${r.errors.length > 1 ? ` (and ${r.errors.length - 1} more)` : ""}` };
+  }
+  if (r.outcome === "input") return { ...base, pass: false, reason: "missing-input", detail: r.runtimeError?.message ?? "The program asked for more input than the case gives." };
+  if (r.outcome === "limit") return { ...base, pass: false, reason: "step-limit", detail: r.runtimeError?.message ?? "Step limit reached." };
+  if (r.outcome === "error") return { ...base, pass: false, reason: "runtime-error", detail: `Runtime error: ${r.runtimeError?.message ?? "unknown"}` };
+  const cmp = compareOutput(c.expected, r.console);
+  if (!cmp.equal) {
+    return { ...base, pass: false, reason: "wrong-output", detail: `Wrong output at line ${cmp.line}: expected ${show(cmp.expected)}, got ${show(cmp.actual)}` };
+  }
+  if (cycleLimit !== null && cycles !== null && cycles > cycleLimit) {
+    return { ...base, pass: false, reason: "cycle-limit", detail: `Correct output, but ${cycles} cycles is over the limit of ${cycleLimit}` };
+  }
+  return { ...base, pass: true, reason: "pass", detail: cycleLimit === null ? `Correct output, ${cycles} cycles` : `Correct output, ${cycles} cycles (limit ${cycleLimit})` };
+}
+function gradeSubmission(file, source2, pack) {
+  const cases = pack.cases.map((c) => gradeCase(source2, pack, c));
+  const passed = cases.filter((c) => c.pass).length;
+  return { file, passed, total: cases.length, score: cases.length === 0 ? 0 : passed / cases.length, cases };
+}
+function gradeAll(pack, files) {
+  const submissions = [...files].sort((a, b) => a.file < b.file ? -1 : a.file > b.file ? 1 : 0).map((f) => gradeSubmission(f.file, f.source, pack));
+  return {
+    title: pack.title,
+    settings: { forwarding: pack.forwarding, branch: pack.branch, cycleLimit: pack.cycleLimit },
+    submissions,
+    allPassed: submissions.length > 0 && submissions.every((s) => s.passed === s.total)
+  };
+}
+
+// src/teacher/pack.ts
+var PackError = class extends Error {
+  constructor(path, message) {
+    super(message);
+    this.path = path;
+  }
+  path;
+};
+var isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var describe2 = (v) => v === null ? "null" : Array.isArray(v) ? "an array" : typeof v === "object" ? "an object" : `a ${typeof v}`;
+function limit(v, path) {
+  if (v === void 0 || v === null) return null;
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 1) throw new PackError(path, `must be a positive whole number of cycles, found ${describe2(v)}${typeof v === "number" ? ` ${v}` : ""}`);
+  return v;
+}
+function lines(v, path) {
+  if (v === void 0 || v === null) return [];
+  if (typeof v === "string") {
+    const out = v.split(/\r\n|\n|\r/);
+    if (out.length > 0 && out[out.length - 1] === "") out.pop();
+    return out;
+  }
+  if (Array.isArray(v)) {
+    return v.map((x, i) => {
+      if (typeof x === "string") return x;
+      if (typeof x === "number" && Number.isFinite(x)) return String(x);
+      throw new PackError(`${path}[${i}]`, `must be a string or a number, found ${describe2(x)}`);
+    });
+  }
+  throw new PackError(path, `must be an array of input lines or a string, found ${describe2(v)}`);
+}
+var field = (k) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : JSON.stringify(k);
+var KNOWN = /* @__PURE__ */ new Set(["title", "forwarding", "branch", "cycleLimit", "cases"]);
+var KNOWN_CASE = /* @__PURE__ */ new Set(["name", "input", "expected", "cycleLimit"]);
+function parsePack(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    return { ok: false, path: "(file)", message: `assignment.json is not valid JSON: ${e instanceof Error ? e.message : "parse error"}` };
+  }
+  return validatePack(data);
+}
+function validatePack(data) {
+  try {
+    if (!isObject(data)) throw new PackError("(top level)", `must be an object, found ${describe2(data)}`);
+    for (const k of Object.keys(data)) if (!KNOWN.has(k)) throw new PackError(field(k), `is not a known field (title, forwarding, branch, cycleLimit, cases)`);
+    if (typeof data["title"] !== "string" || data["title"].trim() === "") throw new PackError("title", "must be a non-empty string");
+    const forwarding = data["forwarding"] ?? true;
+    if (typeof forwarding !== "boolean") throw new PackError("forwarding", `must be true or false, found ${describe2(forwarding)}`);
+    const branch = data["branch"] ?? "ID";
+    if (branch !== "ID" && branch !== "MEM") throw new PackError("branch", `must be "ID" or "MEM", found ${JSON.stringify(branch)}`);
+    const cycleLimit = limit(data["cycleLimit"], "cycleLimit");
+    const cases = data["cases"];
+    if (!Array.isArray(cases) || cases.length === 0) throw new PackError("cases", "must be a non-empty array");
+    const names = /* @__PURE__ */ new Set();
+    const parsed = cases.map((c, i) => {
+      const at = `cases[${i}]`;
+      if (!isObject(c)) throw new PackError(at, `must be an object, found ${describe2(c)}`);
+      for (const k of Object.keys(c)) if (!KNOWN_CASE.has(k)) throw new PackError(`${at}.${field(k)}`, "is not a known field (name, input, expected, cycleLimit)");
+      if (typeof c["name"] !== "string" || c["name"].trim() === "") throw new PackError(`${at}.name`, "must be a non-empty string");
+      if (names.has(c["name"])) throw new PackError(`${at}.name`, `repeats the case name ${JSON.stringify(c["name"])}`);
+      names.add(c["name"]);
+      if (typeof c["expected"] !== "string") throw new PackError(`${at}.expected`, `must be a string (the expected console output), found ${describe2(c["expected"])}`);
+      return { name: c["name"], input: lines(c["input"], `${at}.input`), expected: c["expected"], cycleLimit: limit(c["cycleLimit"], `${at}.cycleLimit`) };
+    });
+    return { ok: true, pack: { title: data["title"], forwarding, branch, cycleLimit, cases: parsed } };
+  } catch (e) {
+    if (e instanceof PackError) return { ok: false, path: e.path, message: `${e.path} ${e.message}` };
+    return { ok: false, path: "(top level)", message: "assignment.json could not be read" };
+  }
+}
+
+// src/teacher/report.ts
+var pct = (x) => `${Math.round(x * 100)}%`;
+function formatJson(r) {
+  return `${JSON.stringify(r, null, 2)}
+`;
+}
+function formatText2(r) {
+  const out = [`${r.title}`, `Settings: forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}${r.settings.cycleLimit === null ? "" : `, cycle limit ${r.settings.cycleLimit}`}`, ""];
+  if (r.submissions.length === 0) out.push("No .s or .asm files found.");
+  for (const s of r.submissions) {
+    out.push(`${s.file}: ${s.passed}/${s.total} (${pct(s.score)})`);
+    for (const c of s.cases) out.push(`  ${c.pass ? "PASS" : "FAIL"} ${c.name}: ${c.detail}`);
+  }
+  out.push("", `${r.submissions.filter((s) => s.passed === s.total).length} of ${r.submissions.length} submissions passed every case.`);
+  return `${out.join("\n")}
+`;
+}
+var cell = (s) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+function formatMarkdown(r) {
+  const out = [
+    `# ${cell(r.title)}`,
+    "",
+    `Forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}${r.settings.cycleLimit === null ? "" : `, cycle limit ${r.settings.cycleLimit}`}. Graded by Haunted Pipeline.`,
+    "",
+    "| Submission | Score | Passed |",
+    "|---|---|---|",
+    ...r.submissions.map((s) => `| ${cell(s.file)} | ${pct(s.score)} | ${s.passed}/${s.total} |`),
+    ""
+  ];
+  for (const s of r.submissions) {
+    out.push(`## ${cell(s.file)}`, "", "| Case | Result | Cycles | Detail |", "|---|---|---|---|");
+    for (const c of s.cases) out.push(`| ${cell(c.name)} | ${c.pass ? "pass" : `**fail** (${c.reason})`} | ${c.cycles ?? "\u2013"} | ${cell(c.detail)} |`);
+    out.push("");
+  }
+  if (r.submissions.length === 0) out.push("No .s or .asm files found.", "");
+  return out.join("\n");
+}
+
+// src/cli/grade.ts
+var GRADE_USAGE = "Usage: haunted-pipeline grade <pack-folder> <submissions-dir> [--json|--md] [--out report-file]";
+var fail3 = (message) => {
+  process.stderr.write(`${message}
+${GRADE_USAGE}
+`);
+  return 2;
+};
+function grade(argv) {
+  const positional = [];
+  let format2 = "text";
+  let out = null;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--json") format2 = "json";
+    else if (a === "--md") format2 = "md";
+    else if (a === "--out") {
+      const v = argv[++i];
+      if (v === void 0) return fail3("--out needs a file name.");
+      out = v;
+    } else if (a.startsWith("--")) return fail3(`Unknown option ${a}.`);
+    else positional.push(a);
+  }
+  if (positional.length !== 2) return fail3("grade needs a pack folder and a submissions directory.");
+  const [packDir, subDir] = positional;
+  const packFile = join(packDir, "assignment.json");
+  let packText;
+  try {
+    packText = readFileSync(packFile, "utf8");
+  } catch {
+    return fail3(`Cannot read ${packFile}: the pack folder must contain assignment.json.`);
+  }
+  const parsed = parsePack(packText);
+  if (!parsed.ok) return fail3(`${packFile}: ${parsed.message}`);
+  let names;
+  try {
+    if (!statSync(subDir).isDirectory()) return fail3(`${subDir} is not a directory.`);
+    names = readdirSync(subDir).filter((f) => /\.(s|asm)$/i.test(f) && statSync(join(subDir, f)).isFile());
+  } catch {
+    return fail3(`Cannot read the submissions directory ${subDir}.`);
+  }
+  const files = [];
+  for (const file of names) {
+    try {
+      files.push({ file, source: readFileSync(join(subDir, file), "utf8") });
+    } catch {
+      files.push({ file, source: "" });
+    }
+  }
+  const report = gradeAll(parsed.pack, files);
+  const text = format2 === "json" ? formatJson(report) : format2 === "md" ? formatMarkdown(report) : formatText2(report);
+  process.stdout.write(text);
+  if (out !== null) {
+    try {
+      writeFileSync(out, text);
+    } catch {
+      return fail3(`Cannot write ${out}.`);
+    }
+  }
+  return report.allPassed ? 0 : 1;
+}
+
 // src/cli/main.ts
 var USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]';
 function parseArgs(argv) {
@@ -3798,11 +4027,20 @@ function parseArgs(argv) {
   return file === null ? "No input file." : { file, input, forwarding, branch, json, delayed, inputFile, predictor };
 }
 function inputLines(text) {
-  const lines = text.split(/\r\n|\n|\r/);
-  if (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
-  return lines;
+  const lines2 = text.split(/\r\n|\n|\r/);
+  if (lines2.length > 0 && lines2[lines2.length - 1] === "") lines2.pop();
+  return lines2;
 }
 function main(argv) {
+  if (argv[0] === "grade") {
+    try {
+      return grade(argv.slice(1));
+    } catch (e) {
+      process.stderr.write(`Internal error while grading: ${e instanceof Error ? e.message : "unknown"}
+`);
+      return 2;
+    }
+  }
   const args = parseArgs(argv);
   if (typeof args === "string") {
     process.stderr.write(`${args}
@@ -3812,7 +4050,7 @@ ${USAGE}
   }
   let source2;
   try {
-    source2 = readFileSync(args.file, "utf8");
+    source2 = readFileSync2(args.file, "utf8");
   } catch (e) {
     process.stderr.write(`Cannot read ${args.file}: ${e instanceof Error ? e.message : "unknown error"}
 `);
@@ -3821,7 +4059,7 @@ ${USAGE}
   let input = args.input;
   if (args.inputFile !== null) {
     try {
-      input = [...args.input, ...inputLines(readFileSync(args.inputFile, "utf8"))];
+      input = [...args.input, ...inputLines(readFileSync2(args.inputFile, "utf8"))];
     } catch (e) {
       process.stderr.write(`Cannot read ${args.inputFile}: ${e instanceof Error ? e.message : "unknown error"}
 `);

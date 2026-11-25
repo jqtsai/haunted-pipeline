@@ -43,9 +43,9 @@ Conventions for every task:
   - _Requirements: 5_
 - [x] 9. Checkpoint: cache and prediction
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
-- [ ] 10. Teacher mode
-  - [ ] 10.1 `src/teacher/*`, `grade` subcommand, bundle; **PBT (V4-28 to V4-30)**.
-  - [ ] 10.2 Example pack, sample submissions, `docs/autograde-workflow.yml`.
+- [x] 10. Teacher mode
+  - [x] 10.1 `src/teacher/*`, `grade` subcommand, bundle; **PBT (V4-28 to V4-30)**.
+  - [x] 10.2 Example pack, sample submissions, `docs/autograde-workflow.yml`.
   - _Requirements: 6_
 - [ ] 11. Mutation testing
   - [ ] 11.1 Stryker config, `npm run mutate`, first run.
