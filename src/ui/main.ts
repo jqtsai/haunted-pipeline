@@ -38,7 +38,7 @@ async function initialProgram(): Promise<{ source: string; hint: string }> {
 }
 /** Panels whose contents are built by script. Replaced by an empty clone on a language change, which also drops their listeners. */
 const MOUNTS = ['examples-mount', 'tour-mount', 'lang-mount', 'files-mount', 'share-mount', 'editor-mount', 'errors-mount', 'controls-mount',
-  'registers-mount', 'memory-mount', 'console-mount', 'totals-mount', 'timetravel-mount', 'timeline-mount', 'hazards-mount', 'challenges-mount'];
+  'registers-mount', 'fpregisters-mount', 'memory-mount', 'console-mount', 'totals-mount', 'timetravel-mount', 'timeline-mount', 'hazards-mount', 'challenges-mount'];
 function freshMounts(): void {
   for (const id of MOUNTS) {
     const old = byId(id);

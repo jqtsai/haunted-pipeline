@@ -70,3 +70,25 @@ test('time travel: no serious or critical axe violations at an earlier cycle (En
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await noHScroll(page)).toBe(true);
 });
+
+test('floating point: the matrix program runs in the page and the FP panel shows hex, float and double', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('tests/fixtures/matrix-fp.s', 'utf8');
+  await page.goto('./');
+  await page.locator('textarea').first().fill(src);
+  await page.locator('#syscall-input').fill('1 1 1 0.1 0.2 3');
+  await page.locator('#syscall-input').press('Enter');
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('#console-output')).toContainText('0.7000000000000001');
+  const panel = page.locator('#fpregisters-mount');
+  await expect(panel.locator('tr', { hasText: '$f12' }).first()).toContainText('0.7000000000000001');
+  await expect(panel).toContainText('Condition flags');
+  expect(await serious(page)).toEqual([]);
+  await page.locator('#lang-select').selectOption('zh-TW');
+  await expect(page.locator('#h-fpregisters')).toHaveText('浮點暫存器');
+  await page.locator('#syscall-input').fill('2.5');
+  await expect(page.locator('#syscall-input')).toHaveValue('2.5');
+  expect(await serious(page)).toEqual([]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await noHScroll(page)).toBe(true);
+});

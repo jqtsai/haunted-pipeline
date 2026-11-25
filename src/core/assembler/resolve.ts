@@ -96,6 +96,10 @@ export function resolve(input: ResolveInput): ResolveResult {
     if (t.rt !== undefined) instr.rt = t.rt;
     if (t.imm !== undefined) instr.imm = t.imm;
     if (t.shamt !== undefined) instr.shamt = t.shamt;
+    if (t.fd !== undefined) instr.fd = t.fd;
+    if (t.fs !== undefined) instr.fs = t.fs;
+    if (t.ft !== undefined) instr.ft = t.ft;
+    if (t.cc !== undefined) instr.cc = t.cc;
     if (t.fromPseudo !== undefined) instr.fromPseudo = t.fromPseudo;
 
     if (t.ref !== undefined) {

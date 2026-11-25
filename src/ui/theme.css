@@ -146,6 +146,7 @@ a {
     'editor registers'
     'editor memory'
     'console totals'
+    'fpregisters fpregisters'
     'timetravel timetravel'
     'timeline timeline'
     'hazards hazards'
@@ -168,6 +169,7 @@ a {
 .panel-totals { grid-area: totals; }
 .panel-timeline { grid-area: timeline; }
 .panel-timetravel { grid-area: timetravel; }
+.panel-fpregisters { grid-area: fpregisters; }
 .panel-hazards { grid-area: hazards; }
 .panel-challenges { grid-area: challenges; }
 
@@ -175,7 +177,7 @@ a {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'memory' 'totals' 'timetravel' 'timeline' 'hazards' 'challenges';
+    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'fpregisters' 'memory' 'totals' 'timetravel' 'timeline' 'hazards' 'challenges';
   }
 }
 

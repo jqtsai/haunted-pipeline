@@ -9,15 +9,16 @@
 //
 // Operands may be separated by commas or, as MARS also accepts, by whitespace alone.
 
-import { parseRegister, type Reg } from '../isa';
+import { parseFpRegister, parseRegister, type Reg } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
-import { FP_MESSAGE, firstFpToken } from './fp';
 import { lexLine, splitLines, type Token } from './lexer';
 
 export type MemOffset = { kind: 'imm'; value: number } | { kind: 'label'; name: string } | null;
 
 export type Operand =
   | { kind: 'reg'; reg: Reg; tok: Token }
+  /** v4: an FP register $f0..$f31, by number. */
+  | { kind: 'freg'; reg: number; tok: Token }
   | { kind: 'imm'; value: number; tok: Token }
   | { kind: 'label'; name: string; tok: Token }
   | { kind: 'mem'; base: Reg; offset: MemOffset; tok: Token };
@@ -99,8 +100,11 @@ function parseOperand(tokens: readonly Token[], i: number, lineNo: number): { op
   const t = tokens[i]!;
   const next = tokens[i + 1];
   switch (t.kind) {
-    case 'register':
+    case 'register': {
+      const f = parseFpRegister(t.text);
+      if (f !== undefined) return { op: { kind: 'freg', reg: f, tok: t }, next: i + 1 };
       return { op: { kind: 'reg', reg: parseRegisterToken(t), tok: t }, next: i + 1 };
+    }
     case 'number': {
       if (next?.kind === 'lparen') {
         const { base, next: after } = parseBase(tokens, i + 1, lineNo);
@@ -169,9 +173,6 @@ function parseLine(text: string, lineNo: number, out: Statement[]): void {
     out.push({ kind: 'label', name: t.text, line: lineNo, column: t.column });
     i += 2;
   }
-  // One error per floating-point line, before any "unknown register" or syntax error (v2 R3).
-  const fp = firstFpToken(tokens, i);
-  if (fp !== undefined) fail(fp, lineNo, fp.column, FP_MESSAGE);
   const bad = tokens.find((t) => t.kind === 'error');
   if (bad !== undefined) fail(bad, lineNo, bad.column, bad.message ?? 'Invalid token');
   const head = tokens[i];

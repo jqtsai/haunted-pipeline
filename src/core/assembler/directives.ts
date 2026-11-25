@@ -2,7 +2,8 @@
 //
 // mips-subset.md, "Assembler":
 //   - Sections: `.data`, `.text`.
-//   - Directives: `.word`, `.byte`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored).
+//   - Directives: `.word`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored).
+//   - Alignment as in MARS: `.word` and `.float` 4, `.double` 8; `.align 0` turns it off for the next directive.
 // mips-subset.md, "Semantics": Byte order: little-endian (MARS default).
 //
 // MARS conventions followed here:
@@ -12,6 +13,7 @@
 //   - Strings are stored as UTF-8 bytes (ASCII programs are unaffected).
 
 import { fits32 } from '../isa';
+import { doubleToRawPair, singleToRawBits } from '../cpu/fpu';
 import { asmError, quote, type AsmError } from './errors';
 import type { Token } from './lexer';
 import type { DirectiveStatement, InstrStatement, LabelStatement, Statement } from './parser';
@@ -154,6 +156,24 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         }
         break;
       }
+      case '.float':
+      case '.double': {
+        requireArgs(d, 1, Infinity);
+        const isDouble = d.name === '.double';
+        if (autoAlign) data.alignTo(isDouble ? 3 : 2, d);
+        placePending();
+        for (const a of d.args) {
+          const v = numberArg(a, `${d.name} value`);
+          if (isDouble) {
+            const p = doubleToRawPair(v);
+            data.pushWord(p.lo, a);
+            data.pushWord(p.hi, a);
+          } else {
+            data.pushWord(singleToRawBits(Math.fround(v)), a);
+          }
+        }
+        break;
+      }
       case '.byte': {
         requireArgs(d, 1, Infinity);
         placePending();
@@ -230,7 +250,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         continue; // accepted, ignored
       }
       if (section === 'text') {
-        const known = ['.word', '.byte', '.ascii', '.asciiz', '.space', '.align'].includes(s.name);
+        const known = ['.word', '.byte', '.float', '.double', '.ascii', '.asciiz', '.space', '.align'].includes(s.name);
         err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
       }
       dataDirective(s);

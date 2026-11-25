@@ -8,7 +8,7 @@ export function assembleOk(src: string): Program {
 }
 
 /** Assembles and runs to a stop. */
-export function runSource(src: string, opts: { input?: number[]; stepLimit?: number } = {}): Machine {
+export function runSource(src: string, opts: { input?: (number | string)[]; stepLimit?: number } = {}): Machine {
   const m = new Machine(assembleOk(src), opts);
   m.run();
   return m;
@@ -18,6 +18,8 @@ export function runSource(src: string, opts: { input?: number[]; stepLimit?: num
 export function machineState(m: Machine) {
   return {
     regs: m.registers.values(),
+    fp: m.fpRegisters.values(),
+    fpFlags: m.fpRegisters.flags,
     pc: m.registers.pc,
     memory: m.memory.entries(),
     console: m.consoleText,

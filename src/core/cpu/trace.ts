@@ -29,7 +29,8 @@ export interface TraceEntry {
   taken: boolean;
 }
 
-const ID_READERS: ReadonlySet<Op> = new Set<Op>(['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'jr']);
+// v4: bc1t/bc1f read the condition flag in ID like a branch (mips-subset.md, pipeline timing model).
+const ID_READERS: ReadonlySet<Op> = new Set<Op>(['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'jr', 'bc1t', 'bc1f']);
 
 export function readStageOf(op: Op): 'EX' | 'ID' {
   return ID_READERS.has(op) ? 'ID' : 'EX';
@@ -37,9 +38,9 @@ export function readStageOf(op: Op): 'EX' | 'ID' {
 
 export function kindOf(op: Op): Kind {
   switch (op) {
-    case 'lw': case 'lb': case 'lbu': return 'load';
-    case 'sw': case 'sb': return 'store';
-    case 'beq': case 'bne': case 'blez': case 'bgtz': case 'bltz': case 'bgez': return 'branch';
+    case 'lw': case 'lb': case 'lbu': case 'lwc1': case 'ldc1': return 'load';
+    case 'sw': case 'sb': case 'swc1': case 'sdc1': return 'store';
+    case 'beq': case 'bne': case 'blez': case 'bgtz': case 'bltz': case 'bgez': case 'bc1t': case 'bc1f': return 'branch';
     case 'j': case 'jal': return 'jump';
     case 'jr': return 'jr';
     case 'syscall': return 'syscall';

@@ -14,6 +14,7 @@
 // Why the trace: a purely static check cannot know the context after a taken branch, so every
 // suggestion is confirmed on the real dynamic stream: the window around the load is scheduled
 // before and after the move and the move must save at least 1 cycle and never cost one.
+import { fpAccess, fpMemRole } from '../fpAccess';
 import type { Program } from '../assembler';
 import type { TraceEntry } from '../cpu/trace';
 import { A0, HI, LO, RA, V0, type Instr, type Reg } from '../isa';
@@ -64,6 +65,10 @@ export function staticAccess(i: Instr): Access {
     case 'jal': return { reads: [], writes: [RA], mem: null, barrier: true };
     case 'jr': return { reads: regs(rs), writes: [], mem: null, barrier: true };
     case 'syscall': return { reads: [V0, A0], writes: regs(V0), mem: null, barrier: true };
+    default: {
+      // v4: coprocessor 1. The same static access lists the CPU records in the trace (fpExecute.ts).
+      return { ...fpAccess(i), mem: fpMemRole(i.op), barrier: i.op === 'bc1t' || i.op === 'bc1f' };
+    }
   }
 }
 

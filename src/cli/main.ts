@@ -2,19 +2,19 @@
 //   node bin/haunted-pipeline.mjs file.s [--input "1 2 3"] [--no-forwarding] [--branch MEM] [--json]
 // Exit code 0 on normal exit, 1 on any assembly or runtime error, missing file or bad option.
 import { readFileSync } from 'node:fs';
-import { parseIntegers } from '../ui/parseInput';
+import { parseInputLines } from '../ui/parseInput';
 import { analyse, exitCode, formatErrors, formatText, type BranchResolution } from './report';
 const USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--no-forwarding] [--branch ID|MEM] [--json]';
 interface Args {
   file: string;
-  input: number[];
+  input: string[];
   forwarding: boolean;
   branch: BranchResolution;
   json: boolean;
 }
 export function parseArgs(argv: readonly string[]): Args | string {
   let file: string | null = null;
-  let input: number[] = [];
+  let input: string[] = [];
   let forwarding = true;
   let branch: BranchResolution = 'ID';
   let json = false;
@@ -26,7 +26,7 @@ export function parseArgs(argv: readonly string[]): Args | string {
       const v = argv[++i];
       if (v === undefined) return `${a} needs a value.`;
       if (a === '--input') {
-        const p = parseIntegers(v);
+        const p = parseInputLines(v);
         if (!p.ok) return `--input: ${p.message}`;
         input = p.values;
       } else {

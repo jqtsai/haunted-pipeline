@@ -83,7 +83,7 @@ var en = {
   "status.assembled": "Assembled {count}. Press Step or Run.",
   "status.runningSoFar": "Running\u2026 {n} so far.",
   "status.paused": "Paused after {n}. Next: line {line}.",
-  "status.awaiting": "Waiting for input: type an integer for syscall 5.",
+  "status.awaiting": "Waiting for input: type a value for the read syscall (5 integer, 6 float, 7 double).",
   "status.exited": "Program exited after {n}.",
   "status.runtimeError": "{error} (after {n}).",
   "status.running": "Running.",
@@ -121,13 +121,14 @@ var en = {
   "tot.note": "With forwarding {state}, {scope}. Totals = instructions + 4 + stall and flush cycles.",
   "tot.diff": "Difference: {cycles} ({off} without forwarding, {on} with).",
   // ---- input box ----
-  "input.label": "Input for syscall 5",
+  "input.label": "Input for syscalls 5, 6, 7",
   "input.submit": "Submit",
-  "input.helpWaiting": "The program is waiting for an integer (syscall 5). Several values can be typed at once, separated by spaces.",
-  "input.helpQueued": "{values} queued for syscall 5.",
-  "input.helpIdle": "Values typed here are read by syscall 5. You can queue them before running.",
-  "input.empty": "Type a whole number, for example 42 or -7.",
+  "input.helpWaiting": "The program is waiting for input. Each value is one line, read by syscall 5 (integer), 6 (float) or 7 (double). Several values can be typed at once, separated by spaces.",
+  "input.helpQueued": "{values} queued for the read syscalls.",
+  "input.helpIdle": "Values typed here are read one per line by syscalls 5, 6 and 7. You can queue them before running.",
+  "input.empty": "Type a number, for example 42, -7 or 2.5.",
   "input.notInteger": '"{text}" is not a whole number.',
+  "input.notNumber": '"{text}" is not a number.',
   "input.range": "{text} does not fit in 32 bits (use -2147483648 to 2147483647).",
   // ---- console, registers, memory ----
   "console.label": "Program output",
@@ -155,7 +156,7 @@ var en = {
   "tl.next": "Next rows \u25B6",
   "tl.export": "Export page as SVG",
   "tl.note1": "Classic 5-stage pipeline. Registers are written in the first half of WB and read in the second half of ID. ",
-  "tl.noteStrong": "mult, div and mul take 1 cycle in EX in this model",
+  "tl.noteStrong": "mult, div, mul and floating-point operations take 1 cycle in EX in this model",
   "tl.note2": " (a simplification; real hardware takes longer).",
   "tl.emptyRun": "Run or step the program to see the pipeline.",
   "tl.emptyNone": "No instructions have run yet. Press Step or Run.",
@@ -310,7 +311,16 @@ var en = {
   "tt.bubble": "empty",
   "tt.line": "line {line}",
   "tt.announce": "Cycle {n} of {total}. {retired} instructions finished.",
-  "tt.hidden": "{n} later ghosts are hidden until their cycle."
+  "tt.hidden": "{n} later ghosts are hidden until their cycle.",
+  // ---- v4: floating point ----
+  "h.fpregisters": "Floating-point registers",
+  "fpr.caption": 'Coprocessor 1 after the last executed instruction: raw bits, the value as a float, and for even registers the even/odd pair as a double (low word in the even register). "\u25CF changed" marks registers it wrote.',
+  "fpr.register": "Register",
+  "fpr.hex": "Hex",
+  "fpr.float": "Float",
+  "fpr.double": "Double (pair)",
+  "fpr.highWord": "high word of {reg}",
+  "fpr.flags": "Condition flags (0 to 7): {flags}"
 };
 
 // src/ui/i18n/zhTW.ts
@@ -391,7 +401,7 @@ var zhTW = {
   "status.assembled": "\u5DF2\u7D44\u8B6F {count}\u3002\u8ACB\u6309\u55AE\u6B65\u6216\u57F7\u884C\u3002",
   "status.runningSoFar": "\u57F7\u884C\u4E2D\u2026 \u76EE\u524D\u5DF2\u57F7\u884C {n}\u3002",
   "status.paused": "\u5DF2\u5728\u57F7\u884C {n}\u5F8C\u66AB\u505C\u3002\u4E0B\u4E00\u884C\uFF1A\u7B2C {line} \u884C\u3002",
-  "status.awaiting": "\u7B49\u5F85\u8F38\u5165\uFF1A\u8ACB\u70BA syscall 5 \u8F38\u5165\u4E00\u500B\u6574\u6578\u3002",
+  "status.awaiting": "\u7B49\u5F85\u8F38\u5165\uFF1A\u8ACB\u70BA\u8B80\u53D6 syscall \u8F38\u5165\u4E00\u500B\u503C\uFF085 \u6574\u6578\u30016 \u55AE\u7CBE\u5EA6\u30017 \u96D9\u7CBE\u5EA6\uFF09\u3002",
   "status.exited": "\u7A0B\u5F0F\u5728\u57F7\u884C {n}\u5F8C\u7D50\u675F\u3002",
   "status.runtimeError": "{error}\uFF08\u57F7\u884C {n}\u5F8C\uFF09\u3002",
   "status.running": "\u57F7\u884C\u4E2D\u3002",
@@ -429,13 +439,14 @@ var zhTW = {
   "tot.note": "\u8F49\u9001{state}\uFF0C{scope}\u3002\u7E3D\u8A08 = \u6307\u4EE4\u6578 + 4 + \u505C\u9813\u8207\u6E05\u9664\u9031\u671F\u3002",
   "tot.diff": "\u5DEE\u7570\uFF1A{cycles}\uFF08\u4E0D\u8F49\u9001 {off}\uFF0C\u8F49\u9001 {on}\uFF09\u3002",
   // ---- 輸入框 ----
-  "input.label": "syscall 5 \u7684\u8F38\u5165",
+  "input.label": "syscall 5\u30016\u30017 \u7684\u8F38\u5165",
   "input.submit": "\u9001\u51FA",
-  "input.helpWaiting": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u4E00\u500B\u6574\u6578\uFF08syscall 5\uFF09\u3002\u53EF\u4EE5\u4E00\u6B21\u8F38\u5165\u591A\u500B\u503C\uFF0C\u4EE5\u7A7A\u683C\u5206\u9694\u3002",
-  "input.helpQueued": "\u5DF2\u70BA syscall 5 \u6392\u5165 {values}\u3002",
-  "input.helpIdle": "\u5728\u9019\u88E1\u8F38\u5165\u7684\u503C\u6703\u7531 syscall 5 \u8B80\u53D6\u3002\u53EF\u4EE5\u5728\u57F7\u884C\u524D\u5148\u6392\u5165\u3002",
-  "input.empty": "\u8ACB\u8F38\u5165\u6574\u6578\uFF0C\u4F8B\u5982 42 \u6216 -7\u3002",
+  "input.helpWaiting": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u8F38\u5165\u3002\u6BCF\u500B\u503C\u662F\u4E00\u884C\uFF0C\u7531 syscall 5\uFF08\u6574\u6578\uFF09\u30016\uFF08\u55AE\u7CBE\u5EA6\uFF09\u6216 7\uFF08\u96D9\u7CBE\u5EA6\uFF09\u8B80\u53D6\u3002\u53EF\u4EE5\u4E00\u6B21\u8F38\u5165\u591A\u500B\u503C\uFF0C\u4EE5\u7A7A\u683C\u5206\u9694\u3002",
+  "input.helpQueued": "\u5DF2\u70BA\u8B80\u53D6 syscall \u6392\u5165 {values}\u3002",
+  "input.helpIdle": "\u5728\u9019\u88E1\u8F38\u5165\u7684\u503C\u6703\u7531 syscall 5\u30016\u30017 \u9010\u884C\u8B80\u53D6\u3002\u53EF\u4EE5\u5728\u57F7\u884C\u524D\u5148\u6392\u5165\u3002",
+  "input.empty": "\u8ACB\u8F38\u5165\u6578\u5B57\uFF0C\u4F8B\u5982 42\u3001-7 \u6216 2.5\u3002",
   "input.notInteger": "\u300C{text}\u300D\u4E0D\u662F\u6574\u6578\u3002",
+  "input.notNumber": "\u300C{text}\u300D\u4E0D\u662F\u6578\u5B57\u3002",
   "input.range": "{text} \u8D85\u51FA 32 \u4F4D\u5143\u7BC4\u570D\uFF08\u8ACB\u4F7F\u7528 -2147483648 \u5230 2147483647\uFF09\u3002",
   // ---- 主控台、暫存器、記憶體 ----
   "console.label": "\u7A0B\u5F0F\u8F38\u51FA",
@@ -463,7 +474,7 @@ var zhTW = {
   "tl.next": "\u4E0B\u4E00\u9801 \u25B6",
   "tl.export": "\u5C07\u6B64\u9801\u532F\u51FA\u70BA SVG",
   "tl.note1": "\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\u3002\u66AB\u5B58\u5668\u5728 WB \u7684\u524D\u534A\u9031\u671F\u5BEB\u5165\uFF0C\u5728 ID \u7684\u5F8C\u534A\u9031\u671F\u8B80\u53D6\u3002",
-  "tl.noteStrong": "\u6B64\u6A21\u578B\u4E2D mult\u3001div \u8207 mul \u5728 EX \u53EA\u9700 1 \u500B\u9031\u671F",
+  "tl.noteStrong": "\u6B64\u6A21\u578B\u4E2D mult\u3001div\u3001mul \u8207\u6D6E\u9EDE\u904B\u7B97\u5728 EX \u53EA\u9700 1 \u500B\u9031\u671F",
   "tl.note2": "\uFF08\u7C21\u5316\uFF1B\u771F\u5BE6\u786C\u9AD4\u9700\u8981\u66F4\u4E45\uFF09\u3002",
   "tl.emptyRun": "\u57F7\u884C\u6216\u55AE\u6B65\u57F7\u884C\u7A0B\u5F0F\u5F8C\uFF0C\u9019\u88E1\u6703\u986F\u793A\u7BA1\u7DDA\u3002",
   "tl.emptyNone": "\u5C1A\u672A\u57F7\u884C\u4EFB\u4F55\u6307\u4EE4\u3002\u8ACB\u6309\u55AE\u6B65\u6216\u57F7\u884C\u3002",
@@ -618,7 +629,16 @@ var zhTW = {
   "tt.bubble": "\u7A7A",
   "tt.line": "\u7B2C {line} \u884C",
   "tt.announce": "\u7B2C {n} \u500B\u9031\u671F\uFF0C\u5171 {total} \u500B\u3002\u5DF2\u5B8C\u6210 {retired} \u689D\u6307\u4EE4\u3002",
-  "tt.hidden": "\u9084\u6709 {n} \u500B\u8F03\u665A\u7684\u5E7D\u9748\uFF0C\u5230\u5B83\u5011\u7684\u9031\u671F\u624D\u6703\u986F\u793A\u3002"
+  "tt.hidden": "\u9084\u6709 {n} \u500B\u8F03\u665A\u7684\u5E7D\u9748\uFF0C\u5230\u5B83\u5011\u7684\u9031\u671F\u624D\u6703\u986F\u793A\u3002",
+  // ---- v4：浮點 ----
+  "h.fpregisters": "\u6D6E\u9EDE\u66AB\u5B58\u5668",
+  "fpr.caption": "\u6700\u5F8C\u4E00\u689D\u5DF2\u57F7\u884C\u6307\u4EE4\u4E4B\u5F8C\u7684\u5354\u540C\u8655\u7406\u5668 1\uFF1A\u539F\u59CB\u4F4D\u5143\u3001\u4F5C\u70BA\u55AE\u7CBE\u5EA6\u7684\u503C\uFF0C\u5076\u6578\u66AB\u5B58\u5668\u53E6\u5916\u986F\u793A\u5076\uFF0F\u5947\u4E00\u5C0D\u4F5C\u70BA\u96D9\u7CBE\u5EA6\u7684\u503C\uFF08\u4F4E\u4F4D\u5B57\u5728\u5076\u6578\u66AB\u5B58\u5668\uFF09\u3002\u300C\u25CF \u5DF2\u8B8A\u66F4\u300D\u8868\u793A\u8A72\u6307\u4EE4\u5BEB\u5165\u7684\u66AB\u5B58\u5668\u3002",
+  "fpr.register": "\u66AB\u5B58\u5668",
+  "fpr.hex": "\u5341\u516D\u9032\u4F4D",
+  "fpr.float": "\u55AE\u7CBE\u5EA6",
+  "fpr.double": "\u96D9\u7CBE\u5EA6\uFF08\u4E00\u5C0D\uFF09",
+  "fpr.highWord": "{reg} \u7684\u9AD8\u4F4D\u5B57",
+  "fpr.flags": "\u689D\u4EF6\u65D7\u6A19\uFF080 \u5230 7\uFF09\uFF1A{flags}"
 };
 
 // src/ui/i18n/index.ts
@@ -637,20 +657,171 @@ function tn(base, n, params) {
   return t(`${base}.${n === 1 ? "one" : "other"}`, { ...params, n: n.toLocaleString("en-US") });
 }
 
+// src/core/cpu/fpu.ts
+var buf = new ArrayBuffer(8);
+var f32 = new Float32Array(buf);
+var f64 = new Float64Array(buf);
+var i32 = new Int32Array(buf);
+var CANONICAL_NAN_S = 2143289344;
+var CANONICAL_NAN_D_HI = 2146959360;
+function bitsToSingle(bits) {
+  i32[0] = bits;
+  return f32[0];
+}
+function singleToBits(x) {
+  if (Number.isNaN(x)) return CANONICAL_NAN_S;
+  f32[0] = x;
+  return i32[0];
+}
+function pairToDouble(p) {
+  i32[0] = p.lo;
+  i32[1] = p.hi;
+  return f64[0];
+}
+function doubleToPair(x) {
+  if (Number.isNaN(x)) return { lo: 0, hi: CANONICAL_NAN_D_HI };
+  f64[0] = x;
+  return { lo: i32[0], hi: i32[1] };
+}
+function singleToRawBits(x) {
+  f32[0] = x;
+  return i32[0];
+}
+function doubleToRawPair(x) {
+  f64[0] = x;
+  return { lo: i32[0], hi: i32[1] };
+}
+var apply = (op, a, b) => op === "add" ? a + b : op === "sub" ? a - b : op === "mul" ? a * b : a / b;
+function single(op, a, b) {
+  return singleToBits(Math.fround(apply(op, bitsToSingle(a), bitsToSingle(b))));
+}
+function double(op, a, b) {
+  return doubleToPair(apply(op, pairToDouble(a), pairToDouble(b)));
+}
+var sqrtSingle = (a) => singleToBits(Math.fround(Math.sqrt(bitsToSingle(a))));
+var sqrtDouble = (a) => doubleToPair(Math.sqrt(pairToDouble(a)));
+var absBits = (hiOrSingle) => hiOrSingle & 2147483647;
+var negBits = (hiOrSingle) => (hiOrSingle < 0 ? hiOrSingle & 2147483647 : hiOrSingle | 2147483648) | 0;
+var INT_MIN = -2147483648;
+var INT_MAX = 2147483647;
+function javaIntCast(x) {
+  if (Number.isNaN(x)) return 0;
+  if (x >= INT_MAX) return INT_MAX;
+  if (x <= INT_MIN) return INT_MIN;
+  return Math.trunc(x) | 0;
+}
+function toWord(x, mode, single2) {
+  const lim = single2 ? Math.fround(INT_MIN) : INT_MIN;
+  const lmax = single2 ? Math.fround(INT_MAX) : INT_MAX;
+  if (Number.isNaN(x) || !Number.isFinite(x) || x < lim || x > lmax) return INT_MAX;
+  switch (mode) {
+    case "trunc":
+      return javaIntCast(x);
+    case "ceil":
+      return javaIntCast(Math.ceil(x));
+    case "floor":
+      return javaIntCast(Math.floor(x));
+    case "round": {
+      const below = Math.floor(x);
+      const diff = x - below;
+      if (diff === 0.5) return javaIntCast(below % 2 === 0 ? below : below + 1);
+      return javaIntCast(Math.floor(x + 0.5));
+    }
+  }
+}
+function compare(c, a, b) {
+  return c === "eq" ? a === b : c === "lt" ? a < b : a <= b;
+}
+
+// src/core/cpu/javaFormat.ts
+function parseExponential(s) {
+  const [mant, e] = s.split("e");
+  let digits = mant.replace(".", "").replace("-", "");
+  digits = digits.replace(/0+$/, "") || "0";
+  return { digits, exp: Number(e) + 1 };
+}
+function exact(x) {
+  const v = new DataView(new ArrayBuffer(8));
+  v.setFloat64(0, x);
+  const bits = v.getBigUint64(0);
+  const e = Number(bits >> 52n & 0x7ffn);
+  let m = bits & 0xfffffffffffffn;
+  let exp = e - 1075;
+  if (e === 0) exp = -1074;
+  else m |= 1n << 52n;
+  return exp >= 0 ? { num: m << BigInt(exp), den: 1n } : { num: m, den: 1n << BigInt(-exp) };
+}
+function decimalValue(digits, scale) {
+  return scale >= 0 ? { num: digits * 10n ** BigInt(scale), den: 1n } : { num: digits, den: 10n ** BigInt(-scale) };
+}
+function shortest(x, roundTrips, maxDigits) {
+  let found = null;
+  for (let p2 = 1; p2 <= maxDigits; p2++) {
+    if (roundTrips(x.toPrecision(p2))) {
+      found = p2;
+      break;
+    }
+  }
+  const p = Math.max(2, found ?? maxDigits);
+  const d = parseExponential(x.toExponential(p - 1));
+  const full = BigInt(d.digits.padEnd(p, "0"));
+  const scale = d.exp - p;
+  const up = decimalValue(full, scale);
+  const down = decimalValue(full - 1n, scale);
+  const a = exact(x);
+  const tie = 2n * a.num * up.den * down.den === (up.num * down.den + down.num * up.den) * a.den;
+  if (tie && full % 2n === 1n) {
+    const evenDigits = (full - 1n).toString();
+    const candidate = `${evenDigits[0]}.${evenDigits.slice(1)}e${scale + evenDigits.length - 1}`;
+    if (evenDigits.length === p && roundTrips(candidate)) return { digits: evenDigits.replace(/0+$/, "") || "0", exp: d.exp };
+  }
+  return d;
+}
+function layout(neg, d) {
+  const { digits, exp } = d;
+  const sign = neg ? "-" : "";
+  if (exp - 1 >= -3 && exp - 1 < 7) {
+    if (exp <= 0) return `${sign}0.${"0".repeat(-exp)}${digits}`;
+    if (digits.length <= exp) return `${sign}${digits}${"0".repeat(exp - digits.length)}.0`;
+    return `${sign}${digits.slice(0, exp)}.${digits.slice(exp)}`;
+  }
+  const frac = digits.length > 1 ? digits.slice(1) : "0";
+  return `${sign}${digits[0]}.${frac}E${exp - 1}`;
+}
+function special(x) {
+  if (Number.isNaN(x)) return "NaN";
+  if (x === Infinity) return "Infinity";
+  if (x === -Infinity) return "-Infinity";
+  if (x === 0) return Object.is(x, -0) ? "-0.0" : "0.0";
+  return null;
+}
+function javaDoubleToString(x) {
+  const s = special(x);
+  if (s !== null) return s;
+  const a = Math.abs(x);
+  return layout(x < 0, shortest(a, (t2) => Number(t2) === a, 17));
+}
+function javaFloatToString(x) {
+  const s = special(x);
+  if (s !== null) return s;
+  const a = Math.abs(Math.fround(x));
+  return layout(x < 0, shortest(a, (t2) => Math.fround(Number(t2)) === a, 9));
+}
+var formatFloat = (bits) => javaFloatToString(bitsToSingle(bits));
+var formatDouble = (p) => javaDoubleToString(pairToDouble(p));
+var JAVA_NUMBER = /^[+-]?(?:NaN|Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[fFdD]?)$/;
+function parseJavaNumber(text) {
+  const t2 = text.trim();
+  if (!JAVA_NUMBER.test(t2)) return null;
+  return Number(t2.replace(/[fFdD]$/, ""));
+}
+
 // src/ui/parseInput.ts
-function parseIntegers(text) {
+function parseInputLines(text) {
   const parts = text.trim().split(/[\s,]+/).filter((p) => p !== "");
   if (parts.length === 0) return { ok: false, message: t("input.empty") };
-  const values = [];
-  for (const p of parts) {
-    if (!/^[+-]?\d+$/.test(p)) return { ok: false, message: t("input.notInteger", { text: p }) };
-    const v = Number(p);
-    if (v < -2147483648 || v > 2147483647) {
-      return { ok: false, message: t("input.range", { text: p }) };
-    }
-    values.push(v);
-  }
-  return { ok: true, values };
+  for (const p of parts) if (parseJavaNumber(p) === null) return { ok: false, message: t("input.notNumber", { text: p }) };
+  return { ok: true, values: parts };
 }
 
 // src/core/isa.ts
@@ -662,6 +833,10 @@ var V0 = 2;
 var A0 = 4;
 var SP = 29;
 var RA = 31;
+var FP_BASE = 34;
+var FCC = 66;
+var fpReg = (n) => FP_BASE + n;
+var isFpRegId = (r) => r >= FP_BASE && r < FP_BASE + 32;
 var REGISTER_NAMES = [
   "zero",
   "at",
@@ -710,9 +885,17 @@ function parseRegister(text) {
   }
   return NAME_TO_REG.get(body);
 }
+function parseFpRegister(text) {
+  const m = /^\$f(0|[1-9][0-9]?)$/i.exec(text);
+  if (m === null) return void 0;
+  const n = Number(m[1]);
+  return n <= 31 ? n : void 0;
+}
 function registerName(r) {
   if (r === HI) return "$hi";
   if (r === LO) return "$lo";
+  if (isFpRegId(r)) return `$f${r - FP_BASE}`;
+  if (r === FCC) return "$fcc";
   const name = REGISTER_NAMES[r];
   return name === void 0 ? `$?${r}` : `$${name}`;
 }
@@ -762,8 +945,82 @@ var OPS = {
   bgez: info("bgez", "I", "rs,label", "signed16"),
   j: info("j", "J", "label"),
   jal: info("jal", "J", "label"),
-  syscall: info("syscall", "R", "none")
+  syscall: info("syscall", "R", "none"),
+  lwc1: info("lwc1", "I", "ft,mem", "signed16"),
+  swc1: info("swc1", "I", "ft,mem", "signed16"),
+  ldc1: info("ldc1", "I", "ft,mem", "signed16"),
+  sdc1: info("sdc1", "I", "ft,mem", "signed16"),
+  mtc1: info("mtc1", "R", "rt,fs"),
+  mfc1: info("mfc1", "R", "rt,fs"),
+  bc1t: info("bc1t", "I", "cc,label", "signed16"),
+  bc1f: info("bc1f", "I", "cc,label", "signed16"),
+  ...Object.fromEntries(["add", "sub", "mul", "div"].flatMap((b) => ["s", "d"].map((f) => [`${b}.${f}`, info(`${b}.${f}`, "R", "fd,fs,ft")]))),
+  ...Object.fromEntries([
+    "abs.s",
+    "abs.d",
+    "neg.s",
+    "neg.d",
+    "mov.s",
+    "mov.d",
+    "sqrt.s",
+    "sqrt.d",
+    "cvt.s.d",
+    "cvt.s.w",
+    "cvt.d.s",
+    "cvt.d.w",
+    "cvt.w.s",
+    "cvt.w.d",
+    "trunc.w.s",
+    "trunc.w.d",
+    "round.w.s",
+    "round.w.d",
+    "ceil.w.s",
+    "ceil.w.d",
+    "floor.w.s",
+    "floor.w.d"
+  ].map((o) => [o, info(o, "R", "fd,fs")])),
+  ...Object.fromEntries(["eq", "lt", "le"].flatMap((c) => ["s", "d"].map((f) => [`c.${c}.${f}`, info(`c.${c}.${f}`, "R", "cc,fs,ft")])))
 };
+function fpOperandWidths(op) {
+  switch (op) {
+    case "lwc1":
+    case "swc1":
+      return { ft: "s" };
+    case "ldc1":
+    case "sdc1":
+      return { ft: "d" };
+    case "mtc1":
+    case "mfc1":
+      return { fs: "s" };
+    case "cvt.s.d":
+      return { fd: "s", fs: "d" };
+    case "cvt.s.w":
+      return { fd: "s", fs: "w" };
+    case "cvt.d.s":
+      return { fd: "d", fs: "s" };
+    case "cvt.d.w":
+      return { fd: "d", fs: "w" };
+    case "cvt.w.s":
+    case "trunc.w.s":
+    case "round.w.s":
+    case "ceil.w.s":
+    case "floor.w.s":
+      return { fd: "w", fs: "s" };
+    case "cvt.w.d":
+    case "trunc.w.d":
+    case "round.w.d":
+    case "ceil.w.d":
+    case "floor.w.d":
+      return { fd: "w", fs: "d" };
+    default: {
+      if (!op.includes(".")) return {};
+      const w = op.endsWith(".d") ? "d" : "s";
+      if (op.startsWith("c.")) return { fs: w, ft: w };
+      if (OPS[op].shape === "fd,fs") return { fd: w, fs: w };
+      return { fd: w, fs: w, ft: w };
+    }
+  }
+}
 function isRealOp(mnemonic) {
   return Object.hasOwn(OPS, mnemonic);
 }
@@ -859,7 +1116,7 @@ function numberArg(t2, what) {
   if (t2.kind !== "number") err(t2, `${what} must be a number, found ${quote(t2.text)}`);
   return t2.value;
 }
-function layout(statements) {
+function layout2(statements) {
   const data = new DataImage();
   const dataLabels = /* @__PURE__ */ new Map();
   const labelDefs = [];
@@ -887,6 +1144,24 @@ function layout(statements) {
             const v = numberArg(a, ".word value");
             if (!fits32(v)) err(a, `Value ${a.text} does not fit in 32 bits`);
             data.pushWord(v, a);
+          }
+        }
+        break;
+      }
+      case ".float":
+      case ".double": {
+        requireArgs(d, 1, Infinity);
+        const isDouble = d.name === ".double";
+        if (autoAlign) data.alignTo(isDouble ? 3 : 2, d);
+        placePending();
+        for (const a of d.args) {
+          const v = numberArg(a, `${d.name} value`);
+          if (isDouble) {
+            const p = doubleToRawPair(v);
+            data.pushWord(p.lo, a);
+            data.pushWord(p.hi, a);
+          } else {
+            data.pushWord(singleToRawBits(Math.fround(v)), a);
           }
         }
         break;
@@ -965,7 +1240,7 @@ function layout(statements) {
         continue;
       }
       if (section === "text") {
-        const known = [".word", ".byte", ".ascii", ".asciiz", ".space", ".align"].includes(s.name);
+        const known = [".word", ".byte", ".float", ".double", ".ascii", ".asciiz", ".space", ".align"].includes(s.name);
         err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
       }
       dataDirective(s);
@@ -977,43 +1252,6 @@ function layout(statements) {
   }
   placePending();
   return { dataBytes: data.bytes(), dataLabels, labelDefs, textItems, wordFixups, errors };
-}
-
-// src/core/assembler/fp.ts
-var FP_MESSAGE = "Floating point is not supported in this simulator";
-var FP_REGISTER = /^\$f(?:[0-9]|[12][0-9]|3[01])$/i;
-var FP_MNEMONICS = /* @__PURE__ */ new Set([
-  "lwc1",
-  "swc1",
-  "ldc1",
-  "sdc1",
-  "lwxc1",
-  "swxc1",
-  "ldxc1",
-  "sdxc1",
-  "mtc1",
-  "mfc1",
-  "mthc1",
-  "mfhc1",
-  "bc1t",
-  "bc1f",
-  "movf",
-  "movt"
-]);
-function isFpMnemonic(mnemonic) {
-  if (mnemonic.startsWith(".")) return false;
-  return FP_MNEMONICS.has(mnemonic) || /\.[sd]$/.test(mnemonic) || mnemonic.startsWith("cvt.");
-}
-function isFpRegister(text) {
-  return FP_REGISTER.test(text);
-}
-function firstFpToken(tokens, start) {
-  for (let i = start; i < tokens.length; i++) {
-    const t2 = tokens[i];
-    if (i === start && t2.kind === "ident" && isFpMnemonic(t2.text.toLowerCase())) return t2;
-    if (t2.kind === "register" && isFpRegister(t2.text)) return t2;
-  }
-  return void 0;
 }
 
 // src/core/assembler/lexer.ts
@@ -1033,6 +1271,7 @@ var IDENT_START = /[A-Za-z_.]/;
 var IDENT_PART = /[A-Za-z0-9_.]/;
 var WORD_PART = /[A-Za-z0-9_]/;
 var NUMBER = /^[-+]?(?:0[xX][0-9a-fA-F]+|0[bB][01]+|[0-9]+)/;
+var FLOAT = /^[-+]?[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?/;
 function parseNumber(text) {
   let sign = 1;
   let body = text;
@@ -1134,11 +1373,17 @@ function lexLine(text, line) {
     }
     const signed = c === "-" || c === "+";
     if (/[0-9]/.test(c) || signed && /[0-9]/.test(text[i + 1] ?? "")) {
+      const fl = FLOAT.exec(text.slice(i));
+      if (fl !== null && /[.eE]/.test(fl[0]) && !/^[-+]?0[xXbB]/.test(fl[0]) && !WORD_PART.test(text[i + fl[0].length] ?? "")) {
+        push("number", i, i + fl[0].length, { value: Number(fl[0]), float: true });
+        i += fl[0].length;
+        continue;
+      }
       let j = i + (signed ? 1 : 0);
       while (j < text.length && WORD_PART.test(text[j])) j += 1;
       const raw = text.slice(i, j);
-      const exact = NUMBER.exec(raw);
-      if (exact === null || exact[0].length !== raw.length) {
+      const exact2 = NUMBER.exec(raw);
+      if (exact2 === null || exact2[0].length !== raw.length) {
         push("error", i, j, { message: `Malformed number "${raw.length > 40 ? raw.slice(0, 40) + "..." : raw}"` });
       } else {
         push("number", i, j, { value: parseNumber(raw) });
@@ -1155,8 +1400,8 @@ function lexLine(text, line) {
     }
     const cp = text.codePointAt(i);
     const len = cp > 65535 ? 2 : 1;
-    const shown = cp < 32 || cp === 127 ? `U+${cp.toString(16).toUpperCase().padStart(4, "0")}` : String.fromCodePoint(cp);
-    push("error", i, i + len, { message: `Unexpected character "${shown}"` });
+    const shown2 = cp < 32 || cp === 127 ? `U+${cp.toString(16).toUpperCase().padStart(4, "0")}` : String.fromCodePoint(cp);
+    push("error", i, i + len, { message: `Unexpected character "${shown2}"` });
     i += len;
   }
   return tokens;
@@ -1200,8 +1445,11 @@ function parseOperand(tokens, i, lineNo) {
   const t2 = tokens[i];
   const next = tokens[i + 1];
   switch (t2.kind) {
-    case "register":
+    case "register": {
+      const f = parseFpRegister(t2.text);
+      if (f !== void 0) return { op: { kind: "freg", reg: f, tok: t2 }, next: i + 1 };
       return { op: { kind: "reg", reg: parseRegisterToken(t2), tok: t2 }, next: i + 1 };
+    }
     case "number": {
       if (next?.kind === "lparen") {
         const { base, next: after } = parseBase(tokens, i + 1, lineNo);
@@ -1266,8 +1514,6 @@ function parseLine(text, lineNo, out) {
     out.push({ kind: "label", name: t2.text, line: lineNo, column: t2.column });
     i += 2;
   }
-  const fp = firstFpToken(tokens, i);
-  if (fp !== void 0) fail(fp, lineNo, fp.column, FP_MESSAGE);
   const bad = tokens.find((t2) => t2.kind === "error");
   if (bad !== void 0) fail(bad, lineNo, bad.column, bad.message ?? "Invalid token");
   const head = tokens[i];
@@ -1358,6 +1604,23 @@ function reg(s, i) {
   if (o.kind !== "reg") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.reg}`);
   return o.reg;
 }
+function freg(s, i, width) {
+  const o = operand(s, i);
+  if (o.kind !== "freg") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be a floating-point register ($f0 to $f31)`);
+  if (width === "d" && o.reg % 2 === 1) {
+    fail2(o.tok, `${s.mnemonic} needs an even-numbered register for a double, found ${o.tok.text}`);
+  }
+  return o.reg;
+}
+function conditionCode(s, total) {
+  if (s.operands.length === total + 1 && s.operands[0].kind === "imm") {
+    const { value, tok } = immediate(s, 0);
+    if (!Number.isInteger(value) || value < 0 || value > 7) fail2(tok, `Condition code ${tok.text} must be 0 to 7`);
+    return { cc: value, shift: 1 };
+  }
+  checkCount(s, total);
+  return { cc: 0, shift: 0 };
+}
 function label(s, i) {
   const o = operand(s, i);
   if (o.kind !== "label") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.label}`);
@@ -1434,38 +1697,64 @@ function expandReal(s, op, shape) {
       checkCount(s, 0);
       return [{ op, line }];
     case "rt,mem":
+    case "ft,mem":
       return expandMemory(s, op);
+    case "fd,fs,ft": {
+      checkCount(s, 3);
+      const w = fpOperandWidths(op);
+      return [{ op, fd: freg(s, 0, w.fd), fs: freg(s, 1, w.fs), ft: freg(s, 2, w.ft), line }];
+    }
+    case "fd,fs": {
+      checkCount(s, 2);
+      const w = fpOperandWidths(op);
+      return [{ op, fd: freg(s, 0, w.fd), fs: freg(s, 1, w.fs), line }];
+    }
+    case "rt,fs":
+      checkCount(s, 2);
+      return [{ op, rt: reg(s, 0), fs: freg(s, 1, "s"), line }];
+    case "cc,fs,ft": {
+      const { cc, shift } = conditionCode(s, 2);
+      const w = fpOperandWidths(op);
+      return [{ op, cc, fs: freg(s, shift, w.fs), ft: freg(s, shift + 1, w.ft), line }];
+    }
+    case "cc,label": {
+      const { cc, shift } = conditionCode(s, 1);
+      const l = label(s, shift);
+      return [{ op, cc, ref: ref(l.name, "branch", l.tok), line }];
+    }
   }
 }
-function expandMemory(s, op) {
+function expandMemory(s, op, fromAlias = false) {
   checkCount(s, 2);
-  const rt = reg(s, 0);
+  const fp = OPS[op].shape === "ft,mem";
+  const dest = fp ? { ft: freg(s, 0, fpOperandWidths(op).ft) } : { rt: reg(s, 0) };
   const o = operand(s, 1);
   const line = s.line;
   const pseudo = { line, fromPseudo: s.text };
+  const simple = fromAlias ? pseudo : { line };
   switch (o.kind) {
     case "mem": {
-      if (o.offset === null) return [{ op, rt, rs: o.base, imm: 0, line }];
-      if (o.offset.kind === "imm") return [{ op, rt, rs: o.base, imm: checkSigned16(o.offset.value, o.tok), line }];
+      if (o.offset === null) return [{ op, ...dest, rs: o.base, imm: 0, ...simple }];
+      if (o.offset.kind === "imm") return [{ op, ...dest, rs: o.base, imm: checkSigned16(o.offset.value, o.tok), ...simple }];
       const name = o.offset.name;
       return [
         { op: "lui", rt: AT, ref: ref(name, "hiAdj", o.tok), ...pseudo },
         { op: "addu", rd: AT, rs: AT, rt: o.base, ...pseudo },
-        { op, rt, rs: AT, ref: ref(name, "loMem", o.tok), ...pseudo }
+        { op, ...dest, rs: AT, ref: ref(name, "loMem", o.tok), ...pseudo }
       ];
     }
     case "label":
       return [
         { op: "lui", rt: AT, ref: ref(o.name, "hiAdj", o.tok), ...pseudo },
-        { op, rt, rs: AT, ref: ref(o.name, "loMem", o.tok), ...pseudo }
+        { op, ...dest, rs: AT, ref: ref(o.name, "loMem", o.tok), ...pseudo }
       ];
     case "imm": {
       if (!fits32(o.value)) fail2(o.tok, `Address ${o.tok.text} does not fit in 32 bits`);
-      if (fitsSigned16(o.value)) return [{ op, rt, rs: ZERO, imm: o.value, line }];
+      if (fitsSigned16(o.value)) return [{ op, ...dest, rs: ZERO, imm: o.value, ...simple }];
       const { hi, lo } = splitSigned(o.value);
       return [
         { op: "lui", rt: AT, imm: hi, ...pseudo },
-        { op, rt, rs: AT, imm: lo, ...pseudo }
+        { op, ...dest, rs: AT, imm: lo, ...pseudo }
       ];
     }
     default:
@@ -1546,6 +1835,14 @@ function expandPseudo(s) {
       out.push({ op: branch, rs: AT, rt: ZERO, ref: ref(l.name, "branch", l.tok), ...p });
       return out;
     }
+    case "l.s":
+      return expandMemory(s, "lwc1", true);
+    case "s.s":
+      return expandMemory(s, "swc1", true);
+    case "l.d":
+      return expandMemory(s, "ldc1", true);
+    case "s.d":
+      return expandMemory(s, "sdc1", true);
     case "div":
     case "rem": {
       checkCount(s, 3);
@@ -1630,6 +1927,10 @@ function resolve(input) {
     if (t2.rt !== void 0) instr.rt = t2.rt;
     if (t2.imm !== void 0) instr.imm = t2.imm;
     if (t2.shamt !== void 0) instr.shamt = t2.shamt;
+    if (t2.fd !== void 0) instr.fd = t2.fd;
+    if (t2.fs !== void 0) instr.fs = t2.fs;
+    if (t2.ft !== void 0) instr.ft = t2.ft;
+    if (t2.cc !== void 0) instr.cc = t2.cc;
     if (t2.fromPseudo !== void 0) instr.fromPseudo = t2.fromPseudo;
     if (t2.ref !== void 0) {
       const r = t2.ref;
@@ -1690,7 +1991,7 @@ var DATA_BASE = 268500992;
 function assemble(source2) {
   try {
     const parsed = parse(source2);
-    const laid = layout(parsed.statements);
+    const laid = layout2(parsed.statements);
     const dataLabels = /* @__PURE__ */ new Map();
     for (const [name, offset] of laid.dataLabels) dataLabels.set(name, DATA_BASE + offset);
     const resolved = resolve({
@@ -1831,6 +2132,42 @@ var Memory = class _Memory {
   }
 };
 
+// src/core/cpu/fpregs.ts
+var FpRegisters = class _FpRegisters {
+  r = new Int32Array(32);
+  /** Bit i is condition flag i. */
+  flags = 0;
+  get(n) {
+    return this.r[n] ?? 0;
+  }
+  set(n, bits) {
+    if (n >= 0 && n < 32) this.r[n] = bits;
+  }
+  /** Low word in `n` (even), high word in `n + 1`. */
+  getPair(n) {
+    return { lo: this.get(n), hi: this.get(n + 1) };
+  }
+  setPair(n, lo, hi) {
+    this.set(n, lo);
+    this.set(n + 1, hi);
+  }
+  flag(cc) {
+    return (this.flags >>> cc & 1) === 1;
+  }
+  setFlag(cc, on) {
+    this.flags = on ? this.flags | 1 << cc : this.flags & ~(1 << cc);
+  }
+  values() {
+    return Array.from(this.r);
+  }
+  clone() {
+    const c = new _FpRegisters();
+    c.r.set(this.r);
+    c.flags = this.flags;
+    return c;
+  }
+};
+
 // src/core/cpu/alu.ts
 var INT32_MIN = -2147483648;
 var INT32_MAX = 2147483647;
@@ -1876,7 +2213,7 @@ function divu(a, b) {
 }
 
 // src/core/cpu/trace.ts
-var ID_READERS = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "jr"]);
+var ID_READERS = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "jr", "bc1t", "bc1f"]);
 function readStageOf(op) {
   return ID_READERS.has(op) ? "ID" : "EX";
 }
@@ -1885,9 +2222,13 @@ function kindOf(op) {
     case "lw":
     case "lb":
     case "lbu":
+    case "lwc1":
+    case "ldc1":
       return "load";
     case "sw":
     case "sb":
+    case "swc1":
+    case "sdc1":
       return "store";
     case "beq":
     case "bne":
@@ -1895,6 +2236,8 @@ function kindOf(op) {
     case "bgtz":
     case "bltz":
     case "bgez":
+    case "bc1t":
+    case "bc1f":
       return "branch";
     case "j":
     case "jal":
@@ -1910,12 +2253,34 @@ function kindOf(op) {
 
 // src/core/cpu/syscalls.ts
 var MAX_STRING_BYTES = 64 * 1024;
+var SERVICES = [1, 2, 3, 4, 5, 6, 7, 10, 11];
 function syscallReads(service) {
-  return service === 1 || service === 4 || service === 11 ? [V0, A0] : [V0];
+  switch (service) {
+    case 1:
+    case 4:
+    case 11:
+      return [V0, A0];
+    case 2:
+      return [V0, fpReg(12)];
+    case 3:
+      return [V0, fpReg(12), fpReg(13)];
+    default:
+      return [V0];
+  }
 }
 function syscallWrites(service) {
-  return service === 5 ? [V0] : [];
+  switch (service) {
+    case 5:
+      return [V0];
+    case 6:
+      return [fpReg(0)];
+    case 7:
+      return [fpReg(0), fpReg(1)];
+    default:
+      return [];
+  }
 }
+var readsInput = (service) => service === 5 || service === 6 || service === 7;
 var decoder = new TextDecoder("utf-8");
 function readString(mem, addr) {
   const bytes = [];
@@ -1927,17 +2292,49 @@ function readString(mem, addr) {
   return decoder.decode(Uint8Array.from(bytes));
 }
 function checkService(service) {
-  if (![1, 4, 5, 10, 11].includes(service)) {
-    throw new Fault("syscall", `Unsupported syscall service ${service} (supported: 1, 4, 5, 10, 11)`);
+  if (!SERVICES.includes(service)) {
+    throw new Fault("syscall", `Unsupported syscall service ${service} (supported: ${SERVICES.join(", ")})`);
   }
+}
+var shown = (line) => JSON.stringify(line.length > 40 ? `${line.slice(0, 40)}...` : line);
+function parseJavaInt(line) {
+  const t2 = line.trim();
+  if (!/^[+-]?\d+$/.test(t2)) return null;
+  const v = Number(t2);
+  return v >= -2147483648 && v <= 2147483647 ? v : null;
 }
 function runSyscall(ctx) {
   const service = ctx.regs.get(V0);
   checkService(service);
   const a0 = ctx.regs.get(A0);
+  if (readsInput(service)) {
+    if (ctx.input.next >= ctx.input.values.length) return "await-input";
+    const line = ctx.input.values[ctx.input.next];
+    if (service === 5) {
+      const v = parseJavaInt(line);
+      if (v === null) throw new Fault("syscall", `Invalid integer input ${shown(line)} (syscall 5 reads an integer)`);
+      ctx.regs.set(V0, v);
+    } else {
+      const v = parseJavaNumber(line);
+      if (v === null) throw new Fault("syscall", `Invalid ${service === 6 ? "float" : "double"} input ${shown(line)} (syscall ${service})`);
+      if (service === 6) ctx.fp.set(0, singleToRawBits(Math.fround(v)));
+      else {
+        const p = doubleToRawPair(v);
+        ctx.fp.setPair(0, p.lo, p.hi);
+      }
+    }
+    ctx.input.next += 1;
+    return "continue";
+  }
   switch (service) {
     case 1:
       ctx.console.push(String(a0));
+      return "continue";
+    case 2:
+      ctx.console.push(formatFloat(ctx.fp.get(12)));
+      return "continue";
+    case 3:
+      ctx.console.push(formatDouble(ctx.fp.getPair(12)));
       return "continue";
     case 4:
       ctx.console.push(readString(ctx.mem, a0 >>> 0));
@@ -1945,15 +2342,183 @@ function runSyscall(ctx) {
     case 11:
       ctx.console.push(String.fromCharCode(a0 & 255));
       return "continue";
-    case 5: {
-      if (ctx.input.next >= ctx.input.values.length) return "await-input";
-      const v = ctx.input.values[ctx.input.next];
-      ctx.input.next += 1;
-      ctx.regs.set(V0, v);
-      return "continue";
-    }
     default:
       return "exit";
+  }
+}
+
+// src/core/fpAccess.ts
+var pair = (n, w) => n === void 0 ? [] : w === "d" ? [fpReg(n), fpReg(n + 1)] : [fpReg(n)];
+function list(...groups) {
+  const out = [];
+  for (const g of groups) for (const r of Array.isArray(g) ? g : [g]) if (r !== void 0 && r !== 0 && !out.includes(r)) out.push(r);
+  return out;
+}
+function fpAccess(i) {
+  const w = fpOperandWidths(i.op);
+  switch (i.op) {
+    case "lwc1":
+    case "ldc1":
+      return { reads: list(i.rs), writes: list(pair(i.ft, w.ft)) };
+    case "swc1":
+    case "sdc1":
+      return { reads: list(i.rs, pair(i.ft, w.ft)), writes: [] };
+    case "mtc1":
+      return { reads: list(i.rt), writes: list(fpReg(i.fs)) };
+    case "mfc1":
+      return { reads: list(fpReg(i.fs)), writes: list(i.rt) };
+    case "bc1t":
+    case "bc1f":
+      return { reads: [FCC], writes: [] };
+    default:
+      if (OPS[i.op].shape === "cc,fs,ft") return { reads: list(pair(i.fs, w.fs), pair(i.ft, w.ft)), writes: [FCC] };
+      return { reads: list(pair(i.fs, w.fs), pair(i.ft, w.ft)), writes: list(pair(i.fd, w.fd)) };
+  }
+}
+
+// src/core/cpu/fpExecute.ts
+var hex2 = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
+function executeFp(i, s) {
+  const { fp, mem, regs } = s;
+  const addr = () => regs.get(i.rs ?? 0) + (i.imm ?? 0) >>> 0;
+  const dword = (a) => {
+    if (a % 8 !== 0) throw new Fault("alignment", `Unaligned doubleword access at address ${hex2(a)} (ldc1/sdc1 need a multiple of 8)`);
+  };
+  const S = (n) => fp.get(n);
+  const D = (n) => fp.getPair(n);
+  const setD = (p) => fp.setPair(i.fd, p.lo, p.hi);
+  const none = { taken: false, stored: null };
+  const op = i.op;
+  switch (op) {
+    case "lwc1":
+      fp.set(i.ft, mem.readWord(addr()));
+      return none;
+    case "ldc1": {
+      const a = addr();
+      dword(a);
+      fp.setPair(i.ft, mem.readWord(a), mem.readWord(a + 4));
+      return none;
+    }
+    case "swc1": {
+      const a = addr();
+      mem.writeWord(a, fp.get(i.ft));
+      return { taken: false, stored: { addr: a, size: 4 } };
+    }
+    case "sdc1": {
+      const a = addr();
+      dword(a);
+      const p = fp.getPair(i.ft);
+      mem.writeWord(a, p.lo);
+      mem.writeWord(a + 4, p.hi);
+      return { taken: false, stored: { addr: a, size: 8 } };
+    }
+    case "mtc1":
+      fp.set(i.fs, regs.get(i.rt));
+      return none;
+    case "mfc1":
+      regs.set(i.rt, fp.get(i.fs));
+      return none;
+    case "bc1t":
+      return { taken: fp.flag(i.cc ?? 0), stored: null };
+    case "bc1f":
+      return { taken: !fp.flag(i.cc ?? 0), stored: null };
+    case "add.s": {
+      const r = single("add", S(i.fs), S(i.ft));
+      if (!Number.isFinite(bitsToSingle(r)) && !Number.isNaN(bitsToSingle(r))) throw new Fault("overflow", "Arithmetic overflow in add.s (the result is infinite)");
+      fp.set(i.fd, r);
+      return none;
+    }
+    case "sub.s":
+      fp.set(i.fd, single("sub", S(i.fs), S(i.ft)));
+      return none;
+    case "mul.s":
+      fp.set(i.fd, single("mul", S(i.fs), S(i.ft)));
+      return none;
+    case "div.s":
+      fp.set(i.fd, single("div", S(i.fs), S(i.ft)));
+      return none;
+    case "add.d":
+      setD(double("add", D(i.fs), D(i.ft)));
+      return none;
+    case "sub.d":
+      setD(double("sub", D(i.fs), D(i.ft)));
+      return none;
+    case "mul.d":
+      setD(double("mul", D(i.fs), D(i.ft)));
+      return none;
+    case "div.d":
+      setD(double("div", D(i.fs), D(i.ft)));
+      return none;
+    case "sqrt.s":
+      fp.set(i.fd, sqrtSingle(S(i.fs)));
+      return none;
+    case "sqrt.d":
+      setD(sqrtDouble(D(i.fs)));
+      return none;
+    case "abs.s":
+      fp.set(i.fd, absBits(S(i.fs)));
+      return none;
+    case "neg.s":
+      fp.set(i.fd, negBits(S(i.fs)));
+      return none;
+    case "mov.s":
+      fp.set(i.fd, S(i.fs));
+      return none;
+    case "abs.d": {
+      const p = D(i.fs);
+      setD({ lo: p.lo, hi: absBits(p.hi) });
+      return none;
+    }
+    case "neg.d": {
+      const p = D(i.fs);
+      setD({ lo: p.lo, hi: negBits(p.hi) });
+      return none;
+    }
+    case "mov.d":
+      setD(D(i.fs));
+      return none;
+    case "cvt.s.d":
+      fp.set(i.fd, singleToBits(Math.fround(pairToDouble(D(i.fs)))));
+      return none;
+    case "cvt.s.w":
+      fp.set(i.fd, singleToBits(Math.fround(S(i.fs))));
+      return none;
+    case "cvt.d.s":
+      setD(doubleToPair(bitsToSingle(S(i.fs))));
+      return none;
+    case "cvt.d.w":
+      setD(doubleToPair(S(i.fs)));
+      return none;
+    case "cvt.w.s":
+      fp.set(i.fd, javaIntCast(bitsToSingle(S(i.fs))));
+      return none;
+    case "cvt.w.d":
+      fp.set(i.fd, javaIntCast(pairToDouble(D(i.fs))));
+      return none;
+    case "trunc.w.s":
+    case "round.w.s":
+    case "ceil.w.s":
+    case "floor.w.s":
+      fp.set(i.fd, toWord(bitsToSingle(S(i.fs)), op.split(".")[0], true));
+      return none;
+    case "trunc.w.d":
+    case "round.w.d":
+    case "ceil.w.d":
+    case "floor.w.d":
+      fp.set(i.fd, toWord(pairToDouble(D(i.fs)), op.split(".")[0], false));
+      return none;
+    case "c.eq.s":
+    case "c.lt.s":
+    case "c.le.s":
+      fp.setFlag(i.cc ?? 0, compare(op.split(".")[1], bitsToSingle(S(i.fs)), bitsToSingle(S(i.ft))));
+      return none;
+    case "c.eq.d":
+    case "c.lt.d":
+    case "c.le.d":
+      fp.setFlag(i.cc ?? 0, compare(op.split(".")[1], pairToDouble(D(i.fs)), pairToDouble(D(i.ft))));
+      return none;
+    default:
+      throw new Error(`not an FP op: ${op}`);
   }
 }
 
@@ -2006,7 +2571,15 @@ function execute(instr, s, seq) {
     if (cond) nextPc = pc + 4 + imm * 4 >>> 0;
   };
   const address = () => g(rs) + imm >>> 0;
-  switch (op) {
+  const shape = OPS[op].shape;
+  const isFp = op.includes(".") || shape === "ft,mem" || shape === "rt,fs" || shape === "cc,label";
+  if (isFp) {
+    const out = executeFp(instr, s);
+    ({ reads, writes } = fpAccess(instr));
+    stored = out.stored;
+    taken = out.taken;
+    if (taken) nextPc = pc + 4 + imm * 4 >>> 0;
+  } else switch (op) {
     case "add":
       rType((a, b) => addChecked(a, b, "add"));
       break;
@@ -2189,13 +2762,13 @@ function execute(instr, s, seq) {
 
 // src/core/cpu/machine.ts
 var DEFAULT_STEP_LIMIT = 1e5;
-var hex2 = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
+var hex3 = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
 var Machine = class _Machine {
   constructor(program, opts = {}) {
     this.program = program;
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
     this.recordTrace = opts.recordTrace ?? true;
-    this.inputValues = [...opts.input ?? []];
+    this.inputValues = (opts.input ?? []).map(String);
     this.reset();
   }
   program;
@@ -2210,6 +2783,7 @@ var Machine = class _Machine {
   recordTrace;
   changedRegs = /* @__PURE__ */ new Set();
   changedBytes = /* @__PURE__ */ new Set();
+  changedFp = /* @__PURE__ */ new Set();
   get status() {
     return this.statusValue;
   }
@@ -2221,6 +2795,9 @@ var Machine = class _Machine {
   }
   get registers() {
     return this.state.regs;
+  }
+  get fpRegisters() {
+    return this.state.fp;
   }
   get memory() {
     return this.state.mem;
@@ -2258,12 +2835,13 @@ var Machine = class _Machine {
     const regs = Registers.initial(this.program.entry);
     const mem = new Memory();
     mem.loadBytes(this.program.data.base, this.program.data.bytes);
-    this.state = { regs, mem, console: [], input: { values: this.inputValues, next: 0 } };
+    this.state = { regs, fp: new FpRegisters(), mem, console: [], input: { values: this.inputValues, next: 0 } };
     this.traceList = [];
     this.statusValue = "ready";
     this.errorValue = null;
     this.steps = 0;
     this.lastLine = null;
+    this.changedFp = /* @__PURE__ */ new Set();
     this.changedRegs = /* @__PURE__ */ new Set();
     this.changedBytes = /* @__PURE__ */ new Set();
   }
@@ -2272,6 +2850,7 @@ var Machine = class _Machine {
     return {
       steps: this.steps,
       regs: this.state.regs.clone(),
+      fp: this.state.fp.clone(),
       mem: this.state.mem.clone(),
       console: [...this.state.console],
       inputNext: this.state.input.next,
@@ -2279,17 +2858,19 @@ var Machine = class _Machine {
       error: this.errorValue,
       lastLine: this.lastLine,
       changedRegs: new Set(this.changedRegs),
+      changedFp: new Set(this.changedFp),
       changedBytes: new Set(this.changedBytes)
     };
   }
   /** Returns to a checkpoint taken from this machine or from a replica of it. The trace is not rewound (replicas keep none). */
   restore(cp) {
-    this.state = { regs: cp.regs.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
+    this.state = { regs: cp.regs.clone(), fp: cp.fp.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
     this.steps = cp.steps;
     this.statusValue = cp.status;
     this.errorValue = cp.error;
     this.lastLine = cp.lastLine;
     this.changedRegs = new Set(cp.changedRegs);
+    this.changedFp = new Set(cp.changedFp);
     this.changedBytes = new Set(cp.changedBytes);
     if (this.recordTrace) this.traceList = this.traceList.slice(0, cp.steps);
   }
@@ -2297,6 +2878,8 @@ var Machine = class _Machine {
   digest() {
     return JSON.stringify({
       regs: this.state.regs.values(),
+      fp: this.state.fp.values(),
+      fpFlags: this.state.fp.flags,
       pc: this.state.regs.pc,
       mem: this.state.mem.entries(),
       console: this.consoleText,
@@ -2306,9 +2889,9 @@ var Machine = class _Machine {
       inputNext: this.state.input.next
     });
   }
-  /** Queues an input value for syscall 5 and resumes an awaiting machine. */
+  /** Queues one input line (syscalls 5, 6, 7) and resumes an awaiting machine. */
   provideInput(value) {
-    this.inputValues.push(value | 0);
+    this.inputValues.push(String(value));
     if (this.statusValue === "awaiting-input") this.statusValue = "running";
   }
   step() {
@@ -2323,12 +2906,15 @@ var Machine = class _Machine {
   snapshot() {
     return {
       regs: this.state.regs.values(),
+      fp: this.state.fp.values(),
+      fpFlags: this.state.fp.flags,
       pc: this.state.regs.pc,
       status: this.statusValue,
       error: this.errorValue,
       console: this.consoleText,
       steps: this.steps,
       changedRegs: new Set(this.changedRegs),
+      changedFp: new Set(this.changedFp),
       changedBytes: new Set(this.changedBytes)
     };
   }
@@ -2353,7 +2939,7 @@ var Machine = class _Machine {
     const instr = this.instructionAt(regs.pc);
     if (instr === void 0) {
       const line = this.lastLine ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
-      const message = this.program.text.length === 0 ? "The program has no instructions" : `Execution left the program at address ${hex2(regs.pc)} (missing exit syscall?)`;
+      const message = this.program.text.length === 0 ? "The program has no instructions" : `Execution left the program at address ${hex3(regs.pc)} (missing exit syscall?)`;
       return this.fail({ kind: "memory", line, message });
     }
     if (this.steps >= this.stepLimit) {
@@ -2363,6 +2949,7 @@ var Machine = class _Machine {
       );
     }
     const before = regs.values();
+    const fpBefore = this.state.fp.values();
     let result;
     try {
       result = execute(instr, this.state, this.steps);
@@ -2381,6 +2968,9 @@ var Machine = class _Machine {
     const after = regs.values();
     this.changedRegs = /* @__PURE__ */ new Set();
     for (let r = 0; r < REGISTER_COUNT; r++) if (before[r] !== after[r]) this.changedRegs.add(r);
+    this.changedFp = /* @__PURE__ */ new Set();
+    const fpAfter = this.state.fp.values();
+    for (let r = 0; r < 32; r++) if (fpBefore[r] !== fpAfter[r]) this.changedFp.add(r);
     this.changedBytes = /* @__PURE__ */ new Set();
     if (result.stored !== null) {
       for (let i = 0; i < result.stored.size; i++) this.changedBytes.add(result.stored.addr + i >>> 0);
@@ -2681,7 +3271,7 @@ function parseArgs(argv) {
       const v = argv[++i];
       if (v === void 0) return `${a} needs a value.`;
       if (a === "--input") {
-        const p = parseIntegers(v);
+        const p = parseInputLines(v);
         if (!p.ok) return `--input: ${p.message}`;
         input = p.values;
       } else {

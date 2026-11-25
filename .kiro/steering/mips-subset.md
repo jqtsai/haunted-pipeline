@@ -27,7 +27,7 @@ Coprocessor 1 (v4, floating point): FP registers `$f0`..`$f31` (32 bits; a doubl
 and one condition flag (MARS has 8; `c.xx` and `bc1t/bc1f` accept an optional condition code 0..7).
   lwc1, swc1, ldc1, sdc1 (ldc1/sdc1 need an 8-byte aligned address), mtc1, mfc1, bc1t, bc1f
   add.s/.d, sub.s/.d, mul.s/.d, div.s/.d, sqrt.s/.d, abs.s/.d, neg.s/.d, mov.s/.d
-  cvt.s.d, cvt.s.w, cvt.d.s, cvt.d.w, cvt.w.s, cvt.w.d (round to nearest even), trunc.w, round.w, ceil.w, floor.w (.s/.d)
+  cvt.s.d, cvt.s.w, cvt.d.s, cvt.d.w, cvt.w.s, cvt.w.d, trunc.w, round.w (half to even), ceil.w, floor.w (.s/.d)
   c.eq, c.lt, c.le (.s/.d); a NaN operand makes the comparison false.
   Double operations need even register numbers (an odd one is an assembly error).
 `syscall` with $v0 = 1 (print int), 2 (print float, $f12), 3 (print double, $f12/$f13), 4 (print string), 5 (read int),
@@ -54,7 +54,9 @@ For `lw/sw rt, label`, `hi` must be adjusted (+1) when the signed low half is ne
   With "Delayed branching" on, the instruction after a branch or jump (the delay slot) runs before the transfer takes
   effect, and `jal` stores PC+8 in `$ra`.
 - FP: single results are rounded with `Math.fround`, NaN results are canonical (0x7fc00000, 0x7ff8000000000000);
-  `cvt.w` out of range or NaN gives 0x7fffffff.
+  abs/neg/mov are bit operations. As in MARS 4.5: `cvt.w` is a Java (int) cast (toward zero, NaN gives 0, saturates);
+  trunc/round/ceil/floor.w give 0x7fffffff for NaN, infinity or out of range; an infinite `add.s` result is an
+  arithmetic overflow error (only add.s).
 
 ## Pipeline timing model (classic textbook 5-stage, configurable)
 - Stages IF, ID, EX, MEM, WB; one instruction issued per cycle when no hazard.

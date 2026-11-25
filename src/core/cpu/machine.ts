@@ -12,6 +12,7 @@
 import type { Program } from '../assembler';
 import { REGISTER_COUNT, Registers } from './registers';
 import { Memory } from './memory';
+import { FpRegisters } from './fpregs';
 import { execute, type CpuState } from './execute';
 import { Fault, type RuntimeError } from './errors';
 import type { TraceEntry } from './trace';
@@ -32,6 +33,7 @@ export interface StepOutcome {
 export interface Checkpoint {
   readonly steps: number;
   readonly regs: Registers;
+  readonly fp: FpRegisters;
   readonly mem: Memory;
   readonly console: readonly string[];
   readonly inputNext: number;
@@ -39,17 +41,24 @@ export interface Checkpoint {
   readonly error: RuntimeError | null;
   readonly lastLine: number | null;
   readonly changedRegs: ReadonlySet<Reg>;
+  readonly changedFp: ReadonlySet<number>;
   readonly changedBytes: ReadonlySet<number>;
 }
+/** One input line (a number is turned into its decimal text). */
+export type InputValue = number | string;
 export interface MachineOptions {
   stepLimit?: number;
-  input?: number[];
+  /** Input lines for the reading syscalls, one per read (mips-subset.md: one line at a time, as in MARS). */
+  input?: InputValue[];
   /** Default true. A replica used for time travel does not need the trace. */
   recordTrace?: boolean;
 }
 export interface MachineSnapshot {
   /** 34 signed values: $0..$31, HI (32), LO (33). */
   regs: number[];
+  /** v4: raw bits of $f0..$f31 and the 8 condition flags (bit i = flag i). */
+  fp: number[];
+  fpFlags: number;
   pc: number;
   status: Status;
   error: RuntimeError | null;
@@ -57,6 +66,8 @@ export interface MachineSnapshot {
   steps: number;
   /** Registers changed by the most recent instruction. */
   changedRegs: ReadonlySet<Reg>;
+  /** FP registers (0..31) changed by the most recent instruction. */
+  changedFp: ReadonlySet<number>;
   /** Byte addresses written by the most recent instruction. */
   changedBytes: ReadonlySet<number>;
 }
@@ -66,7 +77,7 @@ const hex = (a: number): string => `0x${(a >>> 0).toString(16).padStart(8, '0')}
 export class Machine {
   readonly stepLimit: number;
   private state!: CpuState;
-  private inputValues: number[];
+  private inputValues: string[];
   private traceList: TraceEntry[] = [];
   private statusValue: Status = 'ready';
   private errorValue: RuntimeError | null = null;
@@ -75,11 +86,12 @@ export class Machine {
   private readonly recordTrace: boolean;
   private changedRegs = new Set<Reg>();
   private changedBytes = new Set<number>();
+  private changedFp = new Set<number>();
 
   constructor(readonly program: Program, opts: MachineOptions = {}) {
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
     this.recordTrace = opts.recordTrace ?? true;
-    this.inputValues = [...(opts.input ?? [])];
+    this.inputValues = (opts.input ?? []).map(String);
     this.reset();
   }
 
@@ -97,6 +109,9 @@ export class Machine {
 
   get registers(): Registers {
     return this.state.regs;
+  }
+  get fpRegisters(): FpRegisters {
+    return this.state.fp;
   }
 
   get memory(): Memory {
@@ -121,7 +136,7 @@ export class Machine {
     return this.steps;
   }
   /** Every input value provided so far (kept across reset). */
-  get inputs(): readonly number[] {
+  get inputs(): readonly string[] {
     return this.inputValues;
   }
   /** A fresh machine on the same program and input that does not keep a trace, for time travel. */
@@ -141,12 +156,13 @@ export class Machine {
     const regs = Registers.initial(this.program.entry);
     const mem = new Memory();
     mem.loadBytes(this.program.data.base, this.program.data.bytes);
-    this.state = { regs, mem, console: [], input: { values: this.inputValues, next: 0 } };
+    this.state = { regs, fp: new FpRegisters(), mem, console: [], input: { values: this.inputValues, next: 0 } };
     this.traceList = [];
     this.statusValue = 'ready';
     this.errorValue = null;
     this.steps = 0;
     this.lastLine = null;
+    this.changedFp = new Set();
     this.changedRegs = new Set();
     this.changedBytes = new Set();
   }
@@ -155,6 +171,7 @@ export class Machine {
     return {
       steps: this.steps,
       regs: this.state.regs.clone(),
+      fp: this.state.fp.clone(),
       mem: this.state.mem.clone(),
       console: [...this.state.console],
       inputNext: this.state.input.next,
@@ -162,17 +179,19 @@ export class Machine {
       error: this.errorValue,
       lastLine: this.lastLine,
       changedRegs: new Set(this.changedRegs),
+      changedFp: new Set(this.changedFp),
       changedBytes: new Set(this.changedBytes),
     };
   }
   /** Returns to a checkpoint taken from this machine or from a replica of it. The trace is not rewound (replicas keep none). */
   restore(cp: Checkpoint): void {
-    this.state = { regs: cp.regs.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
+    this.state = { regs: cp.regs.clone(), fp: cp.fp.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
     this.steps = cp.steps;
     this.statusValue = cp.status;
     this.errorValue = cp.error;
     this.lastLine = cp.lastLine;
     this.changedRegs = new Set(cp.changedRegs);
+    this.changedFp = new Set(cp.changedFp);
     this.changedBytes = new Set(cp.changedBytes);
     if (this.recordTrace) this.traceList = this.traceList.slice(0, cp.steps);
   }
@@ -180,6 +199,8 @@ export class Machine {
   digest(): string {
     return JSON.stringify({
       regs: this.state.regs.values(),
+      fp: this.state.fp.values(),
+      fpFlags: this.state.fp.flags,
       pc: this.state.regs.pc,
       mem: this.state.mem.entries(),
       console: this.consoleText,
@@ -190,9 +211,9 @@ export class Machine {
     });
   }
 
-  /** Queues an input value for syscall 5 and resumes an awaiting machine. */
-  provideInput(value: number): void {
-    this.inputValues.push(value | 0);
+  /** Queues one input line (syscalls 5, 6, 7) and resumes an awaiting machine. */
+  provideInput(value: InputValue): void {
+    this.inputValues.push(String(value));
     if (this.statusValue === 'awaiting-input') this.statusValue = 'running';
   }
 
@@ -210,12 +231,15 @@ export class Machine {
   snapshot(): MachineSnapshot {
     return {
       regs: this.state.regs.values(),
+      fp: this.state.fp.values(),
+      fpFlags: this.state.fp.flags,
       pc: this.state.regs.pc,
       status: this.statusValue,
       error: this.errorValue,
       console: this.consoleText,
       steps: this.steps,
       changedRegs: new Set(this.changedRegs),
+      changedFp: new Set(this.changedFp),
       changedBytes: new Set(this.changedBytes),
     };
   }
@@ -258,6 +282,7 @@ export class Machine {
     }
 
     const before = regs.values();
+    const fpBefore = this.state.fp.values();
     let result;
     try {
       result = execute(instr, this.state, this.steps);
@@ -277,6 +302,9 @@ export class Machine {
     const after = regs.values();
     this.changedRegs = new Set();
     for (let r = 0; r < REGISTER_COUNT; r++) if (before[r] !== after[r]) this.changedRegs.add(r);
+    this.changedFp = new Set();
+    const fpAfter = this.state.fp.values();
+    for (let r = 0; r < 32; r++) if (fpBefore[r] !== fpAfter[r]) this.changedFp.add(r);
     this.changedBytes = new Set();
     if (result.stored !== null) {
       for (let i = 0; i < result.stored.size; i++) this.changedBytes.add((result.stored.addr + i) >>> 0);

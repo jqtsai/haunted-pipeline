@@ -15,6 +15,9 @@ import { HI, LO, RA, V0, type Instr, type Reg } from '../isa';
 import * as alu from './alu';
 import { kindOf, readStageOf, type TraceEntry } from './trace';
 import { checkService, runSyscall, syscallReads, syscallWrites, type SyscallContext } from './syscalls';
+import { executeFp } from './fpExecute';
+import { fpAccess } from '../fpAccess';
+import { OPS } from '../isa';
 
 export type CpuState = SyscallContext;
 
@@ -74,8 +77,16 @@ export function execute(instr: Instr, s: CpuState, seq: number): ExecResult {
     if (cond) nextPc = (pc + 4 + imm * 4) >>> 0;
   };
   const address = (): number => (g(rs) + imm) >>> 0;
-
-  switch (op) {
+  // v4: coprocessor 1 (fpExecute.ts). Access lists are static; bc1t/bc1f branch like beq.
+  const shape = OPS[op].shape;
+  const isFp = op.includes('.') || shape === 'ft,mem' || shape === 'rt,fs' || shape === 'cc,label';
+  if (isFp) {
+    const out = executeFp(instr, s);
+    ({ reads, writes } = fpAccess(instr));
+    stored = out.stored;
+    taken = out.taken;
+    if (taken) nextPc = (pc + 4 + imm * 4) >>> 0;
+  } else switch (op) {
     case 'add': rType((a, b) => alu.addChecked(a, b, 'add')); break;
     case 'addu': rType(alu.addWrap); break;
     case 'sub': rType((a, b) => alu.subChecked(a, b, 'sub')); break;

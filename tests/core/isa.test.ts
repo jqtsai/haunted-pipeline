@@ -48,6 +48,12 @@ describe('opcode table', () => {
     'mult', 'multu', 'div', 'divu', 'mfhi', 'mflo', 'mul',
     'addi', 'addiu', 'andi', 'ori', 'xori', 'slti', 'sltiu', 'lui', 'lw', 'sw', 'lb', 'lbu', 'sb',
     'beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'j', 'jal', 'syscall',
+    // Coprocessor 1 (v4)
+    'lwc1', 'swc1', 'ldc1', 'sdc1', 'mtc1', 'mfc1', 'bc1t', 'bc1f',
+    ...['add', 'sub', 'mul', 'div', 'sqrt', 'abs', 'neg', 'mov'].flatMap((o) => [`${o}.s`, `${o}.d`]),
+    'cvt.s.d', 'cvt.s.w', 'cvt.d.s', 'cvt.d.w', 'cvt.w.s', 'cvt.w.d',
+    ...['trunc', 'round', 'ceil', 'floor'].flatMap((o) => [`${o}.w.s`, `${o}.w.d`]),
+    ...['eq', 'lt', 'le'].flatMap((c) => [`c.${c}.s`, `c.${c}.d`]),
   ];
 
   it('has an operand shape for every real instruction in the steering file, and nothing else', () => {

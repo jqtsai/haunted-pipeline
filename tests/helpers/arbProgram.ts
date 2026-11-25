@@ -61,6 +61,33 @@ const unsafeStraight: fc.Arbitrary<string[]> = fc.oneof(
     op === 'div' ? [`div ${a}, ${b}`] : [`${op === 'div3' ? 'div' : 'rem'} ${d}, ${a}, ${b}`]),
 );
 
+// v4: floating-point items (opts.fp). Data adds d0..d7 (.double) and s0..s7 (.float); $s5 holds the
+// address of d0. add.s is left out of safe programs because MARS reports an infinite add.s result as an
+// overflow (see fpu.ts); it is part of the unsafe set.
+const fd = fc.constantFrom('$f0', '$f2', '$f4', '$f6');
+const fsReg = fc.constantFrom('$f0', '$f1', '$f2', '$f3', '$f5', '$f7');
+const dLabel = fc.integer({ min: 0, max: 7 }).map((k) => `d${k}`);
+const sLabel = fc.integer({ min: 0, max: 7 }).map((k) => `s${k}`);
+const fpStraight: fc.Arbitrary<string[]> = fc.oneof(
+  fc.tuple(fc.constantFrom('l.d', 's.d'), fd, dLabel).map(([op, f, l]) => [`${op} ${f}, ${l}`]),
+  fc.tuple(fc.constantFrom('ldc1', 'sdc1'), fd, fc.integer({ min: 0, max: 7 })).map(([op, f, k]) => [`${op} ${f}, ${k * 8}($s5)`]),
+  fc.tuple(fc.constantFrom('l.s', 's.s', 'lwc1', 'swc1'), fsReg, sLabel).map(([op, f, l]) => [`${op} ${f}, ${l}`]),
+  fc.tuple(fc.constantFrom('add.d', 'sub.d', 'mul.d', 'div.d'), fd, fd, fd).map(([op, a, b, c]) => [`${op} ${a}, ${b}, ${c}`]),
+  fc.tuple(fc.constantFrom('sub.s', 'mul.s', 'div.s'), fsReg, fsReg, fsReg).map(([op, a, b, c]) => [`${op} ${a}, ${b}, ${c}`]),
+  fc.tuple(fc.constantFrom('abs.d', 'neg.d', 'mov.d', 'sqrt.d'), fd, fd).map(([op, a, b]) => [`${op} ${a}, ${b}`]),
+  fc.tuple(fc.constantFrom('abs.s', 'neg.s', 'mov.s', 'sqrt.s', 'cvt.s.w', 'cvt.w.s', 'trunc.w.s', 'round.w.s', 'ceil.w.s', 'floor.w.s'), fsReg, fsReg)
+    .map(([op, a, b]) => [`${op} ${a}, ${b}`]),
+  fc.tuple(fc.constantFrom('cvt.d.s', 'cvt.d.w'), fd, fsReg).map(([op, a, b]) => [`${op} ${a}, ${b}`]),
+  fc.tuple(fc.constantFrom('cvt.s.d', 'cvt.w.d', 'trunc.w.d', 'round.w.d', 'ceil.w.d', 'floor.w.d'), fsReg, fd).map(([op, a, b]) => [`${op} ${a}, ${b}`]),
+  fc.tuple(fc.constantFrom('mtc1', 'mfc1'), reg, fsReg).map(([op, r, f]) => [`${op} ${r}, ${f}`]),
+  fc.tuple(fc.constantFrom('c.eq.d', 'c.lt.d', 'c.le.d'), fd, fd).map(([op, a, b]) => [`${op} ${a}, ${b}`]),
+  fc.tuple(fc.constantFrom('c.eq.s', 'c.lt.s', 'c.le.s'), fsReg, fsReg).map(([op, a, b]) => [`${op} ${a}, ${b}`]),
+  fd.map((f) => [`mov.d $f12, ${f}`, 'li $v0, 3', 'syscall']),
+  fsReg.map((f) => [`mov.s $f12, ${f}`, 'li $v0, 2', 'syscall']),
+);
+const fpUnsafe: fc.Arbitrary<string[]> = fc.tuple(fsReg, fsReg, fsReg).map(([a, b, c]) => [`add.s ${a}, ${b}, ${c}`]);
+const fpBranch: fc.Arbitrary<(l: string) => string[]> = fc.tuple(fc.constantFrom('bc1t', 'bc1f'), fc.constantFrom('c.lt.d $f0, $f2', 'c.eq.s $f1, $f3', 'c.le.d $f4, $f6'))
+  .map(([op, cmp]) => (l: string) => [cmp, `${op} ${l}`]);
 /** A forward branch; the target is chosen when the program is rendered. */
 type BranchItem = { kind: 'branch'; render: (label: string) => string[]; pick: number };
 type StraightItem = { kind: 'straight'; lines: string[] };
@@ -78,11 +105,16 @@ const branchItem: fc.Arbitrary<BranchItem> = fc.tuple(
   fc.nat(),
 ).map(([render, pick]) => ({ kind: 'branch' as const, render, pick }));
 
-function itemArb(unsafe: boolean): fc.Arbitrary<Item> {
-  const line = unsafe ? fc.oneof({ weight: 4, arbitrary: straight }, { weight: 1, arbitrary: unsafeStraight }) : straight;
+function itemArb(unsafe: boolean, fp: boolean): fc.Arbitrary<Item> {
+  const intLine = unsafe ? fc.oneof({ weight: 4, arbitrary: straight }, { weight: 1, arbitrary: unsafeStraight }) : straight;
+  const fpLine = unsafe ? fc.oneof({ weight: 6, arbitrary: fpStraight }, { weight: 1, arbitrary: fpUnsafe }) : fpStraight;
+  const line = fp ? fc.oneof({ weight: 1, arbitrary: intLine }, { weight: 2, arbitrary: fpLine }) : intLine;
+  const branch = fp
+    ? fc.oneof(branchItem, fc.tuple(fpBranch, fc.nat()).map(([render, pick]) => ({ kind: 'branch' as const, render, pick })))
+    : branchItem;
   return fc.oneof(
     { weight: 6, arbitrary: line.map((lines) => ({ kind: 'straight' as const, lines })) },
-    { weight: 2, arbitrary: branchItem },
+    { weight: 2, arbitrary: branch },
     {
       weight: 1,
       arbitrary: fc.tuple(fc.integer({ min: 1, max: 5 }), fc.array(line, { minLength: 1, maxLength: 5 }))
@@ -91,11 +123,23 @@ function itemArb(unsafe: boolean): fc.Arbitrary<Item> {
   );
 }
 
-function render(words: number[], items: Item[]): string {
+/** FP data: finite doubles and floats written as decimal literals. */
+const fpData = fc.tuple(
+  fc.array(fc.double({ min: -1e6, max: 1e6, noNaN: true, noDefaultInfinity: true }), { minLength: 8, maxLength: 8 }),
+  fc.array(fc.float({ min: -1e4, max: 1e4, noNaN: true, noDefaultInfinity: true }), { minLength: 8, maxLength: 8 }),
+);
+function render(words: number[], items: Item[], fp: [number[], number[]] | null = null): string {
   const n = items.length;
   const out: string[] = ['.data'];
   words.forEach((w, k) => out.push(`w${k}: .word ${w}`));
+  if (fp !== null) {
+    // String(-0) is "0"; keep the sign so the literal is the same value.
+    const lit = (v: number): string => (Object.is(v, -0) ? '-0.0' : /[.e]/.test(String(v)) ? String(v) : `${v}.0`);
+    fp[0].forEach((v, k) => out.push(`d${k}: .double ${lit(v)}`));
+    fp[1].forEach((v, k) => out.push(`s${k}: .float ${lit(v)}`));
+  }
   out.push('.text', 'main:', '  la $s7, w0');
+  if (fp !== null) out.push('  la $s5, d0');
   items.forEach((item, i) => {
     let lines: string[];
     if (item.kind === 'straight') lines = item.lines;
@@ -107,8 +151,13 @@ function render(words: number[], items: Item[]): string {
   return out.join('\n');
 }
 
-export function arbProgram(opts: { unsafe?: boolean; maxItems?: number } = {}): fc.Arbitrary<string> {
+export function arbProgram(opts: { unsafe?: boolean; maxItems?: number; fp?: boolean } = {}): fc.Arbitrary<string> {
+  const fp = opts.fp ?? false;
   return fc
-    .tuple(fc.array(int32, { minLength: 16, maxLength: 16 }), fc.array(itemArb(opts.unsafe ?? false), { maxLength: opts.maxItems ?? 30 }))
-    .map(([words, items]) => render(words, items));
+    .tuple(
+      fc.array(int32, { minLength: 16, maxLength: 16 }),
+      fc.array(itemArb(opts.unsafe ?? false, fp), { maxLength: opts.maxItems ?? 30 }),
+      fp ? fpData : fc.constant(null),
+    )
+    .map(([words, items, data]) => render(words, items, data));
 }

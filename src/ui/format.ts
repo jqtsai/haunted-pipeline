@@ -2,6 +2,8 @@
 // mips-subset.md, "Semantics": branch targets are PC + 4 + offset * 4 (shown as the label).
 
 import { OPS, registerName, type Instr } from '../core/isa';
+const f = (n: number | undefined): string => `$f${n ?? 0}`;
+const ccText = (i: Instr): string => (i.cc !== undefined && i.cc !== 0 ? `${i.cc}, ` : '');
 
 export const hex32 = (v: number): string => `0x${(v >>> 0).toString(16).padStart(8, '0')}`;
 export const hex8 = (v: number): string => (v & 0xff).toString(16).padStart(2, '0');
@@ -34,6 +36,12 @@ export function disassemble(instr: Instr, labelAt: ReadonlyMap<number, string> =
     case 'rs,label': return `${op} ${r(instr.rs)}, ${target(instr.pc + 4 + imm * 4)}`;
     case 'label': return `${op} ${target(instr.target ?? 0)}`;
     case 'none': return op;
+    case 'ft,mem': return `${op} ${f(instr.ft)}, ${imm}(${r(instr.rs)})`;
+    case 'fd,fs,ft': return `${op} ${f(instr.fd)}, ${f(instr.fs)}, ${f(instr.ft)}`;
+    case 'fd,fs': return `${op} ${f(instr.fd)}, ${f(instr.fs)}`;
+    case 'rt,fs': return `${op} ${r(instr.rt)}, ${f(instr.fs)}`;
+    case 'cc,fs,ft': return `${op} ${ccText(instr)}${f(instr.fs)}, ${f(instr.ft)}`;
+    case 'cc,label': return `${op} ${ccText(instr)}${target(instr.pc + 4 + imm * 4)}`;
   }
 }
 

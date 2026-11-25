@@ -17,6 +17,7 @@ import { createInputBox, type InputBox } from './inputBox';
 import { createRegistersPanel } from './registersPanel';
 import { createMemoryPanel } from './memoryPanel';
 import { createConsolePanel } from './consolePanel';
+import { createFpRegistersPanel } from './fpRegistersPanel';
 import { SP } from '../core/isa';
 import { simulatePipeline, suggestExorcism, type Hazard, type PipelineConfig, type PipelineResult } from '../core/pipeline';
 type BranchResolution = PipelineConfig['branchResolution'];
@@ -209,7 +210,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     announcer.status(t('status.reset'));
   }
 
-  function submitInput(values: number[]): void {
+  function submitInput(values: string[]): void {
     const m = ensureMachine();
     if (m === null) return;
     const wasWaiting = m.status === 'awaiting-input';
@@ -314,6 +315,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const consolePanel = createConsolePanel(consoleMount);
   const registersPanel = createRegistersPanel(byId('registers-mount'));
   const memoryPanel = createMemoryPanel(byId('memory-mount'));
+  const fpRegistersPanel = createFpRegistersPanel(byId('fpregisters-mount'));
   const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard, exportSvg });
   const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
@@ -360,6 +362,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     editor.setCurrentLine(v === null ? null : v.isStopped ? (v.error?.line ?? null) : v.currentLine);
     const snap = v?.snapshot() ?? null;
     registersPanel.render({ regs: snap?.regs ?? null, pc: snap?.pc ?? null, changed: snap?.changedRegs ?? new Set() });
+    fpRegistersPanel.render({ fp: snap?.fp ?? null, flags: snap?.fpFlags ?? 0, changed: snap?.changedFp ?? new Set() });
     memoryPanel.render({
       readByte: v === null ? null : (a) => v.memory.readByte(a),
       changedBytes: snap?.changedBytes ?? new Set(),

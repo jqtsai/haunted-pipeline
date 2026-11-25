@@ -4,21 +4,21 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { parseIntegers } from '../ui/parseInput';
+import { parseInputLines } from '../ui/parseInput';
 import { analyse, assembleOnly } from '../cli/report';
 const options = {
   source: z.string().describe('MIPS assembly source text'),
-  input: z.union([z.string(), z.array(z.number().int())]).optional().describe('Integers for syscall 5, as "1 2 3" or [1, 2, 3]'),
+  input: z.union([z.string(), z.array(z.union([z.number(), z.string()]))]).optional().describe('Input for syscalls 5, 6 and 7, one value per read, as "1 2.5 3" or [1, 2.5, 3]'),
   forwarding: z.boolean().optional().describe('Forwarding on (default true)'),
   branch: z.enum(['ID', 'MEM']).optional().describe('Where branches and jumps are decided (default ID)'),
 };
-type Args = { source: string; input?: string | number[]; forwarding?: boolean; branch?: 'ID' | 'MEM' };
+type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM' };
 const json = (value: unknown, isError = false) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }], isError });
 function run(a: Args) {
-  let input: number[] = [];
+  let input: (number | string)[] = [];
   if (typeof a.input === 'string') {
     if (a.input.trim() !== '') {
-      const p = parseIntegers(a.input);
+      const p = parseInputLines(a.input);
       if (!p.ok) return { bad: p.message } as const;
       input = p.values;
     }

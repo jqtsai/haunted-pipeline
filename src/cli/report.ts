@@ -10,8 +10,8 @@ import { groupHazards } from '../ui/hazardGroups';
 import { ghostText, KIND_BADGE } from '../ui/ghostText';
 export type BranchResolution = PipelineConfig['branchResolution'];
 export interface AnalyseOptions {
-  /** Integers for syscall 5. */
-  input?: readonly number[];
+  /** Input lines for syscalls 5, 6 and 7 (numbers are turned into their text). */
+  input?: readonly (number | string)[];
   /** Default true. */
   forwarding?: boolean;
   /** Default 'ID'. */

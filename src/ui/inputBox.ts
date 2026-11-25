@@ -4,18 +4,18 @@
 import { h } from './dom';
 import { t, tn } from './i18n';
 
-export { parseIntegers, type ParsedInput } from './parseInput';
-import { parseIntegers } from './parseInput';
+export { parseIntegers, parseInputLines, type ParsedInput } from './parseInput';
+import { parseInputLines } from './parseInput';
 export interface InputBox {
   render(view: { awaiting: boolean; pending: number }): void;
   focus(): void;
 }
 
-export function createInputBox(mount: HTMLElement, submit: (values: number[]) => void): InputBox {
+export function createInputBox(mount: HTMLElement, submit: (values: string[]) => void): InputBox {
   const input = h('input', {
     type: 'text',
     id: 'syscall-input',
-    inputmode: 'numeric',
+    inputmode: 'decimal',
     autocomplete: 'off',
     'aria-describedby': 'syscall-input-help syscall-input-message',
   });
@@ -27,7 +27,7 @@ export function createInputBox(mount: HTMLElement, submit: (values: number[]) =>
     h('button', { type: 'submit' }, t('input.submit')));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const parsed = parseIntegers(input.value);
+    const parsed = parseInputLines(input.value);
     if (!parsed.ok) {
       message.textContent = parsed.message;
       input.setAttribute('aria-invalid', 'true');

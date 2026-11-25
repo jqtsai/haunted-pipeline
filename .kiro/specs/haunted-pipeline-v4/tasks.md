@@ -15,10 +15,10 @@ Conventions for every task:
   - [x] 1.1 `Registers.clone`, `Memory.clone`, `Machine.checkpoint/restore`, `src/core/timetravel`, `src/core/pipeline/moment.ts`; **PBT (V4-1, V4-2, V4-3, V4-4, V4-5)**.
   - [x] 1.2 `timeTravel.ts` panel, `app.ts` cycle state, panels read the viewed state, timeline and ghost list at cycle n, keyboard, live announcements, i18n, e2e.
   - _Requirements: 1_
-- [ ] 2. Floating point
-  - [ ] 2.1 ISA tables, lexer float literals, `.float` and `.double`, pseudo `l.s s.s l.d s.d`, even-register check, remove the "not supported" error.
-  - [ ] 2.2 `FpRegisters`, `fpu.ts`, `javaFormat.ts`, execute, syscalls 2, 3, 6, 7, trace and timing integration, checkpoint support; **PBT (V4-6 to V4-11)**.
-  - [ ] 2.3 FP register panel, input box decimals, i18n, `tests/fixtures/matrix-fp.s` with hand-checked output, e2e.
+- [x] 2. Floating point
+  - [x] 2.1 ISA tables, lexer float literals, `.float` and `.double`, pseudo `l.s s.s l.d s.d`, even-register check, remove the "not supported" error.
+  - [x] 2.2 `FpRegisters`, `fpu.ts`, `javaFormat.ts`, execute, syscalls 2, 3, 6, 7, trace and timing integration, checkpoint support; **PBT (V4-6 to V4-11)**.
+  - [x] 2.3 FP register panel, input box decimals, i18n, `tests/fixtures/matrix-fp.s` with hand-checked output, e2e.
   - _Requirements: 2_
 - [ ] 3. Checkpoint: time travel and floating point
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.

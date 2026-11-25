@@ -75,4 +75,12 @@ describe('CLI', () => {
     expect(cli([ex('loop-sum.s'), '--bogus']).code).toBe(1);
     expect(cli([ex('loop-sum.s'), '--input', 'x']).code).toBe(1);
   });
+  it('v4: runs the floating-point matrix fixture with decimal input lines', () => {
+    const r = cli([fx('matrix-fp.s'), '--input', '2 3 2 1 0.5 0 -1 1 2 3 4 5 6 0.5 1 1.5 -2 2 0.25']);
+    expect(r.code).toBe(0);
+    expect(r.out.startsWith('10.5 -1.75\n21.5 -5.5\n')).toBe(true);
+    const bad = cli([fx('matrix-fp.s'), '--input', '2 x']);
+    expect(bad.code).toBe(1);
+    expect(bad.err).toMatch(/"x" is not a number/);
+  });
 });

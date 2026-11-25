@@ -26,6 +26,8 @@ export interface Token {
   column: number;
   /** Numeric value for `number` tokens. */
   value?: number;
+  /** v4: a decimal literal with a fraction or exponent (`1.5`, `-2e-3`), for .float/.double. */
+  float?: boolean;
   /** Decoded contents for `string` tokens. */
   str?: string;
   /** Message for `error` tokens. */
@@ -44,6 +46,8 @@ const IDENT_START = /[A-Za-z_.]/;
 const IDENT_PART = /[A-Za-z0-9_.]/;
 const WORD_PART = /[A-Za-z0-9_]/;
 const NUMBER = /^[-+]?(?:0[xX][0-9a-fA-F]+|0[bB][01]+|[0-9]+)/;
+/** v4: decimal float literal (mips-subset.md, `.float` and `.double`). Needs a fraction or an exponent. */
+const FLOAT = /^[-+]?[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?/;
 
 function parseNumber(text: string): number {
   let sign = 1;
@@ -144,6 +148,12 @@ export function lexLine(text: string, line: number): Token[] {
 
     const signed = c === '-' || c === '+';
     if (/[0-9]/.test(c) || (signed && /[0-9]/.test(text[i + 1] ?? ''))) {
+      const fl = FLOAT.exec(text.slice(i));
+      if (fl !== null && /[.eE]/.test(fl[0]) && !/^[-+]?0[xXbB]/.test(fl[0]) && !WORD_PART.test(text[i + fl[0].length] ?? '')) {
+        push('number', i, i + fl[0].length, { value: Number(fl[0]), float: true });
+        i += fl[0].length;
+        continue;
+      }
       let j = i + (signed ? 1 : 0);
       while (j < text.length && WORD_PART.test(text[j]!)) j += 1;
       const raw = text.slice(i, j);

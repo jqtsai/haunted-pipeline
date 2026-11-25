@@ -6,6 +6,9 @@
 //   `blt/bgt/ble/bge` also accept an immediate second operand (load it into `$at` first, as MARS does).
 //   Use `$at` for temporaries exactly as MARS does: `la rd, L` and 32-bit `li` are `lui $at, hi` + `ori rd, $at, lo`.
 //   For `lw/sw rt, label`, `hi` must be adjusted (+1) when the signed low half is negative.
+// mips-subset.md, Pseudo-instructions (v4): l.s, s.s, l.d, s.d are aliases of lwc1, swc1, ldc1, sdc1 with the
+//   same label forms as lw/sw. Coprocessor 1: "Double operations need even register numbers (an odd one is an
+//   assembly error)"; c.xx and bc1t/bc1f accept an optional condition code 0..7.
 // mips-subset.md, "Assembler": Addressing: `offset($reg)` and `label($reg)` / `label` for loads and stores.
 // mips-subset.md, "Semantics": immediates sign-extended for arithmetic/branch/load-store offsets,
 //   zero-extended for andi/ori/xori.
@@ -15,7 +18,7 @@
 // known as soon as expansion finishes (R2.7).
 
 import {
-  AT, OPS, ZERO, fits32, fitsSigned16, fitsUnsigned16, isRealOp, signExtend16,
+  AT, OPS, ZERO, fits32, fitsSigned16, fitsUnsigned16, fpOperandWidths, isRealOp, signExtend16,
   type Op, type Reg, type Shape,
 } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
@@ -46,6 +49,10 @@ export interface InstrTemplate {
   /** Already extended per op: signed for signed16 ops, 0..65535 for unsigned16 ops. */
   imm?: number;
   shamt?: number;
+  fd?: number;
+  fs?: number;
+  ft?: number;
+  cc?: number;
   /** Set when imm (or the j/jal target) comes from a label. */
   ref?: LabelRef;
   line: number;
@@ -53,7 +60,7 @@ export interface InstrTemplate {
 }
 
 export const PSEUDO_MNEMONICS: readonly string[] = [
-  'li', 'la', 'move', 'b', 'blt', 'bgt', 'ble', 'bge', 'beqz', 'bnez', 'nop', 'rem',
+  'li', 'la', 'move', 'b', 'blt', 'bgt', 'ble', 'bge', 'beqz', 'bnez', 'nop', 'rem', 'l.s', 's.s', 'l.d', 's.d',
   // `div` is both a real instruction (2 operands) and a pseudo (3 operands).
 ];
 
@@ -116,6 +123,25 @@ function reg(s: InstrStatement, i: number): Reg {
   return o.reg;
 }
 
+/** An FP register operand; a double operand must be even (the pair is $fN, $fN+1). */
+function freg(s: InstrStatement, i: number, width: 's' | 'd' | 'w' | undefined): number {
+  const o = operand(s, i);
+  if (o.kind !== 'freg') fail(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be a floating-point register ($f0 to $f31)`);
+  if (width === 'd' && o.reg % 2 === 1) {
+    fail(o.tok, `${s.mnemonic} needs an even-numbered register for a double, found ${o.tok.text}`);
+  }
+  return o.reg;
+}
+/** Optional leading condition code (c.xx and bc1t/bc1f): returns the code and how many operands it used. */
+function conditionCode(s: InstrStatement, total: number): { cc: number; shift: number } {
+  if (s.operands.length === total + 1 && s.operands[0]!.kind === 'imm') {
+    const { value, tok } = immediate(s, 0);
+    if (!Number.isInteger(value) || value < 0 || value > 7) fail(tok, `Condition code ${tok.text} must be 0 to 7`);
+    return { cc: value, shift: 1 };
+  }
+  checkCount(s, total);
+  return { cc: 0, shift: 0 };
+}
 function label(s: InstrStatement, i: number): { name: string; tok: Token } {
   const o = operand(s, i);
   if (o.kind !== 'label') fail(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.label}`);
@@ -198,43 +224,70 @@ function expandReal(s: InstrStatement, op: Op, shape: Shape): InstrTemplate[] {
       checkCount(s, 0);
       return [{ op, line }];
     case 'rt,mem':
+    case 'ft,mem':
       return expandMemory(s, op);
+    case 'fd,fs,ft': {
+      checkCount(s, 3);
+      const w = fpOperandWidths(op);
+      return [{ op, fd: freg(s, 0, w.fd), fs: freg(s, 1, w.fs), ft: freg(s, 2, w.ft), line }];
+    }
+    case 'fd,fs': {
+      checkCount(s, 2);
+      const w = fpOperandWidths(op);
+      return [{ op, fd: freg(s, 0, w.fd), fs: freg(s, 1, w.fs), line }];
+    }
+    case 'rt,fs':
+      checkCount(s, 2);
+      return [{ op, rt: reg(s, 0), fs: freg(s, 1, 's'), line }];
+    case 'cc,fs,ft': {
+      const { cc, shift } = conditionCode(s, 2);
+      const w = fpOperandWidths(op);
+      return [{ op, cc, fs: freg(s, shift, w.fs), ft: freg(s, shift + 1, w.ft), line }];
+    }
+    case 'cc,label': {
+      const { cc, shift } = conditionCode(s, 1);
+      const l = label(s, shift);
+      return [{ op, cc, ref: ref(l.name, 'branch', l.tok), line }];
+    }
   }
 }
 
-/** lw/sw/lb/lbu/sb rt, <address> in every addressing form. */
-function expandMemory(s: InstrStatement, op: Op): InstrTemplate[] {
+/** lw/sw/lb/lbu/sb rt, <address> and lwc1/swc1/ldc1/sdc1 ft, <address> in every addressing form. */
+function expandMemory(s: InstrStatement, op: Op, fromAlias = false): InstrTemplate[] {
   checkCount(s, 2);
-  const rt = reg(s, 0);
+  const fp = OPS[op].shape === 'ft,mem';
+  // The data register goes in `rt` for integer ops and in `ft` for FP ops (same encoding field).
+  const dest: { rt?: Reg; ft?: number } = fp ? { ft: freg(s, 0, fpOperandWidths(op).ft) } : { rt: reg(s, 0) };
   const o = operand(s, 1);
   const line = s.line;
   const pseudo = { line, fromPseudo: s.text };
+  const simple = fromAlias ? pseudo : { line };
   switch (o.kind) {
     case 'mem': {
-      if (o.offset === null) return [{ op, rt, rs: o.base, imm: 0, line }];
-      if (o.offset.kind === 'imm') return [{ op, rt, rs: o.base, imm: checkSigned16(o.offset.value, o.tok), line }];
+      if (o.offset === null) return [{ op, ...dest, rs: o.base, imm: 0, ...simple }];
+      if (o.offset.kind === 'imm') return [{ op, ...dest, rs: o.base, imm: checkSigned16(o.offset.value, o.tok), ...simple }];
       // label($reg): lui $at, hi ; addu $at, $at, $reg ; op rt, lo($at)
       const name = o.offset.name;
       return [
         { op: 'lui', rt: AT, ref: ref(name, 'hiAdj', o.tok), ...pseudo },
         { op: 'addu', rd: AT, rs: AT, rt: o.base, ...pseudo },
-        { op, rt, rs: AT, ref: ref(name, 'loMem', o.tok), ...pseudo },
+        { op, ...dest, rs: AT, ref: ref(name, 'loMem', o.tok), ...pseudo },
       ];
     }
     case 'label':
       // label: lui $at, hi ; op rt, lo($at)
       return [
         { op: 'lui', rt: AT, ref: ref(o.name, 'hiAdj', o.tok), ...pseudo },
-        { op, rt, rs: AT, ref: ref(o.name, 'loMem', o.tok), ...pseudo },
+        { op, ...dest, rs: AT, ref: ref(o.name, 'loMem', o.tok), ...pseudo },
       ];
     case 'imm': {
       // Absolute address.
       if (!fits32(o.value)) fail(o.tok, `Address ${o.tok.text} does not fit in 32 bits`);
-      if (fitsSigned16(o.value)) return [{ op, rt, rs: ZERO, imm: o.value, line }];
+      if (fitsSigned16(o.value)) return [{ op, ...dest, rs: ZERO, imm: o.value, ...simple }];
       const { hi, lo } = splitSigned(o.value);
       return [
         { op: 'lui', rt: AT, imm: hi, ...pseudo },
-        { op, rt, rs: AT, imm: lo, ...pseudo },
+        { op, ...dest, rs: AT, imm: lo, ...pseudo },
       ];
     }
     default:
@@ -322,6 +375,10 @@ function expandPseudo(s: InstrStatement): InstrTemplate[] {
       out.push({ op: branch, rs: AT, rt: ZERO, ref: ref(l.name, 'branch', l.tok), ...p });
       return out;
     }
+    case 'l.s': return expandMemory(s, 'lwc1', true);
+    case 's.s': return expandMemory(s, 'swc1', true);
+    case 'l.d': return expandMemory(s, 'ldc1', true);
+    case 's.d': return expandMemory(s, 'sdc1', true);
     case 'div':
     case 'rem': {
       checkCount(s, 3);
