@@ -30,7 +30,7 @@ describe('MCP server', () => {
   });
   it('honours forwarding, branch and input options', async () => {
     const off = JSON.parse(textOf(await client.callTool({ name: 'run_program', arguments: { source: loopSum, forwarding: false, branch: 'MEM' } })));
-    expect(off.settings).toEqual({ forwarding: false, branch: 'MEM', delayed: false });
+    expect(off.settings).toEqual({ forwarding: false, branch: 'MEM', delayed: false, predictor: { kind: 'none', entries: 16 } });
     const src = '.text\nmain: li $v0, 5\nsyscall\nmove $a0, $v0\nli $v0, 1\nsyscall\nli $v0, 10\nsyscall\n';
     for (const input of ['7', [7]]) {
       const r = JSON.parse(textOf(await client.callTool({ name: 'run_program', arguments: { source: src, input } })));

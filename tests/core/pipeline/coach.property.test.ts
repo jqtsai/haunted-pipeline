@@ -3,7 +3,8 @@
 //     cycle with forwarding on. (v2 R5)
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { simulatePipeline, staticAccess } from '../../../src/core/pipeline';
+import { NO_PREDICTOR, simulatePipeline, staticAccess, type PredictorConfig } from '../../../src/core/pipeline';
+import { PIPELINE_SETTINGS } from '../../helpers/settings';
 import { Machine } from '../../../src/core/cpu/machine';
 import { arbProgram } from '../../helpers/arbProgram';
 import { assembleOk, machineState } from '../../helpers/run';
@@ -54,8 +55,9 @@ const arbLoop = fc.tuple(fc.array(fc.integer({ min: -1000, max: 1000 }), { minLe
   ].join('\n'));
 
 describe('V5: applying a suggestion', () => {
-  function check(src: string, mode: PipelineConfig['branchResolution']): number {
-    const ON = { forwarding: true, branchResolution: mode } as const;
+  // v4 V4-26: for each predictor too (a move stays inside one basic block, so branch PCs do not change).
+  function check(src: string, mode: PipelineConfig['branchResolution'], predictor: PredictorConfig = NO_PREDICTOR): number {
+    const ON = { forwarding: true, branchResolution: mode, predictor } as const;
     const before = new Machine(assembleOk(src));
     before.run();
     const cyclesBefore = simulatePipeline(before.trace, ON).totalCycles;
@@ -74,14 +76,13 @@ describe('V5: applying a suggestion', () => {
   it('keeps the final state and saves at least 1 cycle (load-heavy loops)', () => {
     let suggested = 0;
     fc.assert(fc.property(arbLoop, (src) => {
-      suggested += check(src, 'ID') + check(src, 'MEM');
-    }), { numRuns: 500 });
+      for (const s of PIPELINE_SETTINGS) suggested += check(src, s.mode, s.predictor);
+    }), { numRuns: 250 });
     expect(suggested).toBeGreaterThan(20);
   });
   it('keeps the final state and saves at least 1 cycle (general programs, branches, calls)', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 60 }), (src) => {
-      check(src, 'ID');
-      check(src, 'MEM');
-    }), { numRuns: 500 });
+      for (const s of PIPELINE_SETTINGS) check(src, s.mode, s.predictor);
+    }), { numRuns: 250 });
   });
 });

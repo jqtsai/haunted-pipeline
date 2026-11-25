@@ -37043,7 +37043,42 @@ var en = {
   "status.cache": "The data cache model is {state}. It never changes the cycle counts.",
   "reg.region": "Register values",
   "fpr.region": "Floating-point register values",
-  "tl.region": "Timeline table"
+  "tl.region": "Timeline table",
+  "g.kind.mispredict": "Mispredicted branch",
+  "g.mispredict": "{label}: {subject} was predicted {predicted} by the branch predictor ({predictor}) but it {actual}, so {thrown} ({lost} lost) and execution continued at line {line}.",
+  "g.predTaken": "taken",
+  "g.predNotTaken": "not taken",
+  "g.wasTaken": "was taken",
+  "g.wasNotTaken": "was not taken",
+  "g.predictorEntry": "{predictor}, table entry {index}",
+  "pred.none": "None (predict not taken)",
+  "pred.1bit": "1-bit",
+  "pred.2bit": "2-bit counters",
+  // ---- v4: branch prediction ----
+  "h.predictor": "Branch predictor",
+  "pred.label": "Branch predictor",
+  "pred.entries": "Table entries",
+  "pred.help": "None predicts not taken (the textbook default). A 1-bit or 2-bit predictor flushes only when it guesses wrong.",
+  "pred.note": "Each conditional branch looks up its entry ((PC >> 2) mod table size), predicts, then updates the entry with the real outcome. A wrong guess flushes like a taken branch does without a predictor; a right guess costs nothing. Jumps always flush.",
+  "pred.offSummary": "No predictor: every taken branch flushes. Pick 1-bit or 2-bit above to compare.",
+  "pred.summary": "{n} predictions, {wrong} wrong ({rate} right).",
+  "pred.summaryAt": "By cycle {cycle}: {n} predictions, {wrong} wrong ({rate} right).",
+  "pred.noBranches": "The program has not run a conditional branch yet.",
+  "pred.tableLabel": "Predictor table",
+  "pred.caption": "Predictor table entries used by the run (table size {entries})",
+  "pred.entry": "Entry",
+  "pred.state": "State",
+  "pred.next": "Next prediction",
+  "pred.lines": "Branch lines",
+  "pred.wrong": "Wrong so far",
+  "pred.more": "The first {n} of {total} used entries are shown.",
+  "pred.state.nt": "not taken (0)",
+  "pred.state.t": "taken (1)",
+  "pred.state.snt": "strongly not taken (0)",
+  "pred.state.wnt": "weakly not taken (1)",
+  "pred.state.wt": "weakly taken (2)",
+  "pred.state.st": "strongly taken (3)",
+  "status.predictor": "Branch predictor: {predictor}, {entries} entries. {summary}"
 };
 
 // src/ui/i18n/zhTW.ts
@@ -37434,7 +37469,42 @@ var zhTW = {
   "status.cache": "\u8CC7\u6599\u5FEB\u53D6\u6A21\u578B\u5DF2{state}\u3002\u5B83\u7D55\u4E0D\u6539\u8B8A\u9031\u671F\u6578\u3002",
   "reg.region": "\u66AB\u5B58\u5668\u7684\u503C",
   "fpr.region": "\u6D6E\u9EDE\u66AB\u5B58\u5668\u7684\u503C",
-  "tl.region": "\u6642\u9593\u7DDA\u8868\u683C"
+  "tl.region": "\u6642\u9593\u7DDA\u8868\u683C",
+  "g.kind.mispredict": "\u5206\u652F\u9810\u6E2C\u932F\u8AA4",
+  "g.mispredict": "{label}\uFF1A\u5206\u652F\u9810\u6E2C\u5668\uFF08{predictor}\uFF09\u9810\u6E2C{subject}{predicted}\uFF0C\u4F46\u5B83{actual}\uFF0C\u6240\u4EE5{thrown}\uFF08\u640D\u5931 {lost}\uFF09\uFF0C\u4E26\u5F9E\u7B2C {line} \u884C\u7E7C\u7E8C\u57F7\u884C\u3002",
+  "g.predTaken": "\u6703\u8DF3",
+  "g.predNotTaken": "\u4E0D\u8DF3",
+  "g.wasTaken": "\u8DF3\u4E86",
+  "g.wasNotTaken": "\u6C92\u6709\u8DF3",
+  "g.predictorEntry": "{predictor}\uFF0C\u8868\u683C\u7B2C {index} \u9805",
+  "pred.none": "\u7121\uFF08\u9810\u6E2C\u4E0D\u8DF3\uFF09",
+  "pred.1bit": "1 \u4F4D\u5143",
+  "pred.2bit": "2 \u4F4D\u5143\u8A08\u6578\u5668",
+  // ---- v4：分支預測 ----
+  "h.predictor": "\u5206\u652F\u9810\u6E2C\u5668",
+  "pred.label": "\u5206\u652F\u9810\u6E2C\u5668",
+  "pred.entries": "\u8868\u683C\u9805\u6578",
+  "pred.help": "\u7121\uFF1A\u9810\u6E2C\u4E0D\u8DF3\uFF08\u8AB2\u672C\u9810\u8A2D\uFF09\u30021 \u4F4D\u5143\u6216 2 \u4F4D\u5143\u9810\u6E2C\u5668\u53EA\u6709\u731C\u932F\u6642\u624D\u6E05\u9664\u3002",
+  "pred.note": "\u6BCF\u500B\u689D\u4EF6\u5206\u652F\u67E5\u8A62\u81EA\u5DF1\u7684\u8868\u683C\u9805\uFF08(PC >> 2) mod \u8868\u683C\u5927\u5C0F\uFF09\uFF0C\u5148\u9810\u6E2C\uFF0C\u518D\u7528\u5BE6\u969B\u7D50\u679C\u66F4\u65B0\u8A72\u9805\u3002\u731C\u932F\u6642\u7684\u6E05\u9664\u8207\u6C92\u6709\u9810\u6E2C\u5668\u6642\u5206\u652F\u6210\u7ACB\u4E00\u6A23\uFF1B\u731C\u5C0D\u5247\u4E0D\u640D\u5931\u3002\u8DF3\u8E8D\u4E00\u5F8B\u6E05\u9664\u3002",
+  "pred.offSummary": "\u6C92\u6709\u9810\u6E2C\u5668\uFF1A\u6BCF\u500B\u6210\u7ACB\u7684\u5206\u652F\u90FD\u6703\u6E05\u9664\u3002\u5728\u4E0A\u65B9\u9078\u64C7 1 \u4F4D\u5143\u6216 2 \u4F4D\u5143\u4F86\u6BD4\u8F03\u3002",
+  "pred.summary": "\u5171 {n} \u6B21\u9810\u6E2C\uFF0C\u731C\u932F {wrong} \u6B21\uFF08\u6B63\u78BA\u7387 {rate}\uFF09\u3002",
+  "pred.summaryAt": "\u5230\u7B2C {cycle} \u500B\u9031\u671F\uFF1A\u5171 {n} \u6B21\u9810\u6E2C\uFF0C\u731C\u932F {wrong} \u6B21\uFF08\u6B63\u78BA\u7387 {rate}\uFF09\u3002",
+  "pred.noBranches": "\u7A0B\u5F0F\u9084\u6C92\u6709\u57F7\u884C\u689D\u4EF6\u5206\u652F\u3002",
+  "pred.tableLabel": "\u9810\u6E2C\u5668\u8868\u683C",
+  "pred.caption": "\u9019\u6B21\u57F7\u884C\u7528\u5230\u7684\u9810\u6E2C\u5668\u8868\u683C\u9805\uFF08\u8868\u683C\u5927\u5C0F {entries}\uFF09",
+  "pred.entry": "\u9805",
+  "pred.state": "\u72C0\u614B",
+  "pred.next": "\u4E0B\u6B21\u9810\u6E2C",
+  "pred.lines": "\u5206\u652F\u6240\u5728\u884C",
+  "pred.wrong": "\u76EE\u524D\u731C\u932F\u6B21\u6578",
+  "pred.more": "\u53EA\u986F\u793A {total} \u500B\u5DF2\u4F7F\u7528\u9805\u4E2D\u7684\u524D {n} \u500B\u3002",
+  "pred.state.nt": "\u4E0D\u8DF3\uFF080\uFF09",
+  "pred.state.t": "\u6703\u8DF3\uFF081\uFF09",
+  "pred.state.snt": "\u5F37\u70C8\u4E0D\u8DF3\uFF080\uFF09",
+  "pred.state.wnt": "\u50BE\u5411\u4E0D\u8DF3\uFF081\uFF09",
+  "pred.state.wt": "\u50BE\u5411\u6703\u8DF3\uFF082\uFF09",
+  "pred.state.st": "\u5F37\u70C8\u6703\u8DF3\uFF083\uFF09",
+  "status.predictor": "\u5206\u652F\u9810\u6E2C\u5668\uFF1A{predictor}\uFF0C{entries} \u9805\u3002{summary}"
 };
 
 // src/ui/i18n/index.ts
@@ -40005,11 +40075,12 @@ function stallHazard(producer, consumer, register, cyclesLost, atCycle, wouldFor
     consumerSeq: consumer.seq
   };
 }
-function controlHazard(transfer, next, atCycle, cyclesLost = 1) {
+function controlHazard(transfer, next, atCycle, cyclesLost = 1, prediction) {
   const from = transfer.instr.fromPseudo?.split(/\s+/)[0]?.toLowerCase();
   return {
     ...from === void 0 ? {} : { producerPseudo: from },
-    kind: "control",
+    ...prediction === void 0 ? {} : { prediction },
+    kind: prediction === void 0 ? "control" : "mispredict",
     producerLine: transfer.line,
     consumerLine: next.line,
     register: null,
@@ -40022,6 +40093,34 @@ function controlHazard(transfer, next, atCycle, cyclesLost = 1) {
     consumerSeq: next.seq
   };
 }
+
+// src/core/pipeline/predictor.ts
+var NO_PREDICTOR = { kind: "none", entries: 1 };
+var isValidEntries = (n) => Number.isInteger(n) && n >= 1 && n <= 1024 && (n & n - 1) === 0;
+var initialState = (kind) => kind === "2bit" ? 1 : 0;
+var predictsTaken = (kind, state) => kind === "2bit" ? state >= 2 : kind === "1bit" ? state === 1 : false;
+function nextState(kind, state, taken) {
+  if (kind === "1bit") return taken ? 1 : 0;
+  if (kind === "2bit") return taken ? Math.min(3, state + 1) : Math.max(0, state - 1);
+  return 0;
+}
+var indexOf = (config2, pc) => (pc >>> 2) % config2.entries >>> 0;
+var PredictorTable = class {
+  constructor(config2) {
+    this.config = config2;
+    if (!isValidEntries(config2.entries)) throw new Error("predictor table size must be a power of two from 1 to 1024");
+  }
+  config;
+  states = /* @__PURE__ */ new Map();
+  predictAndUpdate(seq, pc, line, taken) {
+    const index = indexOf(this.config, pc);
+    const before = this.states.get(index) ?? initialState(this.config.kind);
+    const predicted = predictsTaken(this.config.kind, before);
+    const after = nextState(this.config.kind, before, taken);
+    this.states.set(index, after);
+    return { kind: this.config.kind, seq, pc, line, index, before, predicted, taken, mispredicted: predicted !== taken, after };
+  }
+};
 
 // src/core/pipeline/types.ts
 var FLUSH_PENALTY = { ID: 1, MEM: 3 };
@@ -40045,16 +40144,26 @@ function schedule(trace, config2) {
   let stallCycles = 0;
   let flushCycles = 0;
   const delayed = config2.delayed === true;
+  const predictor = config2.predictor !== void 0 && config2.predictor.kind !== "none" ? new PredictorTable(config2.predictor) : null;
+  const predictions = [];
+  const verdict = /* @__PURE__ */ new Map();
   const penalty = FLUSH_PENALTY[config2.branchResolution] - (delayed ? 1 : 0);
   for (let i = 0; i < n; i++) {
     const e = trace[i];
+    if (predictor !== null && e.kind === "branch") {
+      const p = predictor.predictAndUpdate(e.seq, e.pc, e.line, e.taken);
+      predictions.push(p);
+      verdict.set(i, p);
+    }
     const back = delayed ? 2 : 1;
     const transfer = i >= back ? trace[i - back] : void 0;
-    const flushed = penalty > 0 && transfer !== void 0 && isTransfer(transfer) && transfer.taken;
+    const predicted = verdict.get(i - back);
+    const flushes = transfer !== void 0 && isTransfer(transfer) && (predicted !== void 0 ? predicted.mispredicted : transfer.taken);
+    const flushed = penalty > 0 && flushes;
     if (flushed) {
       flushAfter[i - 1] = true;
       flushCycles += penalty;
-      hazards.push(controlHazard(transfer, e, id[i - 1], penalty));
+      hazards.push(controlHazard(transfer, e, id[i - 1], penalty, predicted));
     }
     base[i] = i === 0 ? 2 : id[i - 1] + 1 + (flushed ? penalty : 0);
     const stage = config2.branchResolution === "MEM" ? "EX" : e.readStage;
@@ -40112,7 +40221,8 @@ function schedule(trace, config2) {
     totalCycles: n === 0 ? 0 : id[n - 1] + 3,
     instructions: n,
     stallCycles,
-    flushCycles
+    flushCycles,
+    predictions
   };
 }
 
@@ -40141,14 +40251,16 @@ var KIND_LABEL = {
   raw: en["g.kind.raw"],
   "load-use": en["g.kind.load-use"],
   "branch-data": en["g.kind.branch-data"],
-  control: en["g.kind.control"]
+  control: en["g.kind.control"],
+  mispredict: en["g.kind.mispredict"]
 };
 var kindLabel = (kind) => t(`g.kind.${kind}`);
 var KIND_BADGE = {
   raw: "RAW",
   "load-use": "LOAD",
   "branch-data": "BRANCH",
-  control: "FLUSH"
+  control: "FLUSH",
+  mispredict: "MISPREDICT"
 };
 var BRANCHES = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "bc1t", "bc1f"]);
 var STORES = /* @__PURE__ */ new Set(["sw", "sb"]);
@@ -40187,6 +40299,19 @@ function ghostText(h, config2) {
       const purpose = t(h.consumerOp === "jr" ? "g.purposeJr" : "g.purposeDecide");
       return t("g.branchData", { label: label2, subject, reg: reg2, source: source(h), purpose, lost, fix });
     }
+    case "mispredict": {
+      const p = h.prediction;
+      return t("g.mispredict", {
+        label: label2,
+        subject: cap(transferName(h.producerOp, h.producerLine)),
+        predicted: t(p?.predicted === true ? "g.predTaken" : "g.predNotTaken"),
+        actual: t(p?.taken === true ? "g.wasTaken" : "g.wasNotTaken"),
+        predictor: p === void 0 ? "" : t("g.predictorEntry", { predictor: t(`pred.${p.kind}`), index: p.index }),
+        thrown: tn("g.thrown", h.cyclesLost),
+        lost,
+        line: h.consumerLine
+      });
+    }
     case "control": {
       if (h.producerPseudo === "div" || h.producerPseudo === "rem") {
         return t("g.controlDivCheck", { label: label2, line: h.producerLine, pseudo: h.producerPseudo, thrown: tn("g.thrown", h.cyclesLost), lost, next: h.consumerLine });
@@ -40209,15 +40334,16 @@ function analyse(source2, opts = {}) {
   const forwarding = opts.forwarding ?? true;
   const branch = opts.branch ?? "ID";
   const delayed = opts.delayed ?? false;
-  const settings = { forwarding, branch, delayed };
+  const predictor = opts.predictor ?? NO_PREDICTOR;
+  const settings = { forwarding, branch, delayed, predictor };
   const a = assemble(source2, { delayedBranching: delayed });
   if (!a.ok) {
     return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors, runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
   }
   const m = new Machine(a.program, { input: [...opts.input ?? []], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
-  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed });
-  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed });
+  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed, predictor });
+  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed, predictor });
   const chosen = forwarding ? on : off;
   const groups = groupHazards(chosen.hazards).map((g) => ({
     kind: g.first.kind,
@@ -40258,7 +40384,9 @@ var options = {
   input: external_exports.union([external_exports.string(), external_exports.array(external_exports.union([external_exports.number(), external_exports.string()]))]).optional().describe('Input for syscalls 5, 6 and 7, one value per read, as "1 2.5 3" or [1, 2.5, 3]'),
   forwarding: external_exports.boolean().optional().describe("Forwarding on (default true)"),
   branch: external_exports.enum(["ID", "MEM"]).optional().describe("Where branches and jumps are decided (default ID)"),
-  delayedBranching: external_exports.boolean().optional().describe("Delayed branching (default false, as in MARS)")
+  delayedBranching: external_exports.boolean().optional().describe("Delayed branching (default false, as in MARS)"),
+  predictor: external_exports.enum(["none", "1bit", "2bit"]).optional().describe("Branch predictor (default none: predict not taken)"),
+  predictorEntries: external_exports.number().int().min(1).max(1024).optional().describe("Predictor table size, a power of two (default 16)")
 };
 var json2 = (value, isError = false) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }], isError });
 function run(a) {
@@ -40270,7 +40398,9 @@ function run(a) {
       input2 = p.values;
     }
   } else if (a.input !== void 0) input2 = a.input;
-  return { report: analyse(a.source, { input: input2, forwarding: a.forwarding ?? true, branch: a.branch ?? "ID", delayed: a.delayedBranching ?? false }) };
+  const entries = a.predictorEntries ?? 16;
+  if ((entries & entries - 1) !== 0) return { bad: "predictorEntries must be a power of two from 1 to 1024" };
+  return { report: analyse(a.source, { input: input2, forwarding: a.forwarding ?? true, branch: a.branch ?? "ID", delayed: a.delayedBranching ?? false, predictor: { kind: a.predictor ?? "none", entries } }) };
 }
 function createServer() {
   const server2 = new McpServer({ name: "haunted-pipeline", version: "0.1.0" });

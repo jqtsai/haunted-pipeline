@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { simulatePipeline, type PipelineConfig, type PipelineResult } from '../../../src/core/pipeline';
 import { arbProgram } from '../../helpers/arbProgram';
+import { PIPELINE_SETTINGS } from '../../helpers/settings';
 import { runSource } from '../../helpers/run';
 
 const ON = { forwarding: true, branchResolution: 'ID' } as const;
@@ -47,9 +48,9 @@ describe('V3: forward records', () => {
   it('exist only with forwarding on; match the cycle gap; cover every early read', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 60 }), (src) => {
       const trace = runSource(src).trace;
-      for (const mode of ['ID', 'MEM'] as const) {
-      const OFF = { forwarding: false, branchResolution: mode } as const;
-      const ON = { forwarding: true, branchResolution: mode } as const;
+      for (const { mode, predictor } of PIPELINE_SETTINGS) {
+      const OFF = { forwarding: false, branchResolution: mode, predictor } as const;
+      const ON = { forwarding: true, branchResolution: mode, predictor } as const;
       const off = simulatePipeline(trace, OFF);
       expect(off.rows.every((r) => r.forwards.length === 0)).toBe(true);
       const on = simulatePipeline(trace, ON);

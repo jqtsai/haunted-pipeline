@@ -5,6 +5,7 @@
 //   If a course teaches a different convention (e.g. branch resolved in MEM), make it a setting.
 
 import type { Op, Reg } from '../isa';
+import type { Prediction, PredictorConfig } from './predictor';
 
 export interface PipelineConfig {
   /** EX/MEM -> EX and MEM/WB -> EX forwarding. */
@@ -22,6 +23,8 @@ export interface PipelineConfig {
    * so the instruction after each transfer is its delay slot. Default false.
    */
   delayed?: boolean;
+  /** v4 R5: branch predictor (design.md section 6). Default none: predict not-taken. */
+  predictor?: PredictorConfig;
 }
 
 /** Instructions flushed by a taken branch or jump (mips-subset.md: 1 when decided in ID). */
@@ -31,7 +34,8 @@ export const DEFAULT_CONFIG: PipelineConfig = { forwarding: true, branchResoluti
 export type Stage = 'IF' | 'ID' | 'EX' | 'MEM' | 'WB';
 export type CellStage = Stage | 'stall' | 'flush';
 
-export type HazardKind = 'raw' | 'load-use' | 'branch-data' | 'control';
+/** `mispredict`: a conditional branch under a predictor went the other way than predicted (v4 R5). */
+export type HazardKind = 'raw' | 'load-use' | 'branch-data' | 'control' | 'mispredict';
 
 export interface Hazard {
   kind: HazardKind;
@@ -49,6 +53,8 @@ export interface Hazard {
   consumerSeq: number;
   /** v4: the pseudo-instruction the producer came from (e.g. "div" for MARS's zero check), if any. */
   producerPseudo?: string;
+  /** v4: for a mispredict, the prediction that was wrong. */
+  prediction?: Prediction;
 }
 
 export interface Cell {
@@ -86,4 +92,6 @@ export interface PipelineResult {
   instructions: number;
   stallCycles: number;
   flushCycles: number;
+  /** v4 R5: one entry per conditional branch when a predictor is selected, else empty. */
+  predictions: Prediction[];
 }

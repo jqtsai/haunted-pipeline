@@ -19,4 +19,5 @@ export function simulatePipeline(trace: readonly TraceEntry[], config: PipelineC
 export function cpi(result: PipelineResult): number {
   return result.instructions === 0 ? 0 : result.totalCycles / result.instructions;
 }
+export * from './predictor';
 export { suggestExorcism, staticAccess, conflicts, type Suggestion, type Access } from './coach';

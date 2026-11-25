@@ -8,12 +8,14 @@ import fc from 'fast-check';
 import { simulatePipeline } from '../../../src/core/pipeline';
 import { HI, LO } from '../../../src/core/isa';
 import { arbProgram } from '../../helpers/arbProgram';
+import { PIPELINE_SETTINGS } from '../../helpers/settings';
 import { runSource } from '../../helpers/run';
 
 // v2 R6 (V6): every property below runs with branches decided in ID (default) and in MEM.
-describe.each(['ID', 'MEM'] as const)('branch decided in %s', (mode) => {
-const ON = { forwarding: true, branchResolution: mode } as const;
-const OFF = { forwarding: false, branchResolution: mode } as const;
+// v4 V4-26: and for each branch predictor (tests/helpers/settings.ts).
+describe.each(PIPELINE_SETTINGS)('branch decided in $mode, predictor $name', ({ mode, predictor }) => {
+const ON = { forwarding: true, branchResolution: mode, predictor } as const;
+const OFF = { forwarding: false, branchResolution: mode, predictor } as const;
 const programs = fc.oneof(arbProgram({ maxItems: 60 }), arbProgram({ unsafe: true, maxItems: 60 }));
 
 describe('P13: cycle total formula', () => {
@@ -51,7 +53,7 @@ describe('P15: stall bounds', () => {
       const trace = runSource(src).trace;
       for (const cfg of [ON, OFF]) {
         for (const h of simulatePipeline(trace, cfg).hazards) {
-          if (h.kind === 'control') continue;
+          if (h.kind === 'control' || h.kind === 'mispredict') continue; // flushes, not stalls
           // With MEM resolution branches and jr read in EX like any ALU instruction.
           const stage = mode === 'MEM' ? 'EX' : trace[h.consumerSeq]!.readStage;
           const max = !cfg.forwarding ? 2 : stage === 'EX' ? 1 : 2;

@@ -30,6 +30,9 @@ function mark(kind: SpriteKind): SVGElement[] {
       return [...eyes, svg('path', { d: 'M8 16h6l-2-2.5M14 16l-2 2.5', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
     case 'control':
       return [...eyes, svg('path', { d: 'M7 19L17 13', class: 'mark', fill: 'none', 'stroke-width': '2' })];
+    case 'mispredict':
+      // a zigzag: the guess went the wrong way
+      return [...eyes, svg('path', { d: 'M7 17l3-3 2 2 3-3 2 2', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
     case 'miss':
       return [...eyes, svg('circle', { cx: '12', cy: '15.5', r: '2.4', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
     default:

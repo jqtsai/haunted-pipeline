@@ -7,13 +7,15 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { simulatePipeline } from '../../../src/core/pipeline';
 import { arbProgram } from '../../helpers/arbProgram';
+import { PIPELINE_SETTINGS } from '../../helpers/settings';
 import { assembleOk, runSource } from '../../helpers/run';
 import { runProgram } from '../../helpers/runProgram';
 
 // v2 R6 (V6): every property below runs with branches decided in ID (default) and in MEM.
-describe.each(['ID', 'MEM'] as const)('branch decided in %s', (mode) => {
-const ON = { forwarding: true, branchResolution: mode } as const;
-const OFF = { forwarding: false, branchResolution: mode } as const;
+// v4 V4-26: and for each branch predictor (tests/helpers/settings.ts).
+describe.each(PIPELINE_SETTINGS)('branch decided in $mode, predictor $name', ({ mode, predictor }) => {
+const ON = { forwarding: true, branchResolution: mode, predictor } as const;
+const OFF = { forwarding: false, branchResolution: mode, predictor } as const;
 
 describe('P16, P17: hazard records match the stalls and flushes', () => {
   it('for generated programs, both settings', () => {
@@ -22,8 +24,9 @@ describe('P16, P17: hazard records match the stalls and flushes', () => {
       for (const cfg of [ON, OFF]) {
         const r = simulatePipeline(trace, cfg);
         // P16: the hazards account for every lost cycle, and each stall/flush has exactly one.
-        const stalls = r.hazards.filter((h) => h.kind !== 'control');
-        const flushes = r.hazards.filter((h) => h.kind === 'control');
+        const isFlush = (k: string) => k === 'control' || k === 'mispredict';
+        const stalls = r.hazards.filter((h) => !isFlush(h.kind));
+        const flushes = r.hazards.filter((h) => isFlush(h.kind));
         expect(stalls.reduce((s, h) => s + h.cyclesLost, 0)).toBe(r.stallCycles);
         expect(flushes.reduce((n, h) => n + h.cyclesLost, 0)).toBe(r.flushCycles);
         for (const f of flushes) expect(f.cyclesLost).toBe(mode === 'ID' ? 1 : 3);
@@ -44,6 +47,16 @@ describe('P16, P17: hazard records match the stalls and flushes', () => {
             expect(h.register).toBeNull();
             expect(h.consumerSeq).toBe(h.producerSeq + 1);
             expect(p.taken).toBe(true);
+            // With a predictor, only j, jal and jr flush without a prediction.
+            if (predictor.kind !== 'none') expect(p.kind).not.toBe('branch');
+          } else if (h.kind === 'mispredict') {
+            // v4 V4-26: a mispredicted conditional branch, in either direction.
+            expect(predictor.kind).not.toBe('none');
+            expect(h.register).toBeNull();
+            expect(h.consumerSeq).toBe(h.producerSeq + 1);
+            expect(p.kind).toBe('branch');
+            expect(h.prediction!.mispredicted).toBe(true);
+            expect(h.prediction!.taken).toBe(p.taken);
           } else {
             expect(c.reads).toContain(h.register);
             expect(p.writes).toContain(h.register);

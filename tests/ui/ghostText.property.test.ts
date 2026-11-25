@@ -27,8 +27,8 @@ const hazardArb: fc.Arbitrary<Hazard> = fc
   .map((h) => (h.kind === 'control' ? { ...h, register: null, cyclesLost: h.cyclesLost === 1 ? 1 : 3, wouldForwardingFix: false } : h));
 
 function expectedSubject(h: Hazard): string {
-  if (h.kind === 'control') {
-    if (h.producerPseudo === 'div' || h.producerPseudo === 'rem') return `The ${h.producerPseudo} on line ${h.producerLine}`;
+  if (h.kind === 'control' || h.kind === 'mispredict') {
+    if (h.kind === 'control' && (h.producerPseudo === 'div' || h.producerPseudo === 'rem')) return `The ${h.producerPseudo} on line ${h.producerLine}`;
     if (BRANCHES.includes(h.producerOp)) return `The branch on line ${h.producerLine}`;
     if (h.producerOp === 'jr') return `The jr on line ${h.producerLine}`;
     return `The jump on line ${h.producerLine}`;
@@ -76,8 +76,14 @@ describe('P19: ghost sentences', () => {
   it('for every hazard the pipeline produces on generated programs', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 40 }), fc.boolean(), (src, fwd) => {
       for (const branchResolution of ['ID', 'MEM'] as const) {
-        const cfg = { forwarding: fwd, branchResolution };
-        for (const h of simulatePipeline(runSource(src).trace, cfg).hazards) check(h, fwd);
+        // v4: mispredict ghosts too (1-bit and 2-bit predictors with a small table).
+        for (const predictor of [undefined, { kind: '1bit' as const, entries: 4 }, { kind: '2bit' as const, entries: 2 }]) {
+          const cfg = { forwarding: fwd, branchResolution, ...(predictor === undefined ? {} : { predictor }) };
+          for (const h of simulatePipeline(runSource(src).trace, cfg).hazards) {
+            check(h, fwd);
+            if (h.kind === 'mispredict') expect(ghostText(h, { forwarding: fwd })).toMatch(/was predicted (not )?taken by the branch predictor \((1-bit|2-bit counters), table entry \d+\)/);
+          }
+        }
       }
     }), { numRuns: 100 });
   });

@@ -36,10 +36,10 @@ Conventions for every task:
   - [x] 7.1 `TraceEntry.mem`, `src/core/cache`; **PBT (V4-18 to V4-22)**.
   - [x] 7.2 `cachePanel.ts`, miss ghosts, set view at the viewed cycle, i18n, two challenge levels; **PBT (V4-23)**.
   - _Requirements: 4_
-- [ ] 8. Branch prediction
-  - [ ] 8.1 `predictor.ts`, `timing.ts` changes, `mispredict` hazard kind, ghost text; **PBT (V4-24, V4-25)**.
-  - [ ] 8.2 Re-run every pipeline property for each predictor and both branch settings; **PBT (V4-26, V4-27)**.
-  - [ ] 8.3 Predictor controls and table view, i18n, e2e.
+- [x] 8. Branch prediction
+  - [x] 8.1 `predictor.ts`, `timing.ts` changes, `mispredict` hazard kind, ghost text; **PBT (V4-24, V4-25)**.
+  - [x] 8.2 Re-run every pipeline property for each predictor and both branch settings; **PBT (V4-26, V4-27)**.
+  - [x] 8.3 Predictor controls and table view, i18n, e2e.
   - _Requirements: 5_
 - [ ] 9. Checkpoint: cache and prediction
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.

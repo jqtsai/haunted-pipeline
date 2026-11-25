@@ -5,7 +5,7 @@ import { assemble, type AsmError } from '../core/assembler';
 import { Machine, DEFAULT_STEP_LIMIT } from '../core/cpu/machine';
 import { formatRuntimeError } from '../core/cpu/errors';
 import { registerName } from '../core/isa';
-import { simulatePipeline, type HazardKind, type PipelineConfig } from '../core/pipeline';
+import { NO_PREDICTOR, simulatePipeline, type HazardKind, type PipelineConfig, type PredictorConfig } from '../core/pipeline';
 import { groupHazards } from '../ui/hazardGroups';
 import { ghostText, KIND_BADGE } from '../ui/ghostText';
 export type BranchResolution = PipelineConfig['branchResolution'];
@@ -18,6 +18,8 @@ export interface AnalyseOptions {
   branch?: BranchResolution;
   /** v4: delayed branching (default false, as in MARS). */
   delayed?: boolean;
+  /** v4: branch predictor (default none). */
+  predictor?: PredictorConfig;
   stepLimit?: number;
 }
 export type Outcome = 'exited' | 'error' | 'limit' | 'input' | 'assembly-error';
@@ -44,7 +46,7 @@ export interface Totals {
 export interface Report {
   ok: boolean;
   outcome: Outcome;
-  settings: { forwarding: boolean; branch: BranchResolution; delayed: boolean };
+  settings: { forwarding: boolean; branch: BranchResolution; delayed: boolean; predictor: PredictorConfig };
   /** $a0 of syscall 17, or null. */
   exitCode: number | null;
   errors: AsmError[];
@@ -67,15 +69,16 @@ export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const forwarding = opts.forwarding ?? true;
   const branch = opts.branch ?? 'ID';
   const delayed = opts.delayed ?? false;
-  const settings = { forwarding, branch, delayed };
+  const predictor = opts.predictor ?? NO_PREDICTOR;
+  const settings = { forwarding, branch, delayed, predictor };
   const a = assemble(source, { delayedBranching: delayed });
   if (!a.ok) {
     return { ok: false, outcome: 'assembly-error', settings, exitCode: null, errors: a.errors, runtimeError: null, console: '', totals: null, ghosts: EMPTY_GHOSTS };
   }
   const m = new Machine(a.program, { input: [...(opts.input ?? [])], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
-  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed });
-  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed });
+  const on = simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed, predictor });
+  const off = simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed, predictor });
   const chosen = forwarding ? on : off;
   const groups: GroupReport[] = groupHazards(chosen.hazards).map((g) => ({
     kind: g.first.kind,
@@ -121,7 +124,7 @@ export function formatText(r: Report, file = 'program'): string {
     const t = r.totals;
     out.push(
       `Instructions: ${t.instructions}`,
-      `Cycles (forwarding ${r.settings.forwarding ? 'on' : 'off'}, branches decided in ${r.settings.branch}${r.settings.delayed ? ', delayed branching' : ''}): ${t.cycles}`,
+      `Cycles (forwarding ${r.settings.forwarding ? 'on' : 'off'}, branches decided in ${r.settings.branch}${r.settings.delayed ? ', delayed branching' : ''}${r.settings.predictor.kind === 'none' ? '' : `, ${r.settings.predictor.kind} predictor x${r.settings.predictor.entries}`}): ${t.cycles}`,
       `  forwarding on: ${t.forwardingOn}, forwarding off: ${t.forwardingOff}`,
       `  stall cycles: ${t.stallCycles}, flush cycles: ${t.flushCycles}`,
       '',

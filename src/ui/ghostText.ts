@@ -15,6 +15,7 @@ export const KIND_LABEL: Readonly<Record<HazardKind, string>> = {
   'load-use': en['g.kind.load-use'],
   'branch-data': en['g.kind.branch-data'],
   control: en['g.kind.control'],
+  mispredict: en['g.kind.mispredict'],
 };
 export const kindLabel = (kind: HazardKind): string => t(`g.kind.${kind}`);
 /** Short text badges shown on ghosts and in the list (R13.3: kinds are not color-only). Not translated. */
@@ -23,6 +24,7 @@ export const KIND_BADGE: Readonly<Record<HazardKind, string>> = {
   'load-use': 'LOAD',
   'branch-data': 'BRANCH',
   control: 'FLUSH',
+  mispredict: 'MISPREDICT',
 };
 const BRANCHES: ReadonlySet<Op> = new Set<Op>(['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'bc1t', 'bc1f']);
 const STORES: ReadonlySet<Op> = new Set<Op>(['sw', 'sb']);
@@ -62,6 +64,20 @@ export function ghostText(h: Hazard, config: { forwarding: boolean }): string {
     case 'branch-data': {
       const purpose = t(h.consumerOp === 'jr' ? 'g.purposeJr' : 'g.purposeDecide');
       return t('g.branchData', { label, subject, reg, source: source(h), purpose, lost, fix });
+    }
+    case 'mispredict': {
+      // v4 R5.3: a different ghost for a mispredict flush, naming the branch, the predictor and the entry.
+      const p = h.prediction;
+      return t('g.mispredict', {
+        label,
+        subject: cap(transferName(h.producerOp, h.producerLine)),
+        predicted: t(p?.predicted === true ? 'g.predTaken' : 'g.predNotTaken'),
+        actual: t(p?.taken === true ? 'g.wasTaken' : 'g.wasNotTaken'),
+        predictor: p === undefined ? '' : t('g.predictorEntry', { predictor: t(`pred.${p.kind}`), index: p.index }),
+        thrown: tn('g.thrown', h.cyclesLost),
+        lost,
+        line: h.consumerLine,
+      });
     }
     case 'control': {
       // mips-subset.md: MARS expands div/rem rd, rs, rt with a zero check that branches over a break.

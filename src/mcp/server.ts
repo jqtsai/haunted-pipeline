@@ -12,8 +12,10 @@ const options = {
   forwarding: z.boolean().optional().describe('Forwarding on (default true)'),
   branch: z.enum(['ID', 'MEM']).optional().describe('Where branches and jumps are decided (default ID)'),
   delayedBranching: z.boolean().optional().describe('Delayed branching (default false, as in MARS)'),
+  predictor: z.enum(['none', '1bit', '2bit']).optional().describe('Branch predictor (default none: predict not taken)'),
+  predictorEntries: z.number().int().min(1).max(1024).optional().describe('Predictor table size, a power of two (default 16)'),
 };
-type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM'; delayedBranching?: boolean };
+type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM'; delayedBranching?: boolean; predictor?: 'none' | '1bit' | '2bit'; predictorEntries?: number };
 const json = (value: unknown, isError = false) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }], isError });
 function run(a: Args) {
   let input: (number | string)[] = [];
@@ -24,7 +26,9 @@ function run(a: Args) {
       input = p.values;
     }
   } else if (a.input !== undefined) input = a.input;
-  return { report: analyse(a.source, { input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID', delayed: a.delayedBranching ?? false }) } as const;
+  const entries = a.predictorEntries ?? 16;
+  if ((entries & (entries - 1)) !== 0) return { bad: 'predictorEntries must be a power of two from 1 to 1024' } as const;
+  return { report: analyse(a.source, { input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID', delayed: a.delayedBranching ?? false, predictor: { kind: a.predictor ?? 'none', entries } }) } as const;
 }
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'haunted-pipeline', version: '0.1.0' });

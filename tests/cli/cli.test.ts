@@ -97,4 +97,14 @@ describe('CLI', () => {
     expect(report.exitCode).toBe(4);
     expect(cli([prog, '--input-file', '/no/such/file']).code).toBe(1);
   });
+  it('v4: --predictor turns taken-branch flushes into mispredict ghosts and reports the setting', () => {
+    const none = JSON.parse(cli([ex('loop-sum.s'), '--json']).out);
+    const two = JSON.parse(cli([ex('loop-sum.s'), '--predictor', '2bit', '--predictor-entries', '64', '--json']).out);
+    expect(two.settings.predictor).toEqual({ kind: '2bit', entries: 64 });
+    expect(two.console).toBe(none.console);
+    expect(two.totals.forwardingOn).toBeLessThan(none.totals.forwardingOn);
+    expect(two.ghosts.groups.some((g: { badge: string }) => g.badge === 'MISPREDICT')).toBe(true);
+    expect(cli([ex('loop-sum.s'), '--predictor', '3bit']).code).toBe(1);
+    expect(cli([ex('loop-sum.s'), '--predictor-entries', '3']).code).toBe(1);
+  });
 });

@@ -148,3 +148,31 @@ test('Haunted Cache: a level, miss ghosts with reasons, the sets at an earlier c
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await noHScroll(page)).toBe(true);
 });
+
+test('branch prediction: 2-bit counters turn flushes into fewer mispredict ghosts; the table follows time travel', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('#console-output')).toContainText('55');
+  const before = await page.locator('.hazard-list').innerText();
+  expect(before).toContain('FLUSH');
+  await page.locator('#predictor-select').selectOption('2bit');
+  await expect(page.locator('#live-status')).toContainText('Branch predictor: 2-bit counters');
+  await expect(page.locator('.hazard-list')).toContainText('MISPREDICT');
+  await expect(page.locator('.hazard-list')).toContainText('was predicted');
+  const panel = page.locator('#predictor-mount');
+  await expect(panel.locator('#predictor-summary')).toContainText('wrong');
+  // loop-sum: the loop branch ends strongly taken (3), then its final not-taken outcome leaves weakly taken (2).
+  await expect(panel.locator('table')).toContainText('weakly taken (2)');
+  await page.locator('#tt-start').click();
+  await expect(panel.locator('#predictor-summary')).toContainText('By cycle 0: 0 predictions');
+  await page.locator('#tt-live').click();
+  expect(await serious(page)).toEqual([]);
+  await page.locator('#lang-select').selectOption('zh-TW');
+  await expect(page.locator('#predictor-select')).toHaveValue('2bit');
+  await page.getByRole('button', { name: /^執行$/ }).click();
+  await expect(page.locator('.hazard-list')).toContainText('分支預測錯誤');
+  await expect(panel.locator('table')).toContainText('傾向會跳');
+  expect(await serious(page)).toEqual([]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await noHScroll(page)).toBe(true);
+});

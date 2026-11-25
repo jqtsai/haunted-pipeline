@@ -35,6 +35,8 @@ import { ghostsAt, retiredBy, stagesAt } from '../core/pipeline/moment';
 import { createTimeTravel } from './timeTravel';
 import { DEFAULT_CACHE, cacheAt, simulateCache, type CacheConfig, type CacheResult } from '../core/cache';
 import { createCachePanel } from './cachePanel';
+import { NO_PREDICTOR, type PredictorConfig } from '../core/pipeline';
+import { createPredictorControls, createPredictorPanel } from './predictorPanel';
 import { CACHE_CHALLENGES } from '../examples/cacheChallenges';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
@@ -63,6 +65,8 @@ export interface AppState {
   /** v4 R4: the data cache model, off by default. */
   cacheOn: boolean;
   cacheConfig: CacheConfig;
+  /** v4 R5: branch predictor, none by default. */
+  predictor: PredictorConfig;
 }
 
 export interface App {
@@ -97,23 +101,26 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     delayed: false,
     cacheOn: false,
     cacheConfig: DEFAULT_CACHE,
+    predictor: { ...NO_PREDICTOR, entries: 16 },
   });
   let runner: Runner | null = null;
   let lastSummary: string | null = null;
 
   // simulatePipeline is pure, so results are cached per machine and trace length.
-  let cache: { machine: Machine; length: number; branch: BranchResolution; delayed: boolean; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
-  function pipelines(m: Machine | null, branch: BranchResolution): NonNullable<typeof cache> | null {
+  let cache: { machine: Machine; length: number; branch: BranchResolution; delayed: boolean; predictorKey: string; on: PipelineResult; off: PipelineResult; coach: Map<string, string | null> } | null = null;
+  function pipelines(m: Machine | null, branch: BranchResolution, predictor: PredictorConfig = store.get().predictor): NonNullable<typeof cache> | null {
     if (m === null) return null;
     const delayed = m.delayedBranching;
-    if (cache === null || cache.machine !== m || cache.length !== m.trace.length || cache.branch !== branch || cache.delayed !== delayed) {
+    const predictorKey = `${predictor.kind}|${predictor.entries}`;
+    if (cache === null || cache.machine !== m || cache.length !== m.trace.length || cache.branch !== branch || cache.delayed !== delayed || cache.predictorKey !== predictorKey) {
       cache = {
         machine: m,
         length: m.trace.length,
         branch,
         delayed,
-        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed }),
-        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed }),
+        predictorKey,
+        on: simulatePipeline(m.trace, { forwarding: true, branchResolution: branch, delayed, predictor }),
+        off: simulatePipeline(m.trace, { forwarding: false, branchResolution: branch, delayed, predictor }),
         coach: new Map(),
       };
     }
@@ -295,7 +302,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     announcer.status(t('status.delayed', { state: t(on ? 'state.on' : 'state.off') }));
   }
   function currentResult(s: AppState = store.get()): PipelineResult | null {
-    const p = pipelines(s.machine, s.branchResolution);
+    const p = pipelines(s.machine, s.branchResolution, s.predictor);
     return p === null ? null : s.forwarding ? p.on : p.off;
   }
 
@@ -352,6 +359,12 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
   const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
   const delayedSwitch = createDelayedSwitch(controls.extra, setDelayed);
+  const predictorControls = createPredictorControls(controls.extra, (c) => {
+    // Recomputed from the existing trace, like forwarding; the program is not run again.
+    store.set({ predictor: c, selected: null });
+    announcer.status(t('status.predictor', { predictor: t(`pred.${c.kind}`), entries: c.entries, summary: lastSummary ?? '' }).trim());
+  });
+  const predictorPanel = createPredictorPanel(byId('predictor-mount'));
   const totals = createTotals(byId('totals-mount'));
   const cachePanel = createCachePanel(byId('cache-mount'), CACHE_CHALLENGES, {
     setEnabled: (on) => {
@@ -424,9 +437,10 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     forwardingSwitch.render(s.forwarding);
     branchSelect.render(s.branchResolution);
     delayedSwitch.render(s.delayed);
+    predictorControls.render(s.predictor);
     if (s.running) return; // the timeline is drawn when Run stops
 
-    const both = pipelines(s.machine, s.branchResolution);
+    const both = pipelines(s.machine, s.branchResolution, s.predictor);
     lastSummary = totals.render({ on: both?.on ?? null, off: both?.off ?? null, forwarding: s.forwarding, finished: s.machine?.isStopped ?? false });
 
     const result = currentResult(s);
@@ -444,6 +458,13 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       lineOf: (seq) => trace[seq]?.line ?? 0,
     });
     const visible = result === null || cycle === null ? null : new Set(ghostsAt(result, cycle));
+    const retiredNow = result === null ? 0 : retiredBy(result, cycle ?? result.totalCycles);
+    predictorPanel.render({
+      config: s.predictor,
+      predictions: result === null || result.rows.length === 0 ? null : result.predictions,
+      upTo: result === null ? 0 : cycle === null ? result.predictions.length : result.predictions.filter((p) => p.seq < retiredNow).length,
+      cycle,
+    });
     const cr = cacheResult(s);
     cachePanel.render({
       enabled: s.cacheOn,

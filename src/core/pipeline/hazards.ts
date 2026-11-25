@@ -13,6 +13,7 @@
 import type { Reg } from '../isa';
 import type { TraceEntry } from '../cpu/trace';
 import type { Hazard } from './types';
+import type { Prediction } from './predictor';
 
 export function stallHazard(
   producer: TraceEntry,
@@ -41,11 +42,12 @@ export function stallHazard(
 }
 
 /** A taken branch or jump `transfer` flushed the instruction fetched after it; `next` runs instead. */
-export function controlHazard(transfer: TraceEntry, next: TraceEntry, atCycle: number, cyclesLost = 1): Hazard {
+export function controlHazard(transfer: TraceEntry, next: TraceEntry, atCycle: number, cyclesLost = 1, prediction?: Prediction): Hazard {
   const from = transfer.instr.fromPseudo?.split(/\s+/)[0]?.toLowerCase();
   return {
     ...(from === undefined ? {} : { producerPseudo: from }),
-    kind: 'control',
+    ...(prediction === undefined ? {} : { prediction }),
+    kind: prediction === undefined ? 'control' : 'mispredict',
     producerLine: transfer.line,
     consumerLine: next.line,
     register: null,

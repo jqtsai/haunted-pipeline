@@ -6,8 +6,9 @@
 // Exit code 0 on normal exit, 1 on any assembly or runtime error, missing file or bad option.
 import { readFileSync } from 'node:fs';
 import { parseInputLines } from '../ui/parseInput';
+import { isValidEntries, type PredictorConfig } from '../core/pipeline/predictor';
 import { analyse, exitCode, formatErrors, formatText, type BranchResolution } from './report';
-const USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--json]';
+const USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]';
 interface Args {
   file: string;
   input: string[];
@@ -16,6 +17,7 @@ interface Args {
   json: boolean;
   delayed: boolean;
   inputFile: string | null;
+  predictor: PredictorConfig;
 }
 export function parseArgs(argv: readonly string[]): Args | string {
   let file: string | null = null;
@@ -25,11 +27,24 @@ export function parseArgs(argv: readonly string[]): Args | string {
   let json = false;
   let delayed = false;
   let inputFile: string | null = null;
+  const predictor: PredictorConfig = { kind: 'none', entries: 16 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === '--no-forwarding') forwarding = false;
     else if (a === '--json') json = true;
     else if (a === '--delayed-branching') delayed = true;
+    else if (a === '--predictor' || a === '--predictor-entries') {
+      const v = argv[++i];
+      if (v === undefined) return `${a} needs a value.`;
+      if (a === '--predictor') {
+        if (v !== 'none' && v !== '1bit' && v !== '2bit') return `--predictor must be none, 1bit or 2bit, not "${v}".`;
+        predictor.kind = v;
+      } else {
+        const n = Number(v);
+        if (!isValidEntries(n)) return `--predictor-entries must be a power of two from 1 to 1024, not "${v}".`;
+        predictor.entries = n;
+      }
+    }
     else if (a === '--input-file') {
       const v = argv[++i];
       if (v === undefined) return `${a} needs a value.`;
@@ -50,7 +65,7 @@ export function parseArgs(argv: readonly string[]): Args | string {
     else if (file === null) file = a;
     else return `Unexpected argument "${a}".`;
   }
-  return file === null ? 'No input file.' : { file, input, forwarding, branch, json, delayed, inputFile };
+  return file === null ? 'No input file.' : { file, input, forwarding, branch, json, delayed, inputFile, predictor };
 }
 /** Lines of an input file: CRLF or LF, and a final newline does not add an empty line (like readLine). */
 export function inputLines(text: string): string[] {
@@ -80,7 +95,7 @@ export function main(argv: readonly string[]): number {
       return 1;
     }
   }
-  const report = analyse(source, { input, forwarding: args.forwarding, branch: args.branch, delayed: args.delayed });
+  const report = analyse(source, { input, forwarding: args.forwarding, branch: args.branch, delayed: args.delayed, predictor: args.predictor });
   if (args.json) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   else process.stdout.write(formatText(report, args.file));
   for (const line of formatErrors(report, args.file)) process.stderr.write(`${line}\n`);
