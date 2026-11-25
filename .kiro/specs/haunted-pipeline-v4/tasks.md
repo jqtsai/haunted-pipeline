@@ -20,7 +20,7 @@ Conventions for every task:
   - [x] 2.2 `FpRegisters`, `fpu.ts`, `javaFormat.ts`, execute, syscalls 2, 3, 6, 7, trace and timing integration, checkpoint support; **PBT (V4-6 to V4-11)**.
   - [x] 2.3 FP register panel, input box decimals, i18n, `tests/fixtures/matrix-fp.s` with hand-checked output, e2e.
   - _Requirements: 2_
-- [ ] 3. Checkpoint: time travel and floating point
+- [x] 3. Checkpoint: time travel and floating point
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
 - [ ] 4. MARS compatibility
   - [ ] 4.1 `.half`, `.eqv`, input lines, syscalls 8, 9, 12, 17; **PBT (V4-12 to V4-15)**.

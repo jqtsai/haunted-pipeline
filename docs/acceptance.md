@@ -108,6 +108,23 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Build:** JS 122.94 kB (42.65 kB gzip), CSS 12.11 kB. `bin/haunted-pipeline.mjs` 106 kB, `mcp/server.mjs` 1.47 MB (SDK bundled).
 - **Defects found by the new checks:** axe found ghost buttons whose accessible name did not start with their visible text. The offline e2e found that the page had no JavaScript offline, because cache lookups for module scripts missed on the `Vary` header. Both are fixed.
 - **Gaps:** see the task 3 and task 11 entries. Not done by hand: a screen reader pass, a native-speaker review of the Chinese text, and installing the app from Chrome's install prompt.
+## v4 (spec `haunted-pipeline-v4`)
+### Checkpoint, task 3: time travel and floating point
+- **Tasks covered:** 0 (spec, steering update), 1 (time-travel debugging), 2 (floating point).
+- **Tests:** 53 test files, 475 tests, 101 `fc.assert(` properties. New:
+  - V4-1 to V4-5 (time travel): back one cycle and forward again gives an identical state; a jump to cycle n equals a fresh machine run for the instructions retired by n, for any order of jumps; cycle 0 is the reset state and the last cycle is the final state; at most 64 checkpoints and less than one interval replayed per jump (checked on quicksort with 41 values, more than 800 instructions, and on a 90,000-instruction loop); ghosts at cycle n are exactly the hazards that start by n.
+  - V4-6 to V4-11 (floating point): `add/sub/mul/div/sqrt/abs/neg .s/.d` bit-exact against a DataView reference; `mtc1`/`mfc1` and `s.d`/`l.d` are identities (NaN payloads included); `cvt.d.s` then `cvt.s.d` returns every non-NaN single; `c.eq/c.lt/c.le` and `bc1t/bc1f` follow the JS comparison (false with NaN); Java text reads back to the same value with the right layout; generated FP programs end in the same state in every pipeline setting; the assembler never throws on FP-flavoured text.
+  - A fixture of 400 values printed by a real JVM (`tests/fixtures/java-tostring.txt`) checks `Double.toString` and `Float.toString` text exactly. A one-off check against 20,000 doubles and 20,000 floats found 41 mismatches first: exact decimal ties, where Java keeps the even digit and JS `toPrecision` rounds up. Fixed with an exact BigInt tie test; 0 mismatches after the fix. This was found by the Java comparison script, not by a property test.
+- **Owner's program:** `tests/fixtures/matrix-fp.s` (copied byte for byte, no folder name in the repository) assembles and runs. With dims 2, 3, 2 it prints `10.5 -1.75` / `21.5 -5.5`, checked by hand in the test comment; with 1, 1, 1 and 0.1, 0.2, 3 it prints `0.7000000000000001`. MARS 4.5 prints the same text for both inputs.
+- **MARS source consulted:** the jar ships its Java source. It showed three behaviours the first draft of the steering file got wrong or left out, now in `mips-subset.md`: `cvt.w` truncates like a Java `(int)` cast (the draft said round to nearest even), `abs`/`neg` are sign-bit operations, and an infinite `add.s` result (only `add.s`) is an arithmetic overflow.
+- **e2e:** 27 Chromium tests, all passing. New: time travel with the keyboard (Home, Left/Right, End on the buttons and the slider, Go to cycle, a single key outside the group does nothing), axe at an earlier cycle in English and Chinese, the matrix program in the page with the FP panel, axe with the FP panel in both languages, 375 px. The Playwright timeout was raised to 90 s because axe on a full 200-row timeline page takes 20 to 30 s; no rule was disabled.
+- **axe (serious or critical):** 0 in every tested state, English and Chinese.
+- **Build:** JS 146.37 kB (50.42 kB gzip), CSS 13.1 kB.
+- **Gaps:**
+  - Time travel shows memory and console effects when an instruction reaches WB (a simplification, said in the panel help).
+  - A program waiting for input can be viewed at earlier cycles, but the replay stops where the input ran out.
+  - `.float` literals are parsed as a double and then rounded to single, so a literal exactly between two floats after double rounding could differ from Java's direct `Float.parseFloat` (not seen in tests).
+  - An odd register in a double instruction is an assembly error here; MARS reports it when the instruction runs.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2` and `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.
