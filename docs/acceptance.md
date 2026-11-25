@@ -134,6 +134,21 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **e2e:** 28 Chromium tests, all passing. New: delayed-branching switch and a line of text for syscall 8, axe in both languages.
 - **Build:** JS 154.25 kB (52.80 kB gzip), CSS 13.10 kB.
 - **Gaps:** an odd register in a double instruction is an assembly error here and a runtime error in MARS; address expressions such as `label+100` are not supported; a read syscall with no input left waits here, while MARS command-line mode crashes or reads "0". All are listed in `docs/mars-differential.md`.
+### Checkpoint, task 9: cache and branch prediction
+- **Tasks covered:** 7 (Haunted Cache), 8 (branch prediction).
+- **Tests:** 58 test files, 557 tests, 116 `fc.assert(` properties. New:
+  - V4-18 to V4-22 (cache): hits + misses = accesses = the trace's memory accesses, one reason per miss, AMAT formula; turning the cache on or changing any setting leaves registers, memory, console, trace and cycles identical; compulsory misses = distinct blocks, fully associative misses never rise with capacity and have no conflict misses, a cache that holds everything has only compulsory misses; write-through writes every store and write-back never more; the cache at instruction k rebuilt from events equals a fresh simulation of the first k instructions.
+  - V4-23: both cache levels start with the right output and too many misses (64 misses, target 16; 32 misses of which 24 conflict, target 12), and their stored solutions pass (16 and 11).
+  - V4-24 to V4-27 (prediction): 1-bit and 2-bit automata equal hand-written transition tables, the index is below the table size; predictor none gives exactly the v3 schedule; branch flush cycles = mispredicts x penalty and jumps still flush; a counted loop mispredicts at most twice.
+  - V4-26: the timing, hazard-record, forwarding-invariant, forward-path and coach properties now run for 6 settings (branches decided in ID and MEM, each with no predictor, a 1-bit predictor of 4 entries and a 2-bit predictor of 16 entries). P19 (ghost sentences) covers mispredict ghosts.
+- **e2e:** 30 Chromium tests, all passing. New: the cache panel (a level, miss ghosts with reasons, contents at an earlier cycle, the challenge check, changing a setting leaves the cycle totals unchanged) and branch prediction (mispredict ghosts, the predictor table at cycle 0 and at the end), axe in both languages and 375 px.
+- **Found and fixed by axe:** `landmark-unique` (moderate, so it never failed the serious/critical check): the scrolling tables of the registers and timeline panels had the same accessible name as their panel. They now have their own names. The language switch also dropped the cache and predictor settings; they are now carried like forwarding.
+- **Build:** JS 184.07 kB (61.69 kB gzip).
+- **Gaps:**
+  - axe cannot scan a full 200-row timeline page of about 220 cycle columns (55,000 DOM nodes): headless Chromium runs out of memory and the page crashes. The cache e2e runs axe on the live page before moving to that page; axe at an earlier cycle is covered by the time-travel test on loop-sum. The page size of 200 rows is an MVP requirement and was not changed.
+  - The cache adds no cycles to the pipeline (an overlay, said in the panel); AMAT is reported separately.
+  - Cache challenge progress is not stored (the pipeline levels' progress is).
+  - A predictor assumes the branch target is known in time, so a correctly predicted taken branch costs nothing.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2` and `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.

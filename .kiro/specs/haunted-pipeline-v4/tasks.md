@@ -41,7 +41,7 @@ Conventions for every task:
   - [x] 8.2 Re-run every pipeline property for each predictor and both branch settings; **PBT (V4-26, V4-27)**.
   - [x] 8.3 Predictor controls and table view, i18n, e2e.
   - _Requirements: 5_
-- [ ] 9. Checkpoint: cache and prediction
+- [x] 9. Checkpoint: cache and prediction
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
 - [ ] 10. Teacher mode
   - [ ] 10.1 `src/teacher/*`, `grade` subcommand, bundle; **PBT (V4-28 to V4-30)**.
