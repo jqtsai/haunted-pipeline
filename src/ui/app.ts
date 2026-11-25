@@ -33,6 +33,9 @@ import { Runner } from './runner';
 import { TimeTravel } from '../core/timetravel';
 import { ghostsAt, retiredBy, stagesAt } from '../core/pipeline/moment';
 import { createTimeTravel } from './timeTravel';
+import { DEFAULT_CACHE, cacheAt, simulateCache, type CacheConfig, type CacheResult } from '../core/cache';
+import { createCachePanel } from './cachePanel';
+import { CACHE_CHALLENGES } from '../examples/cacheChallenges';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
 
@@ -57,6 +60,9 @@ export interface AppState {
   cycle: number | null;
   /** v4 R3.5: delayed branching, off by default as in MARS. */
   delayed: boolean;
+  /** v4 R4: the data cache model, off by default. */
+  cacheOn: boolean;
+  cacheConfig: CacheConfig;
 }
 
 export interface App {
@@ -89,6 +95,8 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     hint: initialHint,
     cycle: null,
     delayed: false,
+    cacheOn: false,
+    cacheConfig: DEFAULT_CACHE,
   });
   let runner: Runner | null = null;
   let lastSummary: string | null = null;
@@ -120,6 +128,17 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       travel = { machine: m, length: m.trace.length, tt: new TimeTravel(m) };
     }
     return travel.tt;
+  }
+  // v4 R4.7: the cache is simulated only while it is on, once per machine, trace length and setting.
+  let cacheMemo: { machine: Machine; length: number; key: string; result: CacheResult } | null = null;
+  function cacheResult(s: AppState): CacheResult | null {
+    const m = s.machine;
+    if (!s.cacheOn || m === null || s.running) return null;
+    const key = JSON.stringify(s.cacheConfig);
+    if (cacheMemo === null || cacheMemo.machine !== m || cacheMemo.length !== m.trace.length || cacheMemo.key !== key) {
+      cacheMemo = { machine: m, length: m.trace.length, key, result: simulateCache(m.trace, s.cacheConfig) };
+    }
+    return cacheMemo.result;
   }
   /** The viewed cycle clamped to the current run, or null when following the live machine. */
   function viewedCycle(s: AppState): number | null {
@@ -334,6 +353,19 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
   const delayedSwitch = createDelayedSwitch(controls.extra, setDelayed);
   const totals = createTotals(byId('totals-mount'));
+  const cachePanel = createCachePanel(byId('cache-mount'), CACHE_CHALLENGES, {
+    setEnabled: (on) => {
+      store.set({ cacheOn: on });
+      announcer.status(t('status.cache', { state: t(on ? 'state.on' : 'state.off') }));
+    },
+    setConfig: (c) => store.set({ cacheConfig: c }),
+    loadLevel: (level) => {
+      loadSource(level.source, t('hint.level', { title: t(`cc.${level.id}.title`), goal: t(`cc.${level.id}.goal`) }));
+      store.set({ cacheOn: true, cacheConfig: level.cache });
+    },
+    getSource: () => store.get().source,
+    announce: (m) => announcer.status(m),
+  });
   const timeTravelPanel = createTimeTravel(byId('timetravel-mount'), {
     go: goCycle,
     live: () => {
@@ -412,6 +444,14 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       lineOf: (seq) => trace[seq]?.line ?? 0,
     });
     const visible = result === null || cycle === null ? null : new Set(ghostsAt(result, cycle));
+    const cr = cacheResult(s);
+    cachePanel.render({
+      enabled: s.cacheOn,
+      config: s.cacheConfig,
+      result: cr,
+      at: cr === null || cycle === null || result === null ? null : cacheAt(cr, retiredBy(result, cycle)),
+      cycle,
+    });
     // v2 R5: exorcism hint for a load-use group (forwarding on only). Never edits the program.
     const hint = (g: HazardGroup): string | null => {
       if (!s.forwarding || g.first.kind !== 'load-use' || s.program === null || s.machine === null || result === null || both === null) return null;

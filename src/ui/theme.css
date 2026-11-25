@@ -150,6 +150,7 @@ a {
     'timetravel timetravel'
     'timeline timeline'
     'hazards hazards'
+    'cache cache'
     'challenges challenges';
 }
 
@@ -170,6 +171,7 @@ a {
 .panel-timeline { grid-area: timeline; }
 .panel-timetravel { grid-area: timetravel; }
 .panel-fpregisters { grid-area: fpregisters; }
+.panel-cache { grid-area: cache; }
 .panel-hazards { grid-area: hazards; }
 .panel-challenges { grid-area: challenges; }
 
@@ -177,7 +179,7 @@ a {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'fpregisters' 'memory' 'totals' 'timetravel' 'timeline' 'hazards' 'challenges';
+    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'fpregisters' 'memory' 'totals' 'timetravel' 'timeline' 'hazards' 'cache' 'challenges';
   }
 }
 
@@ -699,13 +701,13 @@ td.is-changed {
 
 /* ---------- Hazard list ---------- */
 
-.hazard-list {
+.hazard-list, .ghost-list {
   margin: 0;
   padding-left: 0;
   list-style: none;
 }
 
-.hazard-list li {
+.hazard-list li, .ghost-list li {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -934,3 +936,14 @@ body.tour-open {
 .timeline thead th.is-now { background: var(--current); color: var(--text); outline: 2px solid var(--accent); outline-offset: -2px; }
 .timeline td.is-now { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
 .timeline td.is-future, .timeline thead th.is-future { background: var(--surface); color: var(--muted); }
+
+/* ---- v4 R4: Haunted Cache ---- */
+.cache-settings { border: 1px solid var(--border); border-radius: var(--radius); margin: 0.75rem 0; padding: 0.5rem 0.75rem; min-width: 0; }
+.cache-settings legend { padding: 0 0.25rem; }
+.cache-number { width: 6rem; }
+.cache-stats { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.25rem 0 0.75rem; }
+.cache-stats dt { color: var(--muted); }
+.cache-stats dd { margin: 0; overflow-wrap: anywhere; }
+.cache-sets { max-height: 18rem; }
+.cache-sets td { white-space: nowrap; }
+.cache-misses li span:last-child { overflow-wrap: anywhere; }

@@ -26,7 +26,7 @@ export function createFpRegistersPanel(mount: HTMLElement): { render(view: FpReg
   }
   const flags = h('p', { class: 'note', id: 'fp-flags' });
   mount.append(
-    h('div', { class: 'scroll-x scroll-y registers-wrap', tabindex: '0', role: 'region', 'aria-labelledby': 'h-fpregisters' },
+    h('div', { class: 'scroll-x scroll-y registers-wrap', tabindex: '0', role: 'region', 'aria-label': t('fpr.region') },
       h('table', {},
         h('caption', {}, t('fpr.caption')),
         h('thead', {}, h('tr', {},

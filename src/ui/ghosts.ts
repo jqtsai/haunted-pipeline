@@ -16,7 +16,9 @@ function svg(tag: string, attrs: Record<string, string>): SVGElement {
 export const BODY = 'M12 2c-4.4 0-8 3.6-8 8v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2 2.7 2V10c0-4.4-3.6-8-8-8z';
 
 /** Marks that tell the kinds apart by shape: eyes only, a box, an arrow, a slash. */
-function mark(kind: HazardKind | 'decorative'): SVGElement[] {
+/** v4: a cache-miss ghost has a hollow circle (an empty slot) for a mouth. */
+export type SpriteKind = HazardKind | 'decorative' | 'miss';
+function mark(kind: SpriteKind): SVGElement[] {
   const eyes = [svg('circle', { cx: '9', cy: '10', r: '1.6', class: 'mark' }), svg('circle', { cx: '15', cy: '10', r: '1.6', class: 'mark' })];
   switch (kind) {
     case 'raw':
@@ -28,10 +30,14 @@ function mark(kind: HazardKind | 'decorative'): SVGElement[] {
       return [...eyes, svg('path', { d: 'M8 16h6l-2-2.5M14 16l-2 2.5', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
     case 'control':
       return [...eyes, svg('path', { d: 'M7 19L17 13', class: 'mark', fill: 'none', 'stroke-width': '2' })];
+    case 'miss':
+      return [...eyes, svg('circle', { cx: '12', cy: '15.5', r: '2.4', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
+    default:
+      return eyes;
   }
 }
 
-export function ghostSprite(kind: HazardKind | 'decorative'): SVGElement {
+export function ghostSprite(kind: SpriteKind): SVGElement {
   const root = svg('svg', { viewBox: '0 0 24 24', class: 'ghost-sprite', 'aria-hidden': 'true', focusable: 'false' });
   root.append(svg('path', { d: BODY, class: 'body' }), ...mark(kind));
   return root;

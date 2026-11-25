@@ -40,7 +40,7 @@ export function createRegistersPanel(mount: HTMLElement): { render(view: Registe
   makeRow('pc', 'PC', '');
 
   mount.append(
-    h('div', { class: 'scroll-x scroll-y registers-wrap', tabindex: '0', role: 'region', 'aria-labelledby': 'h-registers' },
+    h('div', { class: 'scroll-x scroll-y registers-wrap', tabindex: '0', role: 'region', 'aria-label': t('reg.region') },
       h('table', {},
         h('caption', {}, t('reg.caption')),
         h('thead', {}, h('tr', {},

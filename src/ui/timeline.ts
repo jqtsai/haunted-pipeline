@@ -66,7 +66,8 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
   const next = h('button', { type: 'button', onclick: () => actions.setPage(current + 1) }, t('tl.next'));
   const exportButton = h('button', { type: 'button', id: 'export-svg', onclick: () => actions.exportSvg() }, t('tl.export'));
   const indicator = h('span', { 'aria-live': 'polite' });
-  const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-labelledby': 'h-timeline' });
+  // axe landmark-unique: the scrolling region needs its own name, not the panel heading's.
+  const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-label': t('tl.region') });
   mount.append(
     h('p', { class: 'note' },
       t('tl.note1'),

@@ -15,7 +15,7 @@ function syntheticTrace(n: number, pattern: number[]): TraceEntry[] {
     return {
       seq: i, pc: 0x400000 + 4 * i, line: i + 1, op: kind === 'load' ? 'lw' : kind === 'jump' ? 'j' : 'addu',
       instr: { op: 'addu', pc: 0x400000 + 4 * i, line: i + 1 },
-      kind, reads: kind === 'jump' ? [] : [8], readStage: 'EX', writes: kind === 'jump' ? [] : [8], taken: kind === 'jump',
+      kind, reads: kind === 'jump' ? [] : [8], readStage: 'EX', writes: kind === 'jump' ? [] : [8], taken: kind === 'jump', mem: [],
     };
   });
 }

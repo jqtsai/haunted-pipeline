@@ -115,3 +115,36 @@ test('MARS compatibility: delayed branching switch and a line of text for syscal
   await expect(page.getByLabel('延遲分支')).toBeChecked();
   expect(await serious(page)).toEqual([]);
 });
+
+test('Haunted Cache: a level, miss ghosts with reasons, the sets at an earlier cycle, the challenge check', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('#cache-mount');
+  await expect(panel.locator('#cache-ways')).toBeHidden(); // off by default
+  await panel.getByRole('button', { name: 'Load Cache level 2: Copy an array' }).click();
+  await expect(page.getByLabel('Simulate a data cache')).toBeChecked();
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('#console-output')).toContainText('136');
+  await expect(panel.locator('.cache-misses')).toContainText('Conflict miss');
+  await expect(panel.locator('.cache-stats')).toContainText('24 conflict');
+  await panel.getByRole('button', { name: 'Check my solution' }).click();
+  await expect(panel.locator('.challenge-result')).toContainText('over the target of 12');
+  // axe runs here, on the live (last) timeline page. Moving to cycle 8 shows page 1, a 200-row page of about
+  // 220 cycle columns (55,000 DOM nodes), where axe runs out of memory in headless Chromium and the page
+  // crashes. axe at an earlier cycle is covered by the time-travel test. Recorded in docs/acceptance.md.
+  expect(await serious(page)).toEqual([]);
+  await page.locator('#tt-number').fill('8');
+  await page.locator('#tt-number').press('Enter');
+  await expect(panel.locator('#cache-at')).toContainText('cycle 8');
+  // Changing a setting recomputes the cache, not the cycles.
+  const cycles = await page.locator('#totals-mount').innerText();
+  await panel.locator('#cache-ways').selectOption('2');
+  await expect(panel.locator('.cache-stats')).not.toContainText('24 conflict');
+  expect(await page.locator('#totals-mount').innerText()).toBe(cycles);
+  await page.locator('#lang-select').selectOption('zh-TW');
+  await expect(page.locator('#h-cache')).toHaveText('鬧鬼快取');
+  await page.getByRole('button', { name: /^執行$/ }).click();
+  await expect(panel.locator('.cache-misses')).toContainText('失誤');
+  expect(await serious(page)).toEqual([]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await noHScroll(page)).toBe(true);
+});

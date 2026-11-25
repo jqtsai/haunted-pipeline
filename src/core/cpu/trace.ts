@@ -11,6 +11,15 @@
 import type { Instr, Op, Reg } from '../isa';
 
 export type Kind = 'alu' | 'load' | 'store' | 'branch' | 'jump' | 'jr' | 'syscall';
+/**
+ * One data memory access (v4, design.md section 5): the byte address, its size and whether it writes.
+ * ldc1/sdc1 are two 4-byte accesses. Used by the cache model; the pipeline ignores it.
+ */
+export interface MemAccess {
+  addr: number;
+  size: number;
+  write: boolean;
+}
 
 export interface TraceEntry {
   /** 0-based index in the dynamic stream. */
@@ -27,6 +36,8 @@ export interface TraceEntry {
   writes: Reg[];
   /** Branches: condition held. j/jal/jr: always true. Others: false. */
   taken: boolean;
+  /** Data memory accesses of loads and stores, in order; empty for every other instruction. */
+  mem: MemAccess[];
 }
 
 // v4: bc1t/bc1f read the condition flag in ID like a branch (mips-subset.md, pipeline timing model).

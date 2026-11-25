@@ -12,6 +12,7 @@ import { byId, h } from './dom';
 import { DEFAULT_EXAMPLE_ID, EXAMPLES, findExample } from '../examples';
 import { CHALLENGES } from '../examples/challenges';
 import { registerServiceWorker } from './pwa';
+import type { CacheConfig } from '../core/cache';
 import { createFileControls } from './fileButtons';
 import { createTour, type Tour, type TourHost } from './tour/tour';
 import { loadLang, onLangChange, setLang, t } from './i18n';
@@ -38,7 +39,7 @@ async function initialProgram(): Promise<{ source: string; hint: string }> {
 }
 /** Panels whose contents are built by script. Replaced by an empty clone on a language change, which also drops their listeners. */
 const MOUNTS = ['examples-mount', 'tour-mount', 'lang-mount', 'files-mount', 'share-mount', 'editor-mount', 'errors-mount', 'controls-mount',
-  'registers-mount', 'fpregisters-mount', 'memory-mount', 'console-mount', 'totals-mount', 'timetravel-mount', 'timeline-mount', 'hazards-mount', 'challenges-mount'];
+  'registers-mount', 'fpregisters-mount', 'memory-mount', 'console-mount', 'totals-mount', 'timetravel-mount', 'timeline-mount', 'hazards-mount', 'cache-mount', 'challenges-mount'];
 function freshMounts(): void {
   for (const id of MOUNTS) {
     const old = byId(id);
@@ -48,13 +49,13 @@ function freshMounts(): void {
 let app: App | null = null;
 let tour: Tour | null = null;
 /** Builds every panel in the current language. `carry` keeps the program and the pipeline settings across a language change. */
-function build(source: string, hint: string | null, carry: { forwarding: boolean; branchResolution: 'ID' | 'MEM'; delayed: boolean } | null): void {
+function build(source: string, hint: string | null, carry: { forwarding: boolean; branchResolution: 'ID' | 'MEM'; delayed: boolean; cacheOn: boolean; cacheConfig: CacheConfig } | null): void {
   applyStatic();
   const a = mountApp(source, hint);
   app = a;
   if (carry !== null) {
     a.setForwarding(carry.forwarding);
-    a.store.set({ branchResolution: carry.branchResolution, delayed: carry.delayed });
+    a.store.set({ branchResolution: carry.branchResolution, delayed: carry.delayed, cacheOn: carry.cacheOn, cacheConfig: carry.cacheConfig });
   }
   createExamplesPicker(byId('examples-mount'), EXAMPLES, (e) => a.loadSource(e.source, hintFor(e.id)));
   createFileControls(byId('files-mount'), byId('editor-mount'), {
@@ -133,7 +134,7 @@ onLangChange(() => {
   const s = old.store.get();
   old.destroy();
   freshMounts();
-  build(s.source, null, { forwarding: s.forwarding, branchResolution: s.branchResolution, delayed: s.delayed });
+  build(s.source, null, { forwarding: s.forwarding, branchResolution: s.branchResolution, delayed: s.delayed, cacheOn: s.cacheOn, cacheConfig: s.cacheConfig });
   byId('lang-select').focus();
   app?.announce(t('lang.changed'));
 });

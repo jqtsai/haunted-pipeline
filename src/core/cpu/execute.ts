@@ -15,7 +15,7 @@
 import { HI, LO, RA, V0, type Instr, type Reg } from '../isa';
 import * as alu from './alu';
 import { Fault } from './errors';
-import { kindOf, readStageOf, type TraceEntry } from './trace';
+import { kindOf, readStageOf, type MemAccess, type TraceEntry } from './trace';
 import { checkService, runSyscall, syscallReads, syscallWrites, type SyscallContext } from './syscalls';
 import { executeFp } from './fpExecute';
 import { fpAccess } from '../fpAccess';
@@ -79,6 +79,15 @@ export function execute(instr: Instr, s: CpuState, seq: number, opts: { delayed?
     if (cond) nextPc = (pc + 4 + imm * 4) >>> 0;
   };
   const address = (): number => (g(rs) + imm) >>> 0;
+  // v4: the effective address is taken before execution (a load may overwrite its own base register).
+  const kind = kindOf(op);
+  const mem: MemAccess[] = [];
+  if (kind === 'load' || kind === 'store') {
+    const a = address();
+    const write = kind === 'store';
+    if (op === 'ldc1' || op === 'sdc1') mem.push({ addr: a, size: 4, write }, { addr: (a + 4) >>> 0, size: 4, write });
+    else mem.push({ addr: a, size: op === 'lb' || op === 'lbu' || op === 'sb' ? 1 : 4, write });
+  }
   // v4: coprocessor 1 (fpExecute.ts). Access lists are static; bc1t/bc1f branch like beq.
   const shape = OPS[op].shape;
   const isFp = op.includes('.') || shape === 'ft,mem' || shape === 'rt,fs' || shape === 'cc,label';
@@ -216,7 +225,7 @@ export function execute(instr: Instr, s: CpuState, seq: number, opts: { delayed?
 
   const entry: TraceEntry = {
     seq, pc, line: instr.line, op, instr,
-    kind: kindOf(op), reads, readStage: readStageOf(op), writes, taken,
+    kind, reads, readStage: readStageOf(op), writes, taken, mem,
   };
   return { kind: 'done', entry, nextPc, exit, stored };
 }

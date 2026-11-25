@@ -32,9 +32,9 @@ Conventions for every task:
   - _Requirements: 3.7 to 3.10_
 - [x] 6. Checkpoint: MARS
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
-- [ ] 7. Haunted Cache
-  - [ ] 7.1 `TraceEntry.mem`, `src/core/cache`; **PBT (V4-18 to V4-22)**.
-  - [ ] 7.2 `cachePanel.ts`, miss ghosts, set view at the viewed cycle, i18n, two challenge levels; **PBT (V4-23)**.
+- [x] 7. Haunted Cache
+  - [x] 7.1 `TraceEntry.mem`, `src/core/cache`; **PBT (V4-18 to V4-22)**.
+  - [x] 7.2 `cachePanel.ts`, miss ghosts, set view at the viewed cycle, i18n, two challenge levels; **PBT (V4-23)**.
   - _Requirements: 4_
 - [ ] 8. Branch prediction
   - [ ] 8.1 `predictor.ts`, `timing.ts` changes, `mispredict` hazard kind, ghost text; **PBT (V4-24, V4-25)**.
