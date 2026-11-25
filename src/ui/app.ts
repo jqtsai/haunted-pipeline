@@ -28,6 +28,9 @@ import { pageCountOf, pageOfRow, pageWindow } from './timelinePage';
 import { downloadSvg, svgFileName, timelineSvg } from './timelineSvg';
 import { createBranchSelect, createForwardingSwitch, createTotals } from './totals';
 import { Runner } from './runner';
+import { TimeTravel } from '../core/timetravel';
+import { ghostsAt, retiredBy, stagesAt } from '../core/pipeline/moment';
+import { createTimeTravel } from './timeTravel';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
 
@@ -48,6 +51,8 @@ export interface AppState {
   selected: number | null;
   /** Shown before the first assembly, e.g. which example is loaded (R12.7). */
   hint: string | null;
+  /** v4 R1: the cycle being viewed, or null to follow the live machine. */
+  cycle: number | null;
 }
 
 export interface App {
@@ -78,6 +83,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     page: 0,
     selected: null,
     hint: initialHint,
+    cycle: null,
   });
   let runner: Runner | null = null;
   let lastSummary: string | null = null;
@@ -99,7 +105,38 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     return cache;
   }
   const lastPage = (m: Machine): number => Math.max(0, pageCountOf(m.trace.length) - 1);
-  const fresh = { page: 0, selected: null } as const;
+  const fresh = { page: 0, selected: null, cycle: null } as const;
+  // v4 R1: one TimeTravel per machine and trace length (more input can extend a paused run).
+  let travel: { machine: Machine; length: number; tt: TimeTravel } | null = null;
+  function timeTravelFor(m: Machine): TimeTravel {
+    if (travel === null || travel.machine !== m || travel.length !== m.trace.length) {
+      travel = { machine: m, length: m.trace.length, tt: new TimeTravel(m) };
+    }
+    return travel.tt;
+  }
+  /** The viewed cycle clamped to the current run, or null when following the live machine. */
+  function viewedCycle(s: AppState): number | null {
+    if (s.cycle === null || s.running) return null;
+    const r = currentResult(s);
+    if (r === null || r.rows.length === 0) return null;
+    return Math.min(s.cycle, r.totalCycles);
+  }
+  /** The machine whose state the panels show: the live one, or a replay at the viewed cycle (R1.2). */
+  function viewMachine(s: AppState): Machine | null {
+    const m = s.machine;
+    const c = viewedCycle(s);
+    if (m === null || c === null) return m;
+    return timeTravelFor(m).seek(retiredBy(currentResult(s)!, c));
+  }
+  function goCycle(cycle: number): void {
+    const s = store.get();
+    const r = currentResult(s);
+    if (s.running || r === null || r.rows.length === 0) return;
+    const c = Math.min(Math.max(0, cycle), r.totalCycles);
+    const retired = retiredBy(r, c);
+    store.set({ cycle: c, page: pageOfRow(Math.min(retired, r.rows.length - 1)) });
+    announcer.status(t('tt.announce', { n: c, total: r.totalCycles, retired }));
+  }
 
   // ---------- actions ----------
 
@@ -133,7 +170,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (m === null || m.isStopped) return;
     const before = m.status;
     m.step();
-    store.set({ machine: m, page: lastPage(m) });
+    store.set({ machine: m, page: lastPage(m), cycle: null });
     if (m.status !== before || m.isStopped) announceStatus(m);
   }
 
@@ -158,7 +195,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
         announceStatus(m);
       },
     });
-    store.set({ running: true });
+    store.set({ running: true, cycle: null });
     announcer.status(t('status.running'));
     runner.start();
   }
@@ -282,6 +319,20 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
   const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
   const totals = createTotals(byId('totals-mount'));
+  const timeTravelPanel = createTimeTravel(byId('timetravel-mount'), {
+    go: goCycle,
+    live: () => {
+      store.set({ cycle: null });
+      announcer.status(t('tt.positionLive', ttNumbers()));
+    },
+  });
+  function ttNumbers(): { n: number; total: number; retired: number; instructions: number } {
+    const s = store.get();
+    const r = currentResult(s);
+    const total = r?.totalCycles ?? 0;
+    const n = viewedCycle(s) ?? total;
+    return { n, total, retired: r === null ? 0 : retiredBy(r, n), instructions: r?.instructions ?? 0 };
+  }
 
   const unbindShortcuts = bindShortcuts(document, {
     assemble: () => void doAssemble(),
@@ -305,15 +356,16 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       tone,
     });
     inputBox.render({ awaiting: m?.status === 'awaiting-input', pending: m?.pendingInput ?? 0 });
-    editor.setCurrentLine(m === null ? null : m.isStopped ? (m.error?.line ?? null) : m.currentLine);
-    const snap = m?.snapshot() ?? null;
+    const v = viewMachine(s);
+    editor.setCurrentLine(v === null ? null : v.isStopped ? (v.error?.line ?? null) : v.currentLine);
+    const snap = v?.snapshot() ?? null;
     registersPanel.render({ regs: snap?.regs ?? null, pc: snap?.pc ?? null, changed: snap?.changedRegs ?? new Set() });
     memoryPanel.render({
-      readByte: m === null ? null : (a) => m.memory.readByte(a),
+      readByte: v === null ? null : (a) => v.memory.readByte(a),
       changedBytes: snap?.changedBytes ?? new Set(),
       sp: snap === null ? null : snap.regs[SP]! >>> 0,
     });
-    consolePanel.render(m?.consoleChunks ?? null);
+    consolePanel.render(v?.consoleChunks ?? null);
   }
 
   function render(): void {
@@ -331,7 +383,18 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     const result = currentResult(s);
     const sentence = (hz: Hazard) => ghostText(hz, { forwarding: s.forwarding });
     const selected = s.selected !== null && result !== null && s.selected < result.hazards.length ? s.selected : null;
-    const win = timeline.render({ program: s.program, trace: s.machine?.trace ?? [], result, page: s.page, selected, sentence, settings: `${s.forwarding}|${s.branchResolution}` });
+    const cycle = viewedCycle(s);
+    const win = timeline.render({ program: s.program, trace: s.machine?.trace ?? [], result, page: s.page, selected, sentence, settings: `${s.forwarding}|${s.branchResolution}`, cycle });
+    const trace = s.machine?.trace ?? [];
+    timeTravelPanel.render({
+      total: result === null || result.rows.length === 0 ? 0 : result.totalCycles,
+      cycle,
+      retired: result === null ? 0 : retiredBy(result, cycle ?? result.totalCycles),
+      instructions: result?.instructions ?? 0,
+      stages: result === null || result.rows.length === 0 ? null : stagesAt(result, cycle ?? result.totalCycles),
+      lineOf: (seq) => trace[seq]?.line ?? 0,
+    });
+    const visible = result === null || cycle === null ? null : new Set(ghostsAt(result, cycle));
     // v2 R5: exorcism hint for a load-use group (forwarding on only). Never edits the program.
     const hint = (g: HazardGroup): string | null => {
       if (!s.forwarding || g.first.kind !== 'load-use' || s.program === null || s.machine === null || result === null || both === null) return null;
@@ -341,7 +404,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       }
       return both.coach.get(g.key)!;
     };
-    hazardList.render({ result, window: win, selected, forwarding: s.forwarding, sentence, hint });
+    hazardList.render({ result, window: win, selected, forwarding: s.forwarding, sentence, hint, visible });
     const hz = selected === null ? null : result!.hazards[selected]!;
     editor.setHighlights(hz === null ? [] : [hz.producerLine, hz.consumerLine]);
   }

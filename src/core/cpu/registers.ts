@@ -44,6 +44,13 @@ export class Registers {
     return Array.from(this.r);
   }
 
+  /** Independent copy (time travel checkpoints, design.md section 2). */
+  clone(): Registers {
+    const c = new Registers();
+    c.r.set(this.r);
+    c.pc = this.pc;
+    return c;
+  }
   static initial(entry: number): Registers {
     const regs = new Registers();
     regs.set(SP, INITIAL_SP);

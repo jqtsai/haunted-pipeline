@@ -8,12 +8,12 @@ Conventions for every task:
 - Sub-tasks marked `*` are optional and skipped.
 - Priority order follows the owner's list. Do not wait for the owner between tasks.
 ## Tasks
-- [ ] 0. Spec and steering
+- [x] 0. Spec and steering
   - `mips-subset.md` gains the new instructions, directives, syscalls, FP timing note and the delayed-branching setting.
   - _Requirements: all_
-- [ ] 1. Time-travel debugging
-  - [ ] 1.1 `Registers.clone`, `Memory.clone`, `Machine.checkpoint/restore`, `src/core/timetravel`, `src/core/pipeline/moment.ts`; **PBT (V4-1, V4-2, V4-3, V4-4, V4-5)**.
-  - [ ] 1.2 `timeTravel.ts` panel, `app.ts` cycle state, panels read the viewed state, timeline and ghost list at cycle n, keyboard, live announcements, i18n, e2e.
+- [x] 1. Time-travel debugging
+  - [x] 1.1 `Registers.clone`, `Memory.clone`, `Machine.checkpoint/restore`, `src/core/timetravel`, `src/core/pipeline/moment.ts`; **PBT (V4-1, V4-2, V4-3, V4-4, V4-5)**.
+  - [x] 1.2 `timeTravel.ts` panel, `app.ts` cycle state, panels read the viewed state, timeline and ghost list at cycle n, keyboard, live announcements, i18n, e2e.
   - _Requirements: 1_
 - [ ] 2. Floating point
   - [ ] 2.1 ISA tables, lexer float literals, `.float` and `.double`, pseudo `l.s s.s l.d s.d`, even-register check, remove the "not supported" error.

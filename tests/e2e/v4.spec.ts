@@ -1,0 +1,72 @@
+// v4 e2e: time travel (R1) and the later v4 panels. axe 0 serious/critical in English and Chinese,
+// keyboard operation without document-level single-key shortcuts, and no horizontal scroll at 375 px.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+async function serious(page: Page) {
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
+}
+const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+async function runLoopSum(page: Page, run = /^Run/) {
+  await page.getByRole('button', { name: run }).click();
+  await expect(page.locator('#console-output')).toContainText('55');
+  await expect(page.locator('table.timeline')).toBeVisible();
+}
+
+test('time travel: keyboard steps back and forward, panels show that cycle', async ({ page }) => {
+  await page.goto('./');
+  await runLoopSum(page);
+  const slider = page.locator('#tt-slider');
+  const total = Number(await slider.getAttribute('max'));
+  expect(total).toBeGreaterThan(10);
+  await expect(slider).toHaveValue(String(total));
+  // Home on a button of the group goes to cycle 0: the reset state, empty console.
+  await page.locator('#tt-end').focus();
+  await page.locator('#tt-back').focus();
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveValue('0');
+  await expect(page.locator('#console-output')).not.toContainText('55');
+  await expect(page.locator('#live-status')).toContainText('Cycle 0 of');
+  // Right arrow moves one cycle, and the timeline marks the column.
+  await page.locator('#tt-forward').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('2');
+  await expect(page.locator('table.timeline thead th[aria-current="step"]')).toHaveText('2');
+  // End goes back to the last cycle: the console shows the output again.
+  await page.keyboard.press('End');
+  await expect(slider).toHaveValue(String(total));
+  await expect(page.locator('#console-output')).toContainText('55');
+  // The slider itself: Left moves back one.
+  await slider.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(slider).toHaveValue(String(total - 1));
+  // Go to cycle
+  await page.locator('#tt-number').fill('5');
+  await page.locator('#tt-number').press('Enter');
+  await expect(slider).toHaveValue('5');
+  await expect(page.locator('#tt-position')).toContainText('Viewing cycle 5');
+  // A single key outside the group does nothing (no document-level shortcut).
+  await page.locator('h1').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('5');
+  // Back to live
+  await page.locator('#tt-live').click();
+  await expect(slider).toHaveValue(String(total));
+});
+
+test('time travel: no serious or critical axe violations at an earlier cycle (English and Chinese), no scroll at 375 px', async ({ page }) => {
+  await page.goto('./');
+  await runLoopSum(page);
+  await page.locator('#tt-number').fill('12');
+  await page.locator('#tt-number').press('Enter');
+  await expect(page.locator('#tt-position')).toContainText('Viewing cycle 12');
+  expect(await serious(page)).toEqual([]);
+  await page.locator('#lang-select').selectOption('zh-TW');
+  await runLoopSum(page, /^執行$/);
+  await page.locator('#tt-start').click();
+  await expect(page.locator('#tt-position')).toContainText('正在檢視第 0 個週期');
+  expect(await serious(page)).toEqual([]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await noHScroll(page)).toBe(true);
+});

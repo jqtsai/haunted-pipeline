@@ -146,6 +146,7 @@ a {
     'editor registers'
     'editor memory'
     'console totals'
+    'timetravel timetravel'
     'timeline timeline'
     'hazards hazards'
     'challenges challenges';
@@ -166,6 +167,7 @@ a {
 .panel-console { grid-area: console; }
 .panel-totals { grid-area: totals; }
 .panel-timeline { grid-area: timeline; }
+.panel-timetravel { grid-area: timetravel; }
 .panel-hazards { grid-area: hazards; }
 .panel-challenges { grid-area: challenges; }
 
@@ -173,7 +175,7 @@ a {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'memory' 'totals' 'timeline' 'hazards' 'challenges';
+    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'memory' 'totals' 'timetravel' 'timeline' 'hazards' 'challenges';
   }
 }
 
@@ -917,3 +919,16 @@ body.tour-open {
   outline: 3px dashed var(--accent);
   outline-offset: 2px;
 }
+
+/* ---- v4 R1: time travel ---- */
+.tt-slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }
+.tt-slider-row input[type='range'] { flex: 1 1 12rem; min-width: 0; min-height: 24px; accent-color: var(--accent); }
+.tt-go input[type='number'] { width: 7rem; }
+.tt-position { margin: 0.5rem 0 0.25rem; }
+.tt-stages { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+.tt-stages li { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.2rem 0.5rem; background: var(--surface2); }
+.tt-stage { font-weight: 700; color: var(--accent); margin-right: 0.35rem; }
+/* The viewed cycle: an accent frame; later cells drop their stage colour and use muted text (contrast pairs muted/surface). */
+.timeline thead th.is-now { background: var(--current); color: var(--text); outline: 2px solid var(--accent); outline-offset: -2px; }
+.timeline td.is-now { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+.timeline td.is-future, .timeline thead th.is-future { background: var(--surface); color: var(--muted); }

@@ -28,6 +28,25 @@ export interface StepOutcome {
   error: RuntimeError | null;
 }
 
+/** A copy of everything a replay needs (design.md section 2). Taken with Machine.checkpoint(). */
+export interface Checkpoint {
+  readonly steps: number;
+  readonly regs: Registers;
+  readonly mem: Memory;
+  readonly console: readonly string[];
+  readonly inputNext: number;
+  readonly status: Status;
+  readonly error: RuntimeError | null;
+  readonly lastLine: number | null;
+  readonly changedRegs: ReadonlySet<Reg>;
+  readonly changedBytes: ReadonlySet<number>;
+}
+export interface MachineOptions {
+  stepLimit?: number;
+  input?: number[];
+  /** Default true. A replica used for time travel does not need the trace. */
+  recordTrace?: boolean;
+}
 export interface MachineSnapshot {
   /** 34 signed values: $0..$31, HI (32), LO (33). */
   regs: number[];
@@ -52,11 +71,14 @@ export class Machine {
   private statusValue: Status = 'ready';
   private errorValue: RuntimeError | null = null;
   private steps = 0;
+  private lastLine: number | null = null;
+  private readonly recordTrace: boolean;
   private changedRegs = new Set<Reg>();
   private changedBytes = new Set<number>();
 
-  constructor(readonly program: Program, opts: { stepLimit?: number; input?: number[] } = {}) {
+  constructor(readonly program: Program, opts: MachineOptions = {}) {
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
+    this.recordTrace = opts.recordTrace ?? true;
     this.inputValues = [...(opts.input ?? [])];
     this.reset();
   }
@@ -94,6 +116,18 @@ export class Machine {
     return this.state.input.values.length - this.state.input.next;
   }
 
+  /** Instructions executed so far. */
+  get stepCount(): number {
+    return this.steps;
+  }
+  /** Every input value provided so far (kept across reset). */
+  get inputs(): readonly number[] {
+    return this.inputValues;
+  }
+  /** A fresh machine on the same program and input that does not keep a trace, for time travel. */
+  replica(): Machine {
+    return new Machine(this.program, { stepLimit: this.stepLimit, input: [...this.inputValues], recordTrace: false });
+  }
   get isStopped(): boolean {
     return this.statusValue === 'exited' || this.statusValue === 'error' || this.statusValue === 'limit';
   }
@@ -112,8 +146,48 @@ export class Machine {
     this.statusValue = 'ready';
     this.errorValue = null;
     this.steps = 0;
+    this.lastLine = null;
     this.changedRegs = new Set();
     this.changedBytes = new Set();
+  }
+  /** Copies the whole machine state. */
+  checkpoint(): Checkpoint {
+    return {
+      steps: this.steps,
+      regs: this.state.regs.clone(),
+      mem: this.state.mem.clone(),
+      console: [...this.state.console],
+      inputNext: this.state.input.next,
+      status: this.statusValue,
+      error: this.errorValue,
+      lastLine: this.lastLine,
+      changedRegs: new Set(this.changedRegs),
+      changedBytes: new Set(this.changedBytes),
+    };
+  }
+  /** Returns to a checkpoint taken from this machine or from a replica of it. The trace is not rewound (replicas keep none). */
+  restore(cp: Checkpoint): void {
+    this.state = { regs: cp.regs.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
+    this.steps = cp.steps;
+    this.statusValue = cp.status;
+    this.errorValue = cp.error;
+    this.lastLine = cp.lastLine;
+    this.changedRegs = new Set(cp.changedRegs);
+    this.changedBytes = new Set(cp.changedBytes);
+    if (this.recordTrace) this.traceList = this.traceList.slice(0, cp.steps);
+  }
+  /** A canonical text of the observable state, equal for equal states (used by tests and time travel). */
+  digest(): string {
+    return JSON.stringify({
+      regs: this.state.regs.values(),
+      pc: this.state.regs.pc,
+      mem: this.state.mem.entries(),
+      console: this.consoleText,
+      status: this.statusValue,
+      error: this.errorValue,
+      steps: this.steps,
+      inputNext: this.state.input.next,
+    });
   }
 
   /** Queues an input value for syscall 5 and resumes an awaiting machine. */
@@ -170,8 +244,7 @@ export class Machine {
     const regs = this.state.regs;
     const instr = this.instructionAt(regs.pc);
     if (instr === undefined) {
-      const last = this.traceList[this.traceList.length - 1];
-      const line = last?.line ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
+      const line = this.lastLine ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
       const message = this.program.text.length === 0
         ? 'The program has no instructions'
         : `Execution left the program at address ${hex(regs.pc)} (missing exit syscall?)`;
@@ -187,7 +260,7 @@ export class Machine {
     const before = regs.values();
     let result;
     try {
-      result = execute(instr, this.state, this.traceList.length);
+      result = execute(instr, this.state, this.steps);
     } catch (e) {
       if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
       throw e;
@@ -197,7 +270,8 @@ export class Machine {
       return false;
     }
 
-    this.traceList.push(result.entry);
+    if (this.recordTrace) this.traceList.push(result.entry);
+    this.lastLine = instr.line;
     regs.pc = result.nextPc;
     this.steps += 1;
     const after = regs.values();

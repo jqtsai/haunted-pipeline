@@ -36939,7 +36939,28 @@ var en = {
   "tour.challenge.title": "Try a challenge",
   "tour.challenge.caption": "Each level is a program with too many ghosts. Edit the code until it hits the cycle target, then press Check.",
   "tour.share.title": "Share your program",
-  "tour.share.caption": "Share link puts your program in the page address. Anyone who opens it sees the same code. Nothing is uploaded."
+  "tour.share.caption": "Share link puts your program in the page address. Anyone who opens it sees the same code. Nothing is uploaded.",
+  // ---- v4: time travel ----
+  "h.timetravel": "Time travel",
+  "tt.help": "Move through the run cycle by cycle. Registers, memory, console, timeline and ghosts show that moment. An instruction's results appear when it reaches WB. With focus on these buttons or the slider, Left and Right move one cycle, Home and End jump to the start or end.",
+  "tt.groupLabel": "Time travel controls",
+  "tt.start": "Start",
+  "tt.back": "Back one cycle",
+  "tt.forward": "Forward one cycle",
+  "tt.end": "End",
+  "tt.live": "Back to live",
+  "tt.slider": "Cycle",
+  "tt.goLabel": "Go to cycle",
+  "tt.go": "Go",
+  "tt.valueText": "cycle {n} of {total}",
+  "tt.empty": "Run or step the program first.",
+  "tt.position": "Viewing cycle {n} of {total}: {retired} of {instructions} instructions have finished WB.",
+  "tt.positionLive": "Live: cycle {n} of {total}, {retired} of {instructions} instructions finished.",
+  "tt.stagesLabel": "Pipeline stages at this cycle",
+  "tt.bubble": "empty",
+  "tt.line": "line {line}",
+  "tt.announce": "Cycle {n} of {total}. {retired} instructions finished.",
+  "tt.hidden": "{n} later ghosts are hidden until their cycle."
 };
 
 // src/ui/i18n/zhTW.ts
@@ -37226,7 +37247,28 @@ var zhTW = {
   "tour.challenge.title": "\u8A66\u8A66\u6311\u6230",
   "tour.challenge.caption": "\u6BCF\u500B\u95DC\u5361\u90FD\u662F\u4E00\u6BB5\u5E7D\u9748\u592A\u591A\u7684\u7A0B\u5F0F\u3002\u4FEE\u6539\u7A0B\u5F0F\u78BC\u76F4\u5230\u9054\u5230\u9031\u671F\u76EE\u6A19\uFF0C\u518D\u6309\u6AA2\u67E5\u3002",
   "tour.share.title": "\u5206\u4EAB\u4F60\u7684\u7A0B\u5F0F",
-  "tour.share.caption": "\u5206\u4EAB\u9023\u7D50\u6703\u628A\u7A0B\u5F0F\u653E\u9032\u7DB2\u5740\u3002\u4EFB\u4F55\u4EBA\u958B\u555F\u90FD\u6703\u770B\u5230\u76F8\u540C\u7684\u7A0B\u5F0F\u78BC\uFF0C\u4E0D\u6703\u4E0A\u50B3\u4EFB\u4F55\u6771\u897F\u3002"
+  "tour.share.caption": "\u5206\u4EAB\u9023\u7D50\u6703\u628A\u7A0B\u5F0F\u653E\u9032\u7DB2\u5740\u3002\u4EFB\u4F55\u4EBA\u958B\u555F\u90FD\u6703\u770B\u5230\u76F8\u540C\u7684\u7A0B\u5F0F\u78BC\uFF0C\u4E0D\u6703\u4E0A\u50B3\u4EFB\u4F55\u6771\u897F\u3002",
+  // ---- v4：時光倒流 ----
+  "h.timetravel": "\u6642\u5149\u5012\u6D41",
+  "tt.help": "\u9010\u9031\u671F\u700F\u89BD\u9019\u6B21\u57F7\u884C\u3002\u66AB\u5B58\u5668\u3001\u8A18\u61B6\u9AD4\u3001\u4E3B\u63A7\u53F0\u3001\u6642\u9593\u7DDA\u8207\u5E7D\u9748\u90FD\u986F\u793A\u90A3\u4E00\u523B\u7684\u72C0\u614B\u3002\u6307\u4EE4\u5230\u9054 WB \u6642\u7D50\u679C\u624D\u6703\u51FA\u73FE\u3002\u7126\u9EDE\u5728\u9019\u4E9B\u6309\u9215\u6216\u6ED1\u687F\u4E0A\u6642\uFF0C\u5DE6\u53F3\u65B9\u5411\u9375\u79FB\u52D5\u4E00\u500B\u9031\u671F\uFF0CHome \u8207 End \u8DF3\u5230\u958B\u982D\u6216\u7D50\u5C3E\u3002",
+  "tt.groupLabel": "\u6642\u5149\u5012\u6D41\u63A7\u5236",
+  "tt.start": "\u958B\u982D",
+  "tt.back": "\u5F8C\u9000\u4E00\u500B\u9031\u671F",
+  "tt.forward": "\u524D\u9032\u4E00\u500B\u9031\u671F",
+  "tt.end": "\u7D50\u5C3E",
+  "tt.live": "\u56DE\u5230\u5373\u6642",
+  "tt.slider": "\u9031\u671F",
+  "tt.goLabel": "\u8DF3\u5230\u9031\u671F",
+  "tt.go": "\u524D\u5F80",
+  "tt.valueText": "\u7B2C {n} \u500B\u9031\u671F\uFF0C\u5171 {total} \u500B",
+  "tt.empty": "\u8ACB\u5148\u57F7\u884C\u6216\u55AE\u6B65\u57F7\u884C\u7A0B\u5F0F\u3002",
+  "tt.position": "\u6B63\u5728\u6AA2\u8996\u7B2C {n} \u500B\u9031\u671F\uFF08\u5171 {total} \u500B\uFF09\uFF1A{instructions} \u689D\u6307\u4EE4\u4E2D\u5DF2\u6709 {retired} \u689D\u5B8C\u6210 WB\u3002",
+  "tt.positionLive": "\u5373\u6642\uFF1A\u7B2C {n} \u500B\u9031\u671F\uFF08\u5171 {total} \u500B\uFF09\uFF0C{instructions} \u689D\u6307\u4EE4\u4E2D\u5DF2\u5B8C\u6210 {retired} \u689D\u3002",
+  "tt.stagesLabel": "\u6B64\u9031\u671F\u7684\u7BA1\u7DDA\u5404\u968E\u6BB5",
+  "tt.bubble": "\u7A7A",
+  "tt.line": "\u7B2C {line} \u884C",
+  "tt.announce": "\u7B2C {n} \u500B\u9031\u671F\uFF0C\u5171 {total} \u500B\u3002\u5DF2\u5B8C\u6210 {retired} \u689D\u6307\u4EE4\u3002",
+  "tt.hidden": "\u9084\u6709 {n} \u500B\u8F03\u665A\u7684\u5E7D\u9748\uFF0C\u5230\u5B83\u5011\u7684\u9031\u671F\u624D\u6703\u986F\u793A\u3002"
 };
 
 // src/ui/i18n/index.ts
@@ -38353,6 +38395,13 @@ var Registers = class _Registers {
   values() {
     return Array.from(this.r);
   }
+  /** Independent copy (time travel checkpoints, design.md section 2). */
+  clone() {
+    const c = new _Registers();
+    c.r.set(this.r);
+    c.pc = this.pc;
+    return c;
+  }
   static initial(entry) {
     const regs = new _Registers();
     regs.set(SP, INITIAL_SP);
@@ -38411,6 +38460,16 @@ var Memory = class _Memory {
     bytes.forEach((b, i) => {
       if (b !== 0) this.writeByte(base + i, b);
     });
+  }
+  /** Independent copy; proportional to the number of non-zero words (design.md section 2). */
+  clone() {
+    const c = new _Memory();
+    for (const [a, w] of this.words) c.words.set(a, w);
+    return c;
+  }
+  /** Number of non-zero words, used to size checkpoints. */
+  get wordCount() {
+    return this.words.size;
   }
   /** Non-zero words in address order: a canonical form for comparing memories. */
   entries() {
@@ -38781,10 +38840,11 @@ function execute(instr, s, seq) {
 // src/core/cpu/machine.ts
 var DEFAULT_STEP_LIMIT = 1e5;
 var hex4 = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
-var Machine = class {
+var Machine = class _Machine {
   constructor(program, opts = {}) {
     this.program = program;
     this.stepLimit = opts.stepLimit ?? DEFAULT_STEP_LIMIT;
+    this.recordTrace = opts.recordTrace ?? true;
     this.inputValues = [...opts.input ?? []];
     this.reset();
   }
@@ -38796,6 +38856,8 @@ var Machine = class {
   statusValue = "ready";
   errorValue = null;
   steps = 0;
+  lastLine = null;
+  recordTrace;
   changedRegs = /* @__PURE__ */ new Set();
   changedBytes = /* @__PURE__ */ new Set();
   get status() {
@@ -38823,6 +38885,18 @@ var Machine = class {
   get pendingInput() {
     return this.state.input.values.length - this.state.input.next;
   }
+  /** Instructions executed so far. */
+  get stepCount() {
+    return this.steps;
+  }
+  /** Every input value provided so far (kept across reset). */
+  get inputs() {
+    return this.inputValues;
+  }
+  /** A fresh machine on the same program and input that does not keep a trace, for time travel. */
+  replica() {
+    return new _Machine(this.program, { stepLimit: this.stepLimit, input: [...this.inputValues], recordTrace: false });
+  }
   get isStopped() {
     return this.statusValue === "exited" || this.statusValue === "error" || this.statusValue === "limit";
   }
@@ -38839,8 +38913,48 @@ var Machine = class {
     this.statusValue = "ready";
     this.errorValue = null;
     this.steps = 0;
+    this.lastLine = null;
     this.changedRegs = /* @__PURE__ */ new Set();
     this.changedBytes = /* @__PURE__ */ new Set();
+  }
+  /** Copies the whole machine state. */
+  checkpoint() {
+    return {
+      steps: this.steps,
+      regs: this.state.regs.clone(),
+      mem: this.state.mem.clone(),
+      console: [...this.state.console],
+      inputNext: this.state.input.next,
+      status: this.statusValue,
+      error: this.errorValue,
+      lastLine: this.lastLine,
+      changedRegs: new Set(this.changedRegs),
+      changedBytes: new Set(this.changedBytes)
+    };
+  }
+  /** Returns to a checkpoint taken from this machine or from a replica of it. The trace is not rewound (replicas keep none). */
+  restore(cp) {
+    this.state = { regs: cp.regs.clone(), mem: cp.mem.clone(), console: [...cp.console], input: { values: this.inputValues, next: cp.inputNext } };
+    this.steps = cp.steps;
+    this.statusValue = cp.status;
+    this.errorValue = cp.error;
+    this.lastLine = cp.lastLine;
+    this.changedRegs = new Set(cp.changedRegs);
+    this.changedBytes = new Set(cp.changedBytes);
+    if (this.recordTrace) this.traceList = this.traceList.slice(0, cp.steps);
+  }
+  /** A canonical text of the observable state, equal for equal states (used by tests and time travel). */
+  digest() {
+    return JSON.stringify({
+      regs: this.state.regs.values(),
+      pc: this.state.regs.pc,
+      mem: this.state.mem.entries(),
+      console: this.consoleText,
+      status: this.statusValue,
+      error: this.errorValue,
+      steps: this.steps,
+      inputNext: this.state.input.next
+    });
   }
   /** Queues an input value for syscall 5 and resumes an awaiting machine. */
   provideInput(value) {
@@ -38888,8 +39002,7 @@ var Machine = class {
     const regs = this.state.regs;
     const instr = this.instructionAt(regs.pc);
     if (instr === void 0) {
-      const last = this.traceList[this.traceList.length - 1];
-      const line = last?.line ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
+      const line = this.lastLine ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
       const message = this.program.text.length === 0 ? "The program has no instructions" : `Execution left the program at address ${hex4(regs.pc)} (missing exit syscall?)`;
       return this.fail({ kind: "memory", line, message });
     }
@@ -38902,7 +39015,7 @@ var Machine = class {
     const before = regs.values();
     let result;
     try {
-      result = execute(instr, this.state, this.traceList.length);
+      result = execute(instr, this.state, this.steps);
     } catch (e) {
       if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
       throw e;
@@ -38911,7 +39024,8 @@ var Machine = class {
       this.statusValue = "awaiting-input";
       return false;
     }
-    this.traceList.push(result.entry);
+    if (this.recordTrace) this.traceList.push(result.entry);
+    this.lastLine = instr.line;
     regs.pc = result.nextPc;
     this.steps += 1;
     const after = regs.values();

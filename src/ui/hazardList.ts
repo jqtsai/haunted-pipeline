@@ -17,6 +17,8 @@ export interface HazardListView {
   sentence: (h: Hazard) => string;
   /** One-sentence exorcism hint for a group, or null. */
   hint?: (group: HazardGroup) => string | null;
+  /** v4 R1.3: when viewing an earlier cycle, the indices of the ghosts that have appeared. */
+  visible?: ReadonlySet<number> | null;
 }
 
 export function createHazardList(mount: HTMLElement, select: (index: number) => void): { render(view: HazardListView): void } {
@@ -24,7 +26,7 @@ export function createHazardList(mount: HTMLElement, select: (index: number) => 
   const list = h('ol', { class: 'hazard-list', 'aria-labelledby': 'h-hazards' });
   mount.append(summary, list);
   return {
-    render({ result, selected, forwarding, sentence, hint }) {
+    render({ result, selected, forwarding, sentence, hint, visible = null }) {
       if (result === null || result.instructions === 0) {
         summary.textContent = t('hl.empty');
         list.replaceChildren();
@@ -36,11 +38,18 @@ export function createHazardList(mount: HTMLElement, select: (index: number) => 
         list.replaceChildren();
         return;
       }
-      const groups = groupHazards(result.hazards);
-      const ghosts = tn('unit.ghost', result.hazards.length);
-      summary.textContent = groups.length < result.hazards.length
+      // Groups are formed over every ghost, then trimmed to the ones visible at the viewed cycle.
+      const groups = groupHazards(result.hazards)
+        .map((g) => (visible === null ? g : { ...g, indices: g.indices.filter((i) => visible.has(i)) }))
+        .filter((g) => g.indices.length > 0)
+        .map((g) => ({ ...g, first: result.hazards[g.indices[0]!]! }));
+      const shown = visible === null ? result.hazards.length : visible.size;
+      const ghosts = tn('unit.ghost', shown);
+      summary.textContent = groups.length < shown
         ? t('hl.totalGrouped', { ghosts, setting, groups: tn('unit.group', groups.length) })
         : t('hl.total', { ghosts, setting });
+      const hiddenCount = result.hazards.length - shown;
+      if (hiddenCount > 0) summary.textContent += ` ${t('tt.hidden', { n: hiddenCount })}`;
       list.replaceChildren(...groups.map((g) => {
         const pos = selected === null ? -1 : g.indices.indexOf(selected);
         const isSelected = pos >= 0;

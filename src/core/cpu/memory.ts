@@ -54,6 +54,16 @@ export class Memory {
     });
   }
 
+  /** Independent copy; proportional to the number of non-zero words (design.md section 2). */
+  clone(): Memory {
+    const c = new Memory();
+    for (const [a, w] of this.words) c.words.set(a, w);
+    return c;
+  }
+  /** Number of non-zero words, used to size checkpoints. */
+  get wordCount(): number {
+    return this.words.size;
+  }
   /** Non-zero words in address order: a canonical form for comparing memories. */
   entries(): [number, number][] {
     return [...this.words.entries()].sort((x, y) => x[0] - y[0]);

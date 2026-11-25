@@ -46,6 +46,8 @@ export interface TimelineView {
   sentence: (h: Hazard) => string;
   /** Identifies the pipeline settings; when it changes, ghosts that disappeared fade out (v2 R10). */
   settings?: string;
+  /** v4 R1.3: the viewed cycle; its column is marked and later cells are dimmed. */
+  cycle?: number | null;
 }
 
 export interface TimelineActions {
@@ -178,11 +180,17 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       prevGhostRows = nowRows;
       prevSettings = view.settings;
       prevTraceLength = view.trace.length;
+      const now = view.cycle ?? null;
       const cycles: number[] = [];
       for (let c = w.firstCycle; c <= w.lastCycle; c++) cycles.push(c);
       const head = h('tr', {},
         h('th', { scope: 'col' }, t('tl.instruction')),
-        ...cycles.map((c) => h('th', { scope: 'col', 'aria-label': t('tl.cycle', { n: c }) }, String(c))));
+        ...cycles.map((c) => h('th', {
+          scope: 'col',
+          'aria-label': t('tl.cycle', { n: c }),
+          'aria-current': c === now ? 'step' : null,
+          class: c === now ? 'is-now' : c > (now ?? Infinity) ? 'is-future' : null,
+        }, String(c))));
 
       const body = w.rows.map((row, ri) => {
         const entry = view.trace[row.seq]!;
@@ -202,7 +210,8 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         for (const f of row.forwards) fwdAt.set(f.cycle, [...(fwdAt.get(f.cycle) ?? []), f]);
         const tds = cycles.map((cycle, ci) => {
           const stage = byCycle.get(cycle);
-          const td = h('td', { 'data-r': ri, 'data-c': ci + 1, tabindex: '-1', class: stage ? `stage-${stage.toLowerCase()}` : '' });
+          const when = cycle === now ? ' is-now' : now !== null && cycle > now ? ' is-future' : '';
+          const td = h('td', { 'data-r': ri, 'data-c': ci + 1, tabindex: '-1', class: `${stage ? `stage-${stage.toLowerCase()}` : ''}${when}`.trim() });
           const hi = ghostAt.get(`${row.seq}:${cycle}`);
           if (hi !== undefined) {
             const hz = view.result!.hazards[hi]!;
