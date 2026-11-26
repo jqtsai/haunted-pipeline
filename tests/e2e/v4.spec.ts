@@ -72,6 +72,8 @@ test('time travel: no serious or critical axe violations at an earlier cycle (En
 });
 
 test('floating point: the matrix program runs in the page and the FP panel shows hex, float and double', async ({ page }) => {
+  // Two full axe scans of a 200-row timeline page: about 50 s alone, more with 4 parallel workers.
+  test.slow();
   const { readFileSync } = await import('node:fs');
   const src = readFileSync('tests/fixtures/matrix-fp.s', 'utf8');
   await page.goto('./');

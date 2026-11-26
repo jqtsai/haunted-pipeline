@@ -60,5 +60,5 @@ Conventions for every task:
   - [x] 14.1 Tour stops, `?record=1`; **PBT (V4-31, V4-32)**.
   - [x] 14.2 README (features, limitations, MARS results, teacher mode, How Kiro was used).
   - _Requirements: 9_
-- [ ] 15. Final checkpoint
+- [x] 15. Final checkpoint
   - Clean `npm ci`, all checks, final acceptance entry, final report with the `mcp.json` snippet.

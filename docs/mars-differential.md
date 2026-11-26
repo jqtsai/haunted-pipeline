@@ -22,11 +22,12 @@
 
 ## Results
 <!-- results:start -->
-Run on 2026-11-25: 56 programs, 56 identical, 0 different. Seed 20261201. Compared: console output, exit status, $0 to $31, and $f0 to $f31 for FP programs.
+Run on 2026-11-26: 57 programs, 57 identical, 0 different. Seed 20261201. Compared: console output, exit status, $0 to $31, and $f0 to $f31 for FP programs.
 
 | Program | FP | Delayed branching | Input lines | Outcome | Result |
 |---|---|---|---|---|---|
 | src/examples/array-copy.s | no | off | 0 | exited | identical |
+| src/examples/fp-average.s | yes | off | 0 | exited | identical |
 | src/examples/load-use.s | no | off | 0 | exited | identical |
 | src/examples/loop-sum.s | no | off | 0 | exited | identical |
 | tests/fixtures/fact-comb.s (input 1) | no | off | 2 | exited | identical |
