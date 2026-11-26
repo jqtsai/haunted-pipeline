@@ -2,14 +2,14 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Run npm test on src/tests save",
+      "name": "Run related tests on src/tests save",
       "trigger": "PostFileSave",
-      "description": "Runs the full headless test suite when a file under src/ or tests/ is saved.",
+      "description": "Runs only the tests related to uncommitted changes (vitest --changed). The full npm test runs once at the end of each task.",
       "matcher": "(^|/)(src|tests)/.*",
       "action": {
         "type": "command",
-        "command": "npm test",
-        "timeout": 300
+        "command": "npx vitest run --changed",
+        "timeout": 120
       }
     }
   ]

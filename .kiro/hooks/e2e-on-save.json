@@ -2,13 +2,13 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Run npm run e2e on e2e test save",
+      "name": "Run changed e2e specs on e2e test save",
       "trigger": "PostFileSave",
-      "description": "Runs the Playwright end-to-end tests when a file under tests/e2e/ is saved.",
+      "description": "Runs only the e2e specs changed since HEAD, one worker. The full npm run e2e runs on GitHub (see tech.md), not on every save.",
       "matcher": "(^|/)tests/e2e/.*",
       "action": {
         "type": "command",
-        "command": "npm run e2e",
+        "command": "npx playwright test --only-changed --workers=1",
         "timeout": 600
       }
     }
