@@ -271,8 +271,10 @@ select {
 
 .switch {
   display: inline-flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
   align-items: center;
+  max-width: 100%;
 }
 
 .switch button[role='switch'] {
