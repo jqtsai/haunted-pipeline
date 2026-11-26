@@ -26,7 +26,9 @@ export function stallHazard(
   readStage: 'EX' | 'ID' = consumer.readStage,
 ): Hazard {
   const kind = readStage === 'ID' ? 'branch-data' : producer.kind === 'load' ? 'load-use' : 'raw';
+  const from = consumer.instr.fromPseudo?.split(/\s+/)[0]?.toLowerCase();
   return {
+    ...(from === undefined ? {} : { consumerPseudo: from }),
     kind,
     producerLine: producer.line,
     consumerLine: consumer.line,

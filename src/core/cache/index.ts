@@ -107,7 +107,10 @@ export function simulateCache(trace: readonly TraceEntry[], config: CacheConfig)
   const sets = emptySets(config);
   const nSets = setCount(config);
   const shadow = new Shadow(config.sizeBytes / config.blockBytes);
-  const everResident = new Set<number>();
+  // design.md section 5: compulsory = "the block was never referenced before". Every access counts as a
+  // reference, hit or miss, filled or not (found by the pipeline-reviewer agent: a write-through store
+  // miss does not fill, so tracking fills called later misses to that block compulsory too).
+  const referenced = new Set<number>();
   const events: CacheEvent[] = [];
   const writeBack = config.policy === 'write-back';
   for (const e of trace) {
@@ -124,10 +127,12 @@ export function simulateCache(trace: readonly TraceEntry[], config: CacheConfig)
         const l = lines[hitWay]!;
         l.lastUse = index;
         if (a.write && writeBack) l.dirty = true;
+        referenced.add(block);
         events.push({ seq: e.seq, line: e.line, addr: a.addr >>> 0, write: a.write, hit: true, reason: null, set, way: hitWay, tag, dirty: l.dirty, evictedDirty: false });
         continue;
       }
-      const reason: MissReason = !everResident.has(block) ? 'compulsory' : shadowHit ? 'conflict' : 'capacity';
+      const reason: MissReason = !referenced.has(block) ? 'compulsory' : shadowHit ? 'conflict' : 'capacity';
+      referenced.add(block);
       if (!fill) {
         events.push({ seq: e.seq, line: e.line, addr: a.addr >>> 0, write: a.write, hit: false, reason, set, way: null, tag, dirty: false, evictedDirty: false });
         continue;
@@ -142,7 +147,6 @@ export function simulateCache(trace: readonly TraceEntry[], config: CacheConfig)
       const evictedDirty = victim.valid && victim.dirty;
       const dirty = a.write && writeBack;
       lines[way] = { valid: true, tag, dirty, lastUse: index };
-      everResident.add(block);
       events.push({ seq: e.seq, line: e.line, addr: a.addr >>> 0, write: a.write, hit: false, reason, set, way, tag, dirty, evictedDirty });
     }
   }

@@ -53,7 +53,7 @@ Conventions for every task:
   - _Requirements: 7_
 - [ ] 12. Checkpoint: teacher mode and mutation testing
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
-- [ ] 13. Custom agent and review
+- [x] 13. Custom agent and review
   - Read the Powers and custom agents documentation, create `.kiro/agents/pipeline-reviewer.md`, run the review on the v4 changes, save findings and fix real ones.
   - _Requirements: 8_
 - [ ] 14. Demo and video

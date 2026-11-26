@@ -53,6 +53,8 @@ export interface Hazard {
   consumerSeq: number;
   /** v4: the pseudo-instruction the producer came from (e.g. "div" for MARS's zero check), if any. */
   producerPseudo?: string;
+  /** v4: the pseudo-instruction the consumer came from, if any. */
+  consumerPseudo?: string;
   /** v4: for a mispredict, the prediction that was wrong. */
   prediction?: Prediction;
 }

@@ -29,8 +29,11 @@ export const KIND_BADGE: Readonly<Record<HazardKind, string>> = {
 const BRANCHES: ReadonlySet<Op> = new Set<Op>(['beq', 'bne', 'blez', 'bgtz', 'bltz', 'bgez', 'bc1t', 'bc1f']);
 const STORES: ReadonlySet<Op> = new Set<Op>(['sw', 'sb']);
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+/** MARS's zero check inside a div/rem rd, rs, rt expansion (mips-subset.md, Pseudo-instructions). */
+export const isDivCheck = (op: Op, pseudo: string | undefined): boolean => op === 'bne' && (pseudo === 'div' || pseudo === 'rem');
 /** "the branch on line 9", "the jr on line 9", "the store on line 7", "the syscall on line 8", "line 6". */
-export function consumerName(op: Op, line: number): string {
+export function consumerName(op: Op, line: number, pseudo?: string): string {
+  if (isDivCheck(op, pseudo)) return t('g.the.divCheck', { line, pseudo: pseudo! });
   if (BRANCHES.has(op)) return t('g.the.branch', { line });
   if (op === 'jr') return t('g.the.jr', { line });
   if (STORES.has(op)) return t('g.the.store', { line });
@@ -48,7 +51,7 @@ function source(h: Hazard): string {
 }
 export function ghostText(h: Hazard, config: { forwarding: boolean }): string {
   const label = kindLabel(h.kind);
-  const subject = cap(consumerName(h.consumerOp, h.consumerLine));
+  const subject = cap(consumerName(h.consumerOp, h.consumerLine, h.consumerPseudo));
   const reg = h.register === null ? '' : registerName(h.register);
   const lost = tn('unit.cycle', h.cyclesLost);
   const fix = h.wouldForwardingFix ? t('g.fix') : '';
@@ -68,6 +71,15 @@ export function ghostText(h: Hazard, config: { forwarding: boolean }): string {
     case 'mispredict': {
       // v4 R5.3: a different ghost for a mispredict flush, naming the branch, the predictor and the entry.
       const p = h.prediction;
+      if (isDivCheck(h.producerOp, h.producerPseudo)) {
+        // Found by the pipeline-reviewer agent: name MARS's zero check, not a branch the student never wrote.
+        return t('g.mispredictDivCheck', {
+          label, line: h.producerLine, pseudo: h.producerPseudo!,
+          predicted: t(p?.predicted === true ? 'g.predTaken' : 'g.predNotTaken'),
+          predictor: p === undefined ? '' : t('g.predictorEntry', { predictor: t(`pred.${p.kind}`), index: p.index }),
+          thrown: tn('g.thrown', h.cyclesLost), lost, next: h.consumerLine,
+        });
+      }
       return t('g.mispredict', {
         label,
         subject: cap(transferName(h.producerOp, h.producerLine)),

@@ -5,7 +5,8 @@
 //   7 (read double, to $f0/$f1), 8 (read string: $a0 buffer, $a1 length), 9 (sbrk: $a0 bytes, heap from
 //   0x10040000, word aligned), 10 (exit), 11 (print char), 12 (read char), 17 (exit with the value of $a0). "Reads come from the input box one line at
 //   a time, as in MARS. Float and double text is the text of Java's Float.toString / Double.toString."
-// mips-subset.md, "Pipeline timing model": syscall reads $v0 (and $a0 for 1, 4, 11) in EX.
+// mips-subset.md, "Pipeline timing model": syscall reads $v0 (and $a0 for 1, 4, 9, 11, 17; $a0 and $a1 for 8;
+//   $f12 for 2; $f12/$f13 for 3) in EX, and writes $v0 for 5, 9, 12 and $f0 ($f1) for 6 (7).
 //
 // Strings are stored as UTF-8 by the assembler, so service 4 decodes UTF-8.
 // Service 11 prints the character whose code is the low byte of $a0 (R7.3).

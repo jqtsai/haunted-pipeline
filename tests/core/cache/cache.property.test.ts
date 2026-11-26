@@ -74,6 +74,18 @@ describe('Haunted Cache properties', () => {
     );
   });
 
+  it('V4-20b: compulsory misses = distinct blocks for both write policies (no-write-allocate included)', () => {
+    // Regression for a bug found by the pipeline-reviewer agent (docs/acceptance.md): with write-through, a
+    // store miss does not fill, and later misses to the same block were wrongly called compulsory.
+    fc.assert(
+      fc.property(accessTrace, config, (trace, c) => {
+        const blocks = new Set(trace.flatMap((e) => e.mem.map((a) => Math.floor(a.addr / c.blockBytes))));
+        expect(simulateCache(trace, c).stats.compulsory).toBe(blocks.size);
+      }),
+      { numRuns: 400 },
+    );
+  });
+
   it('V4-20: compulsory misses = distinct blocks (write-allocate); fully associative misses fall as capacity grows; a big enough cache only has compulsory misses', () => {
     fc.assert(
       fc.property(accessTrace, fc.constantFrom(...BLOCK_CHOICES), (trace, block) => {

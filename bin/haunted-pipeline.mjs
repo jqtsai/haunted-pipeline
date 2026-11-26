@@ -326,7 +326,9 @@ var en = {
   "delay.help": "Off by default, as in MARS. When on, the instruction after a branch or jump (the delay slot) always runs, and jal stores PC + 8. Changing it starts the run over.",
   "status.delayed": "Delayed branching is {state}. Press Run to run the program again.",
   "input.helpWaitingText": "The program is waiting for a line of text (syscall 8 reads a string, 12 reads one character). Everything you type is one line.",
-  "g.controlDivCheck": "{label}: The {pseudo} on line {line} starts with the divide-by-zero check MARS adds (a branch over a break), which is taken whenever the divisor is not zero, so {thrown} ({lost} lost) and execution continued at line {next}.",
+  "g.controlDivCheck": "{label}: The {pseudo} on line {line} starts with the divide-by-zero check MARS adds (a branch over a break), which is taken whenever the divisor is not zero, so {thrown} ({lost} lost) before the divide itself ran on line {next}.",
+  "g.mispredictDivCheck": "{label}: The {pseudo} on line {line} starts with the divide-by-zero check MARS adds (a branch over a break); the branch predictor ({predictor}) guessed it {predicted} and was wrong, so {thrown} ({lost} lost) before execution went on at line {next}.",
+  "g.the.divCheck": "the zero check of the {pseudo} on line {line}",
   // ---- v4: Haunted Cache ----
   "h.cache": "Haunted Cache",
   "cache.note": "A data cache model driven by every load and store of the run. It is an overlay: it never changes the program's results or the pipeline's cycle counts. Misses use the three C's: compulsory (first use of a block), capacity (a fully associative cache of the same size would miss too), conflict (otherwise).",
@@ -365,7 +367,7 @@ var en = {
   "cache.reason.conflict": "conflict",
   "cache.ghost.compulsory": "Compulsory miss: the {op} on line {line} (address {addr}, set {set}) touched a block for the first time.",
   "cache.ghost.capacity": "Capacity miss: the {op} on line {line} (address {addr}, set {set}) missed because the data used since then does not fit in the cache.",
-  "cache.ghost.conflict": "Conflict miss: the {op} on line {line} (address {addr}, set {set}) missed because another block took its set, although the cache had room elsewhere.",
+  "cache.ghost.conflict": "Conflict miss: the {op} on line {line} (address {addr}, set {set}) missed because another block mapped to the same set pushed it out; a fully associative cache of the same size would still hold it.",
   "cache.setsTitle": "Sets and ways",
   "cache.setsLabel": "Cache contents",
   "cache.setsCaption": "Cache contents: {sets} sets of {ways} ways",
@@ -752,7 +754,9 @@ var zhTW = {
   "delay.help": "\u9810\u8A2D\u95DC\u9589\uFF0C\u8207 MARS \u76F8\u540C\u3002\u958B\u555F\u6642\uFF0C\u5206\u652F\u6216\u8DF3\u8E8D\u5F8C\u7684\u90A3\u4E00\u689D\u6307\u4EE4\uFF08\u5EF6\u9072\u69FD\uFF09\u4E00\u5B9A\u6703\u57F7\u884C\uFF0Cjal \u6703\u5B58\u5165 PC + 8\u3002\u8B8A\u66F4\u5F8C\u6703\u91CD\u65B0\u958B\u59CB\u57F7\u884C\u3002",
   "status.delayed": "\u5EF6\u9072\u5206\u652F\u5DF2{state}\u3002\u8ACB\u6309\u57F7\u884C\u91CD\u65B0\u57F7\u884C\u7A0B\u5F0F\u3002",
   "input.helpWaitingText": "\u7A0B\u5F0F\u6B63\u5728\u7B49\u5F85\u4E00\u884C\u6587\u5B57\uFF08syscall 8 \u8B80\u53D6\u5B57\u4E32\uFF0C12 \u8B80\u53D6\u4E00\u500B\u5B57\u5143\uFF09\u3002\u4F60\u8F38\u5165\u7684\u5168\u90E8\u5167\u5BB9\u662F\u4E00\u884C\u3002",
-  "g.controlDivCheck": "{label}\uFF1A\u7B2C {line} \u884C\u7684 {pseudo} \u4E00\u958B\u59CB\u662F MARS \u52A0\u5165\u7684\u9664\u4EE5\u96F6\u6AA2\u67E5\uFF08\u8DF3\u904E break \u7684\u5206\u652F\uFF09\uFF0C\u53EA\u8981\u9664\u6578\u4E0D\u662F\u96F6\u9019\u500B\u5206\u652F\u5C31\u6703\u6210\u7ACB\uFF0C\u6240\u4EE5{thrown}\uFF08\u640D\u5931 {lost}\uFF09\uFF0C\u4E26\u5F9E\u7B2C {next} \u884C\u7E7C\u7E8C\u57F7\u884C\u3002",
+  "g.controlDivCheck": "{label}\uFF1A\u7B2C {line} \u884C\u7684 {pseudo} \u4E00\u958B\u59CB\u662F MARS \u52A0\u5165\u7684\u9664\u4EE5\u96F6\u6AA2\u67E5\uFF08\u8DF3\u904E break \u7684\u5206\u652F\uFF09\uFF0C\u53EA\u8981\u9664\u6578\u4E0D\u662F\u96F6\u9019\u500B\u5206\u652F\u5C31\u6703\u6210\u7ACB\uFF0C\u6240\u4EE5{thrown}\uFF08\u640D\u5931 {lost}\uFF09\uFF0C\u4E4B\u5F8C\u624D\u5728\u7B2C {next} \u884C\u57F7\u884C\u9664\u6CD5\u672C\u8EAB\u3002",
+  "g.mispredictDivCheck": "{label}\uFF1A\u7B2C {line} \u884C\u7684 {pseudo} \u4E00\u958B\u59CB\u662F MARS \u52A0\u5165\u7684\u9664\u4EE5\u96F6\u6AA2\u67E5\uFF08\u8DF3\u904E break \u7684\u5206\u652F\uFF09\uFF1B\u5206\u652F\u9810\u6E2C\u5668\uFF08{predictor}\uFF09\u731C\u5B83{predicted}\u800C\u731C\u932F\u4E86\uFF0C\u6240\u4EE5{thrown}\uFF08\u640D\u5931 {lost}\uFF09\uFF0C\u4E4B\u5F8C\u5F9E\u7B2C {next} \u884C\u7E7C\u7E8C\u57F7\u884C\u3002",
+  "g.the.divCheck": "\u7B2C {line} \u884C {pseudo} \u7684\u9664\u4EE5\u96F6\u6AA2\u67E5",
   // ---- v4：鬧鬼快取 ----
   "h.cache": "\u9B27\u9B3C\u5FEB\u53D6",
   "cache.note": "\u7531\u9019\u6B21\u57F7\u884C\u7684\u6BCF\u4E00\u500B\u8F09\u5165\u8207\u5132\u5B58\u9A45\u52D5\u7684\u8CC7\u6599\u5FEB\u53D6\u6A21\u578B\u3002\u5B83\u662F\u758A\u52A0\u5728\u4E0A\u9762\u7684\u6A21\u578B\uFF1A\u7D55\u4E0D\u6539\u8B8A\u7A0B\u5F0F\u7D50\u679C\uFF0C\u4E5F\u4E0D\u6539\u8B8A\u7BA1\u7DDA\u7684\u9031\u671F\u6578\u3002\u5931\u8AA4\u4F9D\u4E09\u7A2E\u539F\u56E0\u5206\u985E\uFF1A\u5F37\u5236\u5931\u8AA4\uFF08\u7B2C\u4E00\u6B21\u4F7F\u7528\u67D0\u5340\u584A\uFF09\u3001\u5BB9\u91CF\u5931\u8AA4\uFF08\u540C\u6A23\u5927\u5C0F\u7684\u5168\u95DC\u806F\u5FEB\u53D6\u4E5F\u6703\u5931\u8AA4\uFF09\u3001\u885D\u7A81\u5931\u8AA4\uFF08\u5176\u4ED6\u60C5\u6CC1\uFF09\u3002",
@@ -791,7 +795,7 @@ var zhTW = {
   "cache.reason.conflict": "\u885D\u7A81",
   "cache.ghost.compulsory": "\u5F37\u5236\u5931\u8AA4\uFF1A\u7B2C {line} \u884C\u7684{op}\uFF08\u4F4D\u5740 {addr}\uFF0C\u7B2C {set} \u7D44\uFF09\u7B2C\u4E00\u6B21\u78B0\u5230\u9019\u500B\u5340\u584A\u3002",
   "cache.ghost.capacity": "\u5BB9\u91CF\u5931\u8AA4\uFF1A\u7B2C {line} \u884C\u7684{op}\uFF08\u4F4D\u5740 {addr}\uFF0C\u7B2C {set} \u7D44\uFF09\u5931\u8AA4\uFF0C\u56E0\u70BA\u4E4B\u5F8C\u7528\u5230\u7684\u8CC7\u6599\u653E\u4E0D\u9032\u5FEB\u53D6\u3002",
-  "cache.ghost.conflict": "\u885D\u7A81\u5931\u8AA4\uFF1A\u7B2C {line} \u884C\u7684{op}\uFF08\u4F4D\u5740 {addr}\uFF0C\u7B2C {set} \u7D44\uFF09\u5931\u8AA4\uFF0C\u56E0\u70BA\u5225\u7684\u5340\u584A\u5360\u7528\u4E86\u5B83\u7684\u7D44\uFF0C\u96D6\u7136\u5FEB\u53D6\u5176\u4ED6\u5730\u65B9\u9084\u6709\u7A7A\u9593\u3002",
+  "cache.ghost.conflict": "\u885D\u7A81\u5931\u8AA4\uFF1A\u7B2C {line} \u884C\u7684{op}\uFF08\u4F4D\u5740 {addr}\uFF0C\u7B2C {set} \u7D44\uFF09\u5931\u8AA4\uFF0C\u56E0\u70BA\u6620\u5C04\u5230\u540C\u4E00\u7D44\u7684\u5225\u7684\u5340\u584A\u628A\u5B83\u64E0\u6389\u4E86\uFF1B\u540C\u6A23\u5927\u5C0F\u7684\u5168\u95DC\u806F\u5FEB\u53D6\u4ECD\u6703\u4FDD\u7559\u5B83\u3002",
   "cache.setsTitle": "\u7D44\u8207\u8DEF",
   "cache.setsLabel": "\u5FEB\u53D6\u5167\u5BB9",
   "cache.setsCaption": "\u5FEB\u53D6\u5167\u5BB9\uFF1A{sets} \u7D44\uFF0C\u6BCF\u7D44 {ways} \u8DEF",
@@ -3439,7 +3443,9 @@ var Machine = class _Machine {
 // src/core/pipeline/hazards.ts
 function stallHazard(producer, consumer, register, cyclesLost, atCycle, wouldForwardingFix, readStage = consumer.readStage) {
   const kind = readStage === "ID" ? "branch-data" : producer.kind === "load" ? "load-use" : "raw";
+  const from = consumer.instr.fromPseudo?.split(/\s+/)[0]?.toLowerCase();
   return {
+    ...from === void 0 ? {} : { consumerPseudo: from },
     kind,
     producerLine: producer.line,
     consumerLine: consumer.line,
@@ -3615,7 +3621,9 @@ var KIND_BADGE = {
 var BRANCHES = /* @__PURE__ */ new Set(["beq", "bne", "blez", "bgtz", "bltz", "bgez", "bc1t", "bc1f"]);
 var STORES = /* @__PURE__ */ new Set(["sw", "sb"]);
 var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-function consumerName(op, line) {
+var isDivCheck = (op, pseudo) => op === "bne" && (pseudo === "div" || pseudo === "rem");
+function consumerName(op, line, pseudo) {
+  if (isDivCheck(op, pseudo)) return t("g.the.divCheck", { line, pseudo });
   if (BRANCHES.has(op)) return t("g.the.branch", { line });
   if (op === "jr") return t("g.the.jr", { line });
   if (STORES.has(op)) return t("g.the.store", { line });
@@ -3632,7 +3640,7 @@ function source(h) {
 }
 function ghostText(h, config) {
   const label2 = kindLabel(h.kind);
-  const subject = cap(consumerName(h.consumerOp, h.consumerLine));
+  const subject = cap(consumerName(h.consumerOp, h.consumerLine, h.consumerPseudo));
   const reg2 = h.register === null ? "" : registerName(h.register);
   const lost = tn("unit.cycle", h.cyclesLost);
   const fix = h.wouldForwardingFix ? t("g.fix") : "";
@@ -3651,6 +3659,18 @@ function ghostText(h, config) {
     }
     case "mispredict": {
       const p = h.prediction;
+      if (isDivCheck(h.producerOp, h.producerPseudo)) {
+        return t("g.mispredictDivCheck", {
+          label: label2,
+          line: h.producerLine,
+          pseudo: h.producerPseudo,
+          predicted: t(p?.predicted === true ? "g.predTaken" : "g.predNotTaken"),
+          predictor: p === void 0 ? "" : t("g.predictorEntry", { predictor: t(`pred.${p.kind}`), index: p.index }),
+          thrown: tn("g.thrown", h.cyclesLost),
+          lost,
+          next: h.consumerLine
+        });
+      }
       return t("g.mispredict", {
         label: label2,
         subject: cap(transferName(h.producerOp, h.producerLine)),

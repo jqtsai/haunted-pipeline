@@ -28,11 +28,12 @@ const hazardArb: fc.Arbitrary<Hazard> = fc
 
 function expectedSubject(h: Hazard): string {
   if (h.kind === 'control' || h.kind === 'mispredict') {
-    if (h.kind === 'control' && (h.producerPseudo === 'div' || h.producerPseudo === 'rem')) return `The ${h.producerPseudo} on line ${h.producerLine}`;
+    if (h.producerOp === 'bne' && (h.producerPseudo === 'div' || h.producerPseudo === 'rem')) return `The ${h.producerPseudo} on line ${h.producerLine}`;
     if (BRANCHES.includes(h.producerOp)) return `The branch on line ${h.producerLine}`;
     if (h.producerOp === 'jr') return `The jr on line ${h.producerLine}`;
     return `The jump on line ${h.producerLine}`;
   }
+  if (h.consumerOp === 'bne' && (h.consumerPseudo === 'div' || h.consumerPseudo === 'rem')) return `The zero check of the ${h.consumerPseudo} on line ${h.consumerLine}`;
   if (BRANCHES.includes(h.consumerOp)) return `The branch on line ${h.consumerLine}`;
   if (h.consumerOp === 'jr') return `The jr on line ${h.consumerLine}`;
   if (h.consumerOp === 'sw' || h.consumerOp === 'sb') return `The store on line ${h.consumerLine}`;
@@ -81,7 +82,7 @@ describe('P19: ghost sentences', () => {
           const cfg = { forwarding: fwd, branchResolution, ...(predictor === undefined ? {} : { predictor }) };
           for (const h of simulatePipeline(runSource(src).trace, cfg).hazards) {
             check(h, fwd);
-            if (h.kind === 'mispredict') expect(ghostText(h, { forwarding: fwd })).toMatch(/was predicted (not )?taken by the branch predictor \((1-bit|2-bit counters), table entry \d+\)/);
+            if (h.kind === 'mispredict' && h.producerPseudo !== 'div' && h.producerPseudo !== 'rem') expect(ghostText(h, { forwarding: fwd })).toMatch(/was predicted (not )?taken by the branch predictor \((1-bit|2-bit counters), table entry \d+\)/);
           }
         }
       }

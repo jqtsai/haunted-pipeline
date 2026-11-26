@@ -81,8 +81,9 @@ Expansions are MARS 4.5's (its PseudoOps.txt), so `$at`, addresses and the pipel
 - j/jal/jr: resolved in ID, 1 flushed instruction.
 - mult/multu/div/divu/mul/mfhi/mflo: single-cycle in EX (a simplification; say so in the UI). HI and LO are tracked
   as registers for hazards.
-- syscall: reads $v0 (and $a0 for services 1, 4, 11) in EX, like an ALU instruction, so `li $v0, n; syscall`
-  does not create a ghost when forwarding is on.
+- syscall: reads $v0 (and $a0 for services 1, 4, 9, 11, 17; $a0 and $a1 for 8; $f12 for 2; $f12/$f13 for 3) in EX,
+  like an ALU instruction, so `li $v0, n; syscall` does not create a ghost when forwarding is on. It writes $v0 for
+  5, 9, 12 and $f0 (and $f1) for 6 (7).
 - FP operations are single-cycle in EX (a simplification; say so under Limitations). FP loads follow the load-use rule,
   `c.xx` writes the condition flag, `bc1t`/`bc1f` read it in ID like a branch. FP registers and the flag are tracked as
   registers for hazards (ids 34..65 and 66).
