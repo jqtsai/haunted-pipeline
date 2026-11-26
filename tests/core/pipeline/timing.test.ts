@@ -166,9 +166,18 @@ describe('branch decided in MEM', () => {
     // Row 1 (the branch target): branch is in ID at cycle 2, so flush cells at 2, 3, 4 and IF at 5.
     expect(stage(mem, 1)).toBe('2:flush 3:flush 4:flush 5:IF 6:ID 7:EX 8:MEM 9:WB');
   });
-  it('j, jal and jr flush 3 instructions as well', () => {
-    expect(memPipe('j L\nnop\nL: nop').flushCycles).toBe(3);
-    expect(memPipe('main: jal f\nj end\nf: jr $ra\nend: nop').flushCycles).toBe(9);
+  it('j, jal and jr are still resolved in ID: 1 flushed instruction each (mips-subset.md)', () => {
+    expect(memPipe('j L\nnop\nL: nop').flushCycles).toBe(1);
+    expect(hz(memPipe('j L\nnop\nL: nop'))).toEqual([['control', null, 1, 1, 3]]);
+    // jal f, jr $ra back, j end: three taken jumps, 1 each.
+    expect(memPipe('main: jal f\nj end\nf: jr $ra\nend: nop').flushCycles).toBe(3);
+  });
+  it('jr still reads in ID: a jr right after the instruction that writes $ra waits 1 cycle with forwarding', () => {
+    const src = 'main: la $ra, L\njr $ra\nnop\nL: nop';
+    const r = memPipe(src);
+    expect(r.hazards.find((h) => h.kind === 'branch-data')).toMatchObject({ register: 31, cyclesLost: 1 });
+    expect(r.rows[2]!.forwards.map((f) => f.path)).toEqual(['EX/MEM -> ID']);
+    expect(r.totalCycles).toBe(pipe(src, true).totalCycles);
   });
   it('not taken costs nothing', () => {
     expect(memPipe('bne $zero, $zero, L\nL: nop').hazards).toEqual([]);

@@ -139,10 +139,10 @@ This is the classic textbook 5-stage pipeline: IF, ID, EX, MEM, WB.
 - **Load-use:** 1 stall even with forwarding. A store that needs a just-loaded value also waits 1 cycle, because store data is read in EX.
 - **Without forwarding,** a dependent instruction waits until the producer reaches WB, which costs up to 2 stalls.
 - **Branches** (`beq bne blez bgtz bltz bgez` and the pseudo-branches) and **`jr`** read their registers and resolve in ID, predict not-taken, and flush 1 instruction when taken. With forwarding, they wait 1 cycle after an ALU result and 2 after a load.
-- **`j`, `jal`, `jr`** flush 1 instruction (3 when the setting below decides them in MEM). With **delayed branching** on, every taken branch or jump flushes one instruction fewer.
+- **`j`, `jal`, `jr`** are always resolved in ID and flush 1 instruction, whatever the setting below. With **delayed branching** on, every taken branch or jump flushes one instruction fewer (so a jump costs nothing).
 - **Branch predictor** (setting): with 1-bit or 2-bit counters, only a mispredicted conditional branch flushes.
 - **Floating point:** single-cycle in EX; FP loads follow the load-use rule; `c.xx` writes the condition flag and `bc1t`/`bc1f` read it in ID like a branch.
-- **Branch decided in** (setting): ID is the default above. MEM flushes 3 instructions on a taken branch or jump, and branches read their registers in EX like an ALU instruction, so there are no branch-data stalls beyond the normal EX forwarding rules.
+- **Branch decided in** (setting, conditional branches only): ID is the default above. MEM flushes 3 instructions on a taken conditional branch, and the branch reads its registers in EX like an ALU instruction, so there are no branch-data stalls beyond the normal EX forwarding rules. `jr` keeps reading `$ra` in ID.
 - **`syscall`** reads `$v0` (and the argument registers of its service, such as `$a0` for 1, 4 and 11, or `$f12` for 2 and 3) in EX, like an ALU instruction.
 - **`mult`, `div`, `mul`, `mfhi`, `mflo`** take 1 cycle in EX in this model. That is a simplification. HI and LO are tracked as registers for hazards.
 

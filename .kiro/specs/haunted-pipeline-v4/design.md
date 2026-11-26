@@ -90,6 +90,7 @@ Each property is a fast-check test named in its test title; the task that adds t
 **Demo**
 - V4-31 `parseRecordMode` is true only for a query that contains `record=1`; tour step indexes stay in range for the longer tour (extends T1).
 - V4-32 i18n parity: both catalogues have the same keys and placeholders, including the new keys (extends I1 and I2).
+- V4-33 Jumps are resolved in ID (mips-subset.md: "j/jal/jr: resolved in ID, 1 flushed instruction"): for every setting, a flush after `j`, `jal` or `jr` costs 1 (0 with delayed branching) and a flush after a conditional branch costs the setting's penalty; a stall on `jr` is a branch-data stall (read in ID) in both settings; a trace with no conditional branch is timed identically with branches decided in ID and in MEM. Added after the owner decided pipeline-reviewer finding 3 in favour of the steering file.
 ## 11. Risks
 - Stryker with Vitest 5 and TypeScript 7 may not run; the fallback is to mutate `src/core` with the Vitest runner only (no TypeScript checker), and to say so.
 - MARS prints some values differently than a model of the spec suggests (for example the newline after exit 17, float text). The differential test is the oracle: differences are fixed or explained in `docs/mars-differential.md`.

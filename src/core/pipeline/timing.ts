@@ -13,12 +13,14 @@
 //     preceding ALU result stalls 1 cycle; on a preceding load, 2 cycles.
 //   - j/jal/jr: resolved in ID, 1 flushed instruction.
 //   - If the course resolves branches in MEM, that is a setting (branchResolution 'MEM'): a taken
-//     branch or jump flushes 3 instructions, and branch/jr operands are read in EX, so branches
-//     get no branch-data stalls beyond the normal EX forwarding rules.
+//     conditional branch flushes 3 instructions and reads its operands in EX, so it gets no
+//     branch-data stalls beyond the normal EX forwarding rules. The setting applies to conditional
+//     branches only: j, jal and jr stay resolved in ID (1 flushed instruction, jr reads in ID), as the
+//     steering rule above says, whatever the setting.
 //   - mult/multu/div/divu/mul/mfhi/mflo: single-cycle in EX; HI and LO are tracked as registers.
 //   - syscall reads $v0 (and $a0 for 1, 4, 11) in EX, like an ALU instruction.
 //   - With delayed branching on, a taken branch or jump flushes one instruction fewer (0 when decided in ID,
-//     2 in MEM). The delay slot (the next trace entry) always runs; the flush, if any, comes after it.
+//     2 in MEM; jumps are always decided in ID, so 0). The delay slot (the next trace entry) always runs; the flush, if any, comes after it.
 //   - v4 R5 (design.md section 6): with a branch predictor, a conditional branch flushes only when it is
 //     mispredicted (either direction); a correctly predicted taken branch costs nothing (the target is
 //     assumed available). j, jal and jr always flush. With predictor none, the steering rule above holds.
@@ -30,7 +32,7 @@ import type { Reg } from '../isa';
 import type { TraceEntry } from '../cpu/trace';
 import { controlHazard, stallHazard } from './hazards';
 import { PredictorTable, type Prediction } from './predictor';
-import { FLUSH_PENALTY, type Cell, type ForwardUse, type Hazard, type PipelineConfig, type PipelineResult, type RowTiming } from './types';
+import { flushPenalty, type Cell, type ForwardUse, type Hazard, type PipelineConfig, type PipelineResult, type RowTiming } from './types';
 
 const isTransfer = (e: TraceEntry): boolean => e.kind === 'branch' || e.kind === 'jump' || e.kind === 'jr';
 
@@ -57,7 +59,6 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
   const predictions: Prediction[] = [];
   /** For each conditional branch under a predictor (by trace index), its prediction. */
   const verdict = new Map<number, Prediction>();
-  const penalty = FLUSH_PENALTY[config.branchResolution] - (delayed ? 1 : 0);
 
   for (let i = 0; i < n; i++) {
     const e = trace[i]!;
@@ -72,6 +73,8 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
     const transfer = i >= back ? trace[i - back]! : undefined;
     const predicted = verdict.get(i - back);
     const flushes = transfer !== undefined && isTransfer(transfer) && (predicted !== undefined ? predicted.mispredicted : transfer.taken);
+    // Conditional branches follow the setting; j, jal and jr always cost the ID penalty.
+    const penalty = transfer === undefined ? 0 : flushPenalty(transfer.kind, config.branchResolution) - (delayed ? 1 : 0);
     const flushed = penalty > 0 && flushes;
     if (flushed) {
       flushAfter[i - 1] = true;
@@ -79,8 +82,9 @@ export function schedule(trace: readonly TraceEntry[], config: PipelineConfig): 
       hazards.push(controlHazard(transfer!, e, id[i - 1]!, penalty, predicted));
     }
     base[i] = i === 0 ? 2 : id[i - 1]! + 1 + (flushed ? penalty : 0);
-    // Where this instruction reads its registers: a branch or jr reads in EX when decided in MEM.
-    const stage = config.branchResolution === 'MEM' ? 'EX' : e.readStage;
+    // Where this instruction reads its registers: a conditional branch reads in EX when decided in MEM.
+    // jr is always resolved in ID, so it keeps reading in ID (mips-subset.md: "j/jal/jr: resolved in ID").
+    const stage = config.branchResolution === 'MEM' && e.kind === 'branch' ? 'EX' : e.readStage;
 
     // The register whose value arrives last sets the stall; ties go to the first in `reads`.
     let start = base[i]!;

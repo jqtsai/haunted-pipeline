@@ -172,7 +172,9 @@ syscall`;
         const taken = m.trace.filter((e, i) => isTransfer(e.kind) && e.taken && i + 2 < m.trace.length + 1 && i + 1 < m.trace.length).length;
         const flushedAfter = m.trace.filter((e, i) => isTransfer(e.kind) && e.taken && i + 2 < m.trace.length).length;
         expect(taken).toBeGreaterThanOrEqual(flushedAfter);
-        expect(r.flushCycles).toBe(flushedAfter * (branch === 'ID' ? 0 : 2));
+        // Only conditional branches decided in MEM still flush (2); jumps are decided in ID (1 - 1 = 0).
+        const branchesAfter = m.trace.filter((e, i) => e.kind === 'branch' && e.taken && i + 2 < m.trace.length).length;
+        expect(r.flushCycles).toBe(branchesAfter * (branch === 'ID' ? 0 : 2));
         expect(r.totalCycles).toBe(r.instructions + 4 + r.stallCycles + r.flushCycles);
         // Time travel replays with the same setting.
         expect(new TimeTravel(m).seek(m.stepCount).digest()).toBe(m.digest());

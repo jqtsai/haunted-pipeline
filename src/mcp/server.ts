@@ -10,7 +10,7 @@ const options = {
   source: z.string().describe('MIPS assembly source text'),
   input: z.union([z.string(), z.array(z.union([z.number(), z.string()]))]).optional().describe('Input for syscalls 5, 6 and 7, one value per read, as "1 2.5 3" or [1, 2.5, 3]'),
   forwarding: z.boolean().optional().describe('Forwarding on (default true)'),
-  branch: z.enum(['ID', 'MEM']).optional().describe('Where branches and jumps are decided (default ID)'),
+  branch: z.enum(['ID', 'MEM']).optional().describe('Where conditional branches are decided (default ID); j, jal and jr are always decided in ID'),
   delayedBranching: z.boolean().optional().describe('Delayed branching (default false, as in MARS)'),
   predictor: z.enum(['none', '1bit', '2bit']).optional().describe('Branch predictor (default none: predict not taken)'),
   predictorEntries: z.number().int().min(1).max(1024).optional().describe('Predictor table size, a power of two (default 16)'),

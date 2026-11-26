@@ -65,9 +65,9 @@ describe('branch predictor properties', () => {
         expect({ ...none, config: null }).toEqual({ ...v3, config: null });
         expect(none.predictions).toEqual([]);
         expect(none.hazards.some((h) => h.kind === 'mispredict')).toBe(false);
-        // v3 rule: every taken transfer flushes the penalty.
-        const taken = trace.filter((e, i) => i + 1 < trace.length && (e.kind === 'branch' || e.kind === 'jump' || e.kind === 'jr') && e.taken).length;
-        expect(none.flushCycles).toBe(taken * (mode === 'ID' ? 1 : 3));
+        // Steering rule: a taken conditional branch flushes the setting's penalty, a taken jump 1.
+        expect(none.flushCycles).toBe(trace.reduce((n, e, i) => n + (i + 1 < trace.length && e.taken
+          ? (e.kind === 'branch' ? (mode === 'ID' ? 1 : 3) : e.kind === 'jump' || e.kind === 'jr' ? 1 : 0) : 0), 0));
       }),
       { numRuns: 300 },
     );
@@ -84,7 +84,7 @@ describe('branch predictor properties', () => {
         const mispredicts = r.predictions.filter((p) => p.mispredicted && p.seq < last).length;
         const jumps = trace.filter((e, i) => i < last && (e.kind === 'jump' || e.kind === 'jr')).length;
         expect(r.hazards.filter((h) => h.kind === 'mispredict').reduce((n, h) => n + h.cyclesLost, 0)).toBe(mispredicts * penalty);
-        expect(r.flushCycles).toBe((mispredicts + jumps) * penalty);
+        expect(r.flushCycles).toBe(mispredicts * penalty + jumps); // jumps are always decided in ID: 1 each
         const final = tableAt(r.predictions, r.predictions.length);
         for (const p of r.predictions) expect(final.has(p.index)).toBe(true);
       }),

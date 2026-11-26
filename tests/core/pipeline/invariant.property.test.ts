@@ -29,7 +29,8 @@ describe('P16, P17: hazard records match the stalls and flushes', () => {
         const flushes = r.hazards.filter((h) => isFlush(h.kind));
         expect(stalls.reduce((s, h) => s + h.cyclesLost, 0)).toBe(r.stallCycles);
         expect(flushes.reduce((n, h) => n + h.cyclesLost, 0)).toBe(r.flushCycles);
-        for (const f of flushes) expect(f.cyclesLost).toBe(mode === 'ID' ? 1 : 3);
+        // mips-subset.md: conditional branches follow the setting; j/jal/jr are resolved in ID (1 instruction).
+        for (const f of flushes) expect(f.cyclesLost).toBe(mode === 'MEM' && trace[f.producerSeq]!.kind === 'branch' ? 3 : 1);
         expect(new Set(stalls.map((h) => h.consumerSeq)).size).toBe(stalls.length);
         const stalledRows = r.rows.filter((row) => row.cells.some((c) => c.stage === 'stall')).map((row) => row.seq);
         expect(stalls.map((h) => h.consumerSeq)).toEqual(stalledRows);

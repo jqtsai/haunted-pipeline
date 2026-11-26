@@ -50,7 +50,7 @@ export interface AppState {
   /** Set after an edit discarded a previous program, for the status message. */
   edited: boolean;
   forwarding: boolean;
-  /** Where branches and jumps are decided (v2 R6). Not remembered across page loads. */
+  /** Where conditional branches are decided (v2 R6); jumps are always decided in ID. Not remembered across page loads. */
   branchResolution: BranchResolution;
   /** Timeline page (200 rows each). */
   page: number;

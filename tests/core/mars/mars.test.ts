@@ -116,6 +116,7 @@ nop`;
     const mem = simulatePipeline(m.trace, { forwarding: true, branchResolution: 'MEM', delayed: true });
     expect(id.flushCycles).toBe(0);
     expect(id.hazards.filter((h) => h.kind === 'control')).toEqual([]);
-    expect(mem.flushCycles).toBe(2 * taken);
+    // Only the beq flushes in MEM mode (3 - 1); jal and jr are decided in ID, so their delay slot covers them.
+    expect(mem.flushCycles).toBe(2);
   });
 });

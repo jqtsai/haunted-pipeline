@@ -21,7 +21,7 @@ var en = {
   "h.timeline": "Pipeline timeline",
   "h.hazards": "Ghosts (hazards)",
   "h.challenges": "Exorcism challenges",
-  footer: "Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID by default (MEM is a setting), predict not-taken, delayed branching off (a setting). MIT licensed.",
+  footer: "Runs entirely in your browser and works offline. Classic textbook 5-stage pipeline: branches and jumps resolve in ID (MEM is a setting for conditional branches), predict not-taken, delayed branching off (a setting). MIT licensed.",
   "lang.label": "Language",
   "lang.changed": "Language changed to English. The program text was kept; press Run to run it again.",
   // ---- units ----
@@ -90,7 +90,7 @@ var en = {
   "status.reset": "Reset. Press Step or Run.",
   "status.inputReceived": "{values} received.",
   "status.forwarding": "Forwarding {state}. {summary}",
-  "status.branch": "Branches and jumps are decided in {where}. {summary}",
+  "status.branch": "Conditional branches are decided in {where}; jumps stay in ID. {summary}",
   "status.exported": "Exported rows {from} to {to} of the timeline as {file}.",
   "status.errorsShown": "Showing the first 50 errors.",
   "status.errorLine": "Line {line}, column {column}: {message}",
@@ -99,7 +99,7 @@ var en = {
   "fwd.help": "EX/MEM \u2192 EX and MEM/WB \u2192 EX. Changes timing only, never results.",
   "branch.label": "Branch decided in",
   "branch.idDefault": "ID (default)",
-  "branch.help": "ID: 1 flushed instruction on a taken branch or jump. MEM: 3 flushed instructions, and branches read their registers in EX.",
+  "branch.help": "Applies to conditional branches. ID: 1 flushed instruction when taken. MEM: 3 flushed instructions, and the branch reads its registers in EX. j, jal and jr are always decided in ID and flush 1.",
   "summary.same": "Forwarding makes no difference for this program.",
   "summary.done": "Forwarding exorcised {ghosts} and saved {cycles}.",
   "summary.todo": "Turn forwarding on to exorcise {ghosts} and save {cycles}.",
@@ -459,7 +459,7 @@ var zhTW = {
   "h.timeline": "\u7BA1\u7DDA\u6642\u9593\u7DDA",
   "h.hazards": "\u5E7D\u9748\uFF08\u5371\u969C\uFF09",
   "h.challenges": "\u9A45\u9B54\u6311\u6230",
-  footer: "\u5B8C\u5168\u5728\u700F\u89BD\u5668\u5167\u57F7\u884C\uFF0C\u96E2\u7DDA\u4E5F\u80FD\u4F7F\u7528\u3002\u63A1\u7528\u8AB2\u672C\u7684\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\uFF1A\u5206\u652F\u8207\u8DF3\u8E8D\u9810\u8A2D\u5728 ID \u968E\u6BB5\u6C7A\u5B9A\uFF08\u53EF\u6539\u70BA MEM\uFF09\uFF0C\u9810\u6E2C\u4E0D\u8DF3\uFF0C\u5EF6\u9072\u5206\u652F\u9810\u8A2D\u95DC\u9589\uFF08\u53EF\u8A2D\u5B9A\uFF09\u3002MIT \u6388\u6B0A\u3002",
+  footer: "\u5B8C\u5168\u5728\u700F\u89BD\u5668\u5167\u57F7\u884C\uFF0C\u96E2\u7DDA\u4E5F\u80FD\u4F7F\u7528\u3002\u63A1\u7528\u8AB2\u672C\u7684\u7D93\u5178\u4E94\u7D1A\u7BA1\u7DDA\uFF1A\u5206\u652F\u8207\u8DF3\u8E8D\u5728 ID \u968E\u6BB5\u6C7A\u5B9A\uFF08\u689D\u4EF6\u5206\u652F\u53EF\u6539\u70BA MEM\uFF09\uFF0C\u9810\u6E2C\u4E0D\u8DF3\uFF0C\u5EF6\u9072\u5206\u652F\u9810\u8A2D\u95DC\u9589\uFF08\u53EF\u8A2D\u5B9A\uFF09\u3002MIT \u6388\u6B0A\u3002",
   "lang.label": "\u8A9E\u8A00",
   "lang.changed": "\u5DF2\u5207\u63DB\u70BA\u7E41\u9AD4\u4E2D\u6587\u3002\u7A0B\u5F0F\u6587\u5B57\u5DF2\u4FDD\u7559\uFF1B\u8ACB\u518D\u6309\u4E00\u6B21\u57F7\u884C\u3002",
   // ---- 單位 ----
@@ -528,7 +528,7 @@ var zhTW = {
   "status.reset": "\u5DF2\u91CD\u8A2D\u3002\u8ACB\u6309\u55AE\u6B65\u6216\u57F7\u884C\u3002",
   "status.inputReceived": "\u5DF2\u6536\u5230 {values}\u3002",
   "status.forwarding": "\u8F49\u9001\u5DF2{state}\u3002{summary}",
-  "status.branch": "\u5206\u652F\u8207\u8DF3\u8E8D\u6539\u5728 {where} \u968E\u6BB5\u6C7A\u5B9A\u3002{summary}",
+  "status.branch": "\u689D\u4EF6\u5206\u652F\u6539\u5728 {where} \u968E\u6BB5\u6C7A\u5B9A\uFF1B\u8DF3\u8E8D\u4ECD\u5728 ID\u3002{summary}",
   "status.exported": "\u5DF2\u5C07\u6642\u9593\u7DDA\u7B2C {from} \u5230 {to} \u5217\u532F\u51FA\u70BA {file}\u3002",
   "status.errorsShown": "\u53EA\u986F\u793A\u524D 50 \u500B\u932F\u8AA4\u3002",
   "status.errorLine": "\u7B2C {line} \u884C\uFF0C\u7B2C {column} \u6B04\uFF1A{message}",
@@ -537,7 +537,7 @@ var zhTW = {
   "fwd.help": "EX/MEM \u2192 EX \u8207 MEM/WB \u2192 EX\u3002\u53EA\u5F71\u97FF\u6642\u9593\uFF0C\u4E0D\u6703\u6539\u8B8A\u7D50\u679C\u3002",
   "branch.label": "\u5206\u652F\u6C7A\u5B9A\u65BC",
   "branch.idDefault": "ID\uFF08\u9810\u8A2D\uFF09",
-  "branch.help": "ID\uFF1A\u5206\u652F\u6210\u7ACB\u6216\u8DF3\u8E8D\u6642\u6E05\u9664 1 \u689D\u6307\u4EE4\u3002MEM\uFF1A\u6E05\u9664 3 \u689D\u6307\u4EE4\uFF0C\u4E14\u5206\u652F\u5728 EX \u968E\u6BB5\u8B80\u53D6\u66AB\u5B58\u5668\u3002",
+  "branch.help": "\u53EA\u5F71\u97FF\u689D\u4EF6\u5206\u652F\u3002ID\uFF1A\u5206\u652F\u6210\u7ACB\u6642\u6E05\u9664 1 \u689D\u6307\u4EE4\u3002MEM\uFF1A\u6E05\u9664 3 \u689D\u6307\u4EE4\uFF0C\u4E14\u5206\u652F\u5728 EX \u968E\u6BB5\u8B80\u53D6\u66AB\u5B58\u5668\u3002j\u3001jal \u8207 jr \u4E00\u5F8B\u5728 ID \u6C7A\u5B9A\u4E26\u6E05\u9664 1 \u689D\u3002",
   "summary.same": "\u8F49\u9001\u5C0D\u9019\u500B\u7A0B\u5F0F\u6C92\u6709\u5F71\u97FF\u3002",
   "summary.done": "\u8F49\u9001\u9A45\u9664\u4E86 {ghosts}\uFF0C\u4E26\u7BC0\u7701 {cycles}\u3002",
   "summary.todo": "\u958B\u555F\u8F49\u9001\u53EF\u9A45\u9664 {ghosts}\uFF0C\u4E26\u7BC0\u7701 {cycles}\u3002",
@@ -3500,6 +3500,9 @@ function controlHazard(transfer, next, atCycle, cyclesLost = 1, prediction) {
 
 // src/core/pipeline/types.ts
 var FLUSH_PENALTY = { ID: 1, MEM: 3 };
+function flushPenalty(kind, resolution) {
+  return kind === "branch" ? FLUSH_PENALTY[resolution] : FLUSH_PENALTY.ID;
+}
 
 // src/core/pipeline/timing.ts
 var isTransfer = (e) => e.kind === "branch" || e.kind === "jump" || e.kind === "jr";
@@ -3523,7 +3526,6 @@ function schedule(trace, config) {
   const predictor = config.predictor !== void 0 && config.predictor.kind !== "none" ? new PredictorTable(config.predictor) : null;
   const predictions = [];
   const verdict = /* @__PURE__ */ new Map();
-  const penalty = FLUSH_PENALTY[config.branchResolution] - (delayed ? 1 : 0);
   for (let i = 0; i < n; i++) {
     const e = trace[i];
     if (predictor !== null && e.kind === "branch") {
@@ -3535,6 +3537,7 @@ function schedule(trace, config) {
     const transfer = i >= back ? trace[i - back] : void 0;
     const predicted = verdict.get(i - back);
     const flushes = transfer !== void 0 && isTransfer(transfer) && (predicted !== void 0 ? predicted.mispredicted : transfer.taken);
+    const penalty = transfer === void 0 ? 0 : flushPenalty(transfer.kind, config.branchResolution) - (delayed ? 1 : 0);
     const flushed = penalty > 0 && flushes;
     if (flushed) {
       flushAfter[i - 1] = true;
@@ -3542,7 +3545,7 @@ function schedule(trace, config) {
       hazards.push(controlHazard(transfer, e, id[i - 1], penalty, predicted));
     }
     base[i] = i === 0 ? 2 : id[i - 1] + 1 + (flushed ? penalty : 0);
-    const stage = config.branchResolution === "MEM" ? "EX" : e.readStage;
+    const stage = config.branchResolution === "MEM" && e.kind === "branch" ? "EX" : e.readStage;
     let start = base[i];
     let cause = null;
     for (const r of e.reads) {

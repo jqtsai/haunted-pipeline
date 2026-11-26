@@ -11,10 +11,11 @@ export interface PipelineConfig {
   /** EX/MEM -> EX and MEM/WB -> EX forwarding. */
   forwarding: boolean;
   /**
-   * Where branches, j/jal and jr are decided. 'ID' is the steering default (1 flushed instruction,
+   * Where conditional branches are decided. 'ID' is the steering default (1 flushed instruction,
    * branch operands read in ID). 'MEM' is the textbook alternative that mips-subset.md asks to
    * offer as a setting: 3 flushed instructions, and branch operands are read in EX like an ALU
-   * instruction (no branch-data stalls beyond normal EX forwarding).
+   * instruction (no branch-data stalls beyond normal EX forwarding). j, jal and jr are not affected:
+   * mips-subset.md says "j/jal/jr: resolved in ID, 1 flushed instruction".
    */
   branchResolution: 'ID' | 'MEM';
   /**
@@ -27,8 +28,12 @@ export interface PipelineConfig {
   predictor?: PredictorConfig;
 }
 
-/** Instructions flushed by a taken branch or jump (mips-subset.md: 1 when decided in ID). */
+/** Instructions flushed by a taken conditional branch, by where it is decided (mips-subset.md: 1 in ID). */
 export const FLUSH_PENALTY: Readonly<Record<PipelineConfig['branchResolution'], number>> = { ID: 1, MEM: 3 };
+/** Flush penalty of a taken transfer: conditional branches follow the setting, j/jal/jr are always decided in ID. */
+export function flushPenalty(kind: string, resolution: PipelineConfig['branchResolution']): number {
+  return kind === 'branch' ? FLUSH_PENALTY[resolution] : FLUSH_PENALTY.ID;
+}
 export const DEFAULT_CONFIG: PipelineConfig = { forwarding: true, branchResolution: 'ID' };
 
 export type Stage = 'IF' | 'ID' | 'EX' | 'MEM' | 'WB';
