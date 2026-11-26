@@ -7,7 +7,7 @@
 // placeholders ({label}, {subject}, {reg}, {source}, {lost}...) are the same in both.
 import { registerName, type Op } from '../core/isa';
 import type { Hazard, HazardKind } from '../core/pipeline';
-import { en } from './i18n/en';
+import { en } from './i18n/langs/en';
 import { t, tn } from './i18n';
 /** English kind names (used by tests and the CLI default); the UI uses kindLabel(). */
 export const KIND_LABEL: Readonly<Record<HazardKind, string>> = {

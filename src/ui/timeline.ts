@@ -9,7 +9,7 @@ import type { Program } from '../core/assembler';
 import type { TraceEntry } from '../core/cpu/trace';
 import type { ForwardUse, Hazard, PipelineResult } from '../core/pipeline';
 import { h } from './dom';
-import { t, tn } from './i18n';
+import { t, tn, formatNumber } from './i18n';
 import { disassemble, labelsByAddress, pseudoMnemonic } from './format';
 import { forwardShort, forwardTitle } from './forwardText';
 import { ghostSprite } from './ghosts';
@@ -159,7 +159,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       prev.disabled = w.page === 0;
       next.disabled = w.page >= w.pageCount - 1;
       const total = view.result.rows.length;
-      indicator.textContent = t('tl.rows', { from: (w.firstRow + 1).toLocaleString('en-US'), to: (w.lastRow + 1).toLocaleString('en-US'), total: total.toLocaleString('en-US'), page: w.page + 1, pages: w.pageCount });
+      indicator.textContent = t('tl.rows', { from: formatNumber(w.firstRow + 1), to: formatNumber(w.lastRow + 1), total: formatNumber(total), page: w.page + 1, pages: w.pageCount });
 
       // Ghost placement: stall hazards in their first stall cell, control hazards in the flush cell.
       const ghostAt = new Map<string, number>();

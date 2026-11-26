@@ -6,7 +6,7 @@
 
 import { cpi, type PipelineResult } from '../core/pipeline';
 import { h } from './dom';
-import { t, tn } from './i18n';
+import { t, tn, formatDecimal, formatNumber } from './i18n';
 
 export function createForwardingSwitch(mount: HTMLElement, toggle: () => void): { render(on: boolean): void } {
   const button = h('button', { type: 'button', role: 'switch', id: 'forwarding-switch', 'aria-describedby': 'forwarding-help', onclick: toggle });
@@ -90,18 +90,18 @@ export function createTotals(mount: HTMLElement): { render(view: TotalsView): st
       const cur = forwarding ? on : off;
       const scope = t(finished ? 'tot.whole' : 'tot.sofar');
       const dl = h('dl', { 'aria-label': t('tot.aria', { state: t(forwarding ? 'state.on' : 'state.off') }) },
-        h('dt', {}, t('tot.cycles')), h('dd', {}, cur.totalCycles.toLocaleString('en-US')),
-        h('dt', {}, t('tot.instructions')), h('dd', {}, cur.instructions.toLocaleString('en-US')),
-        h('dt', {}, t('tot.stall')), h('dd', {}, cur.stallCycles.toLocaleString('en-US')),
-        h('dt', {}, t('tot.flush')), h('dd', {}, cur.flushCycles.toLocaleString('en-US')),
-        h('dt', {}, t('tot.cpi')), h('dd', {}, cpi(cur).toFixed(2)));
+        h('dt', {}, t('tot.cycles')), h('dd', {}, formatNumber(cur.totalCycles)),
+        h('dt', {}, t('tot.instructions')), h('dd', {}, formatNumber(cur.instructions)),
+        h('dt', {}, t('tot.stall')), h('dd', {}, formatNumber(cur.stallCycles)),
+        h('dt', {}, t('tot.flush')), h('dd', {}, formatNumber(cur.flushCycles)),
+        h('dt', {}, t('tot.cpi')), h('dd', {}, formatDecimal(cpi(cur), 2)));
       const row = (label: string, r: PipelineResult, active: boolean) =>
         h('tr', {},
           h('th', { scope: 'row' }, label, active ? t('tot.current') : ''),
-          h('td', {}, r.totalCycles.toLocaleString('en-US')),
-          h('td', {}, (r.stallCycles + r.flushCycles).toLocaleString('en-US')),
-          h('td', {}, r.hazards.length.toLocaleString('en-US')),
-          h('td', {}, cpi(r).toFixed(2)));
+          h('td', {}, formatNumber(r.totalCycles)),
+          h('td', {}, (formatNumber(r.stallCycles + r.flushCycles))),
+          h('td', {}, formatNumber(r.hazards.length)),
+          h('td', {}, formatDecimal(cpi(r), 2)));
       const table = h('table', {},
         h('caption', {}, t('tot.caption', { scope })),
         h('thead', {}, h('tr', {},
@@ -114,7 +114,7 @@ export function createTotals(mount: HTMLElement): { render(view: TotalsView): st
         h('p', { class: 'note' }, t('tot.note', { state: t(forwarding ? 'state.on' : 'state.off'), scope })),
         dl,
         h('div', { class: 'scroll-x' }, table),
-        h('p', {}, t('tot.diff', { cycles: tn('unit.cycle', diff), off: off.totalCycles.toLocaleString('en-US'), on: on.totalCycles.toLocaleString('en-US') })),
+        h('p', {}, t('tot.diff', { cycles: tn('unit.cycle', diff), off: formatNumber(off.totalCycles), on: formatNumber(on.totalCycles) })),
         h('p', { class: 'exorcism' }, '👻 ', summary));
       return summary;
     },

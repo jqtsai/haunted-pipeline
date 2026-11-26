@@ -1,7 +1,8 @@
-// 繁體中文訊息 (v3 R8)。鍵值與佔位符必須和 en.ts 完全一致（型別與 tests/ui/i18n.property.test.ts 會檢查）。
+// 繁體中文訊息 (v3 R8; v5 語言定義)。鍵值與佔位符必須和 en.ts 完全一致（型別與 tests/ui/i18n.property.test.ts 會檢查）。
 // MIPS 助記符、暫存器名稱、危障標籤 (RAW、LOAD、BRANCH、FLUSH) 與管線階段名稱不翻譯。
 import type { MessageKey } from './en';
-export const zhTW: Readonly<Record<MessageKey, string>> = {
+import type { LanguageDefinition } from '../types';
+const messages: Readonly<Record<MessageKey, string>> = {
   // ---- 頁面 ----
   'doc.title': '鬧鬼管線：MIPS 管線模擬器',
   'skip.editor': '跳到程式編輯區',
@@ -436,4 +437,12 @@ export const zhTW: Readonly<Record<MessageKey, string>> = {
   'tour.fp.caption': 'l.d、add.d 與 syscall 3 的行為和 MARS 相同。$f 暫存器顯示十六進位、單精度，以及偶／奇一對作為雙精度的值。',
   'tour.cache.title': '鬧鬼快取',
   'tour.cache.caption': '開啟資料快取：每次失誤都是一個幽靈並附上原因（強制、容量、衝突），還有命中率與 AMAT。',
+};
+export const zhTW: LanguageDefinition = {
+  code: 'zh-TW',
+  htmlLang: 'zh-Hant',
+  locale: 'zh-TW',
+  nativeName: '繁體中文',
+  tags: ['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'],
+  messages,
 };

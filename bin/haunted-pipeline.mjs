@@ -5,8 +5,8 @@ import { createRequire as __cr } from 'node:module'; const require = __cr(import
 // src/cli/main.ts
 import { readFileSync as readFileSync2 } from "node:fs";
 
-// src/ui/i18n/en.ts
-var en = {
+// src/ui/i18n/langs/en.ts
+var enMessages = {
   // ---- page (static HTML, filled by applyStatic) ----
   "doc.title": "Haunted Pipeline: a MIPS pipeline simulator",
   "skip.editor": "Skip to the program editor",
@@ -442,9 +442,18 @@ var en = {
   "tour.cache.title": "Haunted Cache",
   "tour.cache.caption": "Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT."
 };
+var en = enMessages;
+var english = {
+  code: "en",
+  htmlLang: "en",
+  locale: "en-US",
+  nativeName: "English",
+  tags: ["en"],
+  messages: en
+};
 
-// src/ui/i18n/zhTW.ts
-var zhTW = {
+// src/ui/i18n/langs/zh-TW.ts
+var messages = {
   // ---- 頁面 ----
   "doc.title": "\u9B27\u9B3C\u7BA1\u7DDA\uFF1AMIPS \u7BA1\u7DDA\u6A21\u64EC\u5668",
   "skip.editor": "\u8DF3\u5230\u7A0B\u5F0F\u7DE8\u8F2F\u5340",
@@ -880,21 +889,71 @@ var zhTW = {
   "tour.cache.title": "\u9B27\u9B3C\u5FEB\u53D6",
   "tour.cache.caption": "\u958B\u555F\u8CC7\u6599\u5FEB\u53D6\uFF1A\u6BCF\u6B21\u5931\u8AA4\u90FD\u662F\u4E00\u500B\u5E7D\u9748\u4E26\u9644\u4E0A\u539F\u56E0\uFF08\u5F37\u5236\u3001\u5BB9\u91CF\u3001\u885D\u7A81\uFF09\uFF0C\u9084\u6709\u547D\u4E2D\u7387\u8207 AMAT\u3002"
 };
+var zhTW = {
+  code: "zh-TW",
+  htmlLang: "zh-Hant",
+  locale: "zh-TW",
+  nativeName: "\u7E41\u9AD4\u4E2D\u6587",
+  tags: ["zh-tw", "zh-hk", "zh-mo", "zh-hant"],
+  messages
+};
+
+// src/ui/i18n/registry.ts
+var LANGUAGES = [english, zhTW];
+var DEFAULT_LANG = "en";
+var LANGS = LANGUAGES.map((l) => l.code);
+var findLanguage = (code) => LANGUAGES.find((l) => l.code === code);
 
 // src/ui/i18n/index.ts
-var DEFAULT_LANG = "en";
-var CATALOGS = { en, "zh-TW": zhTW };
+var CATALOGS = Object.fromEntries(LANGUAGES.map((l) => [l.code, l.messages]));
+var localeOf = (lang) => findLanguage(lang)?.locale ?? "en-US";
 var current = DEFAULT_LANG;
 function format(template, params) {
   if (params === void 0) return template;
   return template.replace(/\{(\w+)\}/g, (whole, name) => name in params ? String(params[name]) : whole);
 }
+var warned = /* @__PURE__ */ new Set();
+var devBuild = () => import.meta.env?.DEV === true;
+var defaultMissing = (lang, key) => {
+  if (!devBuild()) return;
+  const id = `${lang}\0${key}`;
+  if (warned.has(id)) return;
+  warned.add(id);
+  console.warn(`[i18n] "${lang}" has no message for "${key}"; using English.`);
+};
+var onMissing = defaultMissing;
 function t(key, params) {
-  const template = CATALOGS[current][key] ?? en[key] ?? key;
-  return format(template, params);
+  const own = CATALOGS[current]?.[key];
+  if (own !== void 0) return format(own, params);
+  const fallback = en[key];
+  if (current !== DEFAULT_LANG && fallback !== void 0) onMissing(current, key);
+  return format(fallback ?? key, params);
+}
+var numberFormats = /* @__PURE__ */ new Map();
+function numberFormat(locale, min, max, style) {
+  const id = `${locale}|${min}|${max}|${style}`;
+  let f = numberFormats.get(id);
+  if (f === void 0) {
+    f = new Intl.NumberFormat(locale, { style, minimumFractionDigits: min, maximumFractionDigits: max });
+    numberFormats.set(id, f);
+  }
+  return f;
+}
+var formatNumber = (n) => numberFormat(localeOf(current), 0, 0, "decimal").format(n);
+var pluralRules = /* @__PURE__ */ new Map();
+function pluralCategory(n) {
+  const locale = localeOf(current);
+  let r = pluralRules.get(locale);
+  if (r === void 0) {
+    r = new Intl.PluralRules(locale);
+    pluralRules.set(locale, r);
+  }
+  return r.select(n);
 }
 function tn(base, n, params) {
-  return t(`${base}.${n === 1 ? "one" : "other"}`, { ...params, n: n.toLocaleString("en-US") });
+  const category = pluralCategory(n);
+  const key = CATALOGS[current]?.[`${base}.${category}`] !== void 0 ? `${base}.${category}` : `${base}.other`;
+  return t(key, { ...params, n: formatNumber(n) });
 }
 
 // src/core/cpu/fpu.ts

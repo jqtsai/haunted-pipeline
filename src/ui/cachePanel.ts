@@ -11,7 +11,7 @@ import { evaluateCacheChallenge } from './cacheChallengeCheck';
 import { h } from './dom';
 import { hex32 } from './format';
 import { ghostSprite } from './ghosts';
-import { t } from './i18n';
+import { t, formatDecimal, formatPercent } from './i18n';
 
 /** At most this many sets are drawn (a 4 KB direct-mapped cache with 4-byte blocks has 1,024). */
 export const MAX_SETS_SHOWN = 64;
@@ -34,7 +34,7 @@ export interface CacheActions {
   getSource(): string;
   announce(message: string): void;
 }
-const pct = (x: number): string => `${(x * 100).toFixed(1)}%`;
+const pct = (x: number): string => formatPercent(x, 1);
 export const reasonText = (r: MissReason): string => t(`cache.reason.${r}`);
 
 export function createCachePanel(mount: HTMLElement, levels: readonly CacheChallenge[], actions: CacheActions): { render(view: CacheView): void } {
@@ -146,7 +146,7 @@ export function createCachePanel(mount: HTMLElement, levels: readonly CacheChall
       [t('cache.hits'), String(s.hits)],
       [t('cache.misses'), t('cache.missSplit', { n: s.misses, compulsory: s.compulsory, capacity: s.capacity, conflict: s.conflict })],
       [t('cache.hitRate'), s.accesses === 0 ? '–' : pct(s.hitRate)],
-      [t('cache.amat'), t('cache.amatValue', { amat: s.amat.toFixed(2), hit: v.config.hitTime, rate: s.accesses === 0 ? '0' : (1 - s.hitRate).toFixed(3), penalty: v.config.missPenalty })],
+      [t('cache.amat'), t('cache.amatValue', { amat: formatDecimal(s.amat, 2), hit: v.config.hitTime, rate: s.accesses === 0 ? '0' : formatDecimal(1 - s.hitRate, 3), penalty: v.config.missPenalty })],
       [t('cache.memWrites'), String(s.memoryWrites)],
     ];
     stats.replaceChildren(...rows.flatMap(([k, val]) => [h('dt', {}, k), h('dd', {}, val)]));

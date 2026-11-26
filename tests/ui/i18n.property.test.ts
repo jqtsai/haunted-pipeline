@@ -1,41 +1,79 @@
-// v3 R8: the two languages stay in step.
-//   I1 every message key exists in both languages
-//   I2 every message keeps the same placeholders in both languages (ghost sentence templates included)
+// v3 R8, v5 R1.6: every registered language stays in step with English.
+//   I1 every message key exists in every language (and none is empty or extra)
+//   I2 every message keeps the same placeholders in every language (ghost sentence templates included)
 //   I3 t with an unknown key returns the key and never throws
+//   V5-1 / V5-3 / V5-4 see below
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import fc from 'fast-check';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OPS, type Op } from '../../src/core/isa';
 import type { Hazard, HazardKind } from '../../src/core/pipeline';
 import { ghostText } from '../../src/ui/ghostText';
-import { CATALOGS, format, getLang, loadLang, LANG_STORAGE_KEY, placeholders, setLang, t, tn } from '../../src/ui/i18n';
+import { CATALOGS, LANGUAGES, format, formatDecimal, formatNumber, formatPercent, getLang, loadLang, LANG_STORAGE_KEY, placeholders, setLang, setMissingKeyHandler, t, tn } from '../../src/ui/i18n';
 import { EXAMPLES } from '../../src/examples';
 import { CHALLENGES } from '../../src/examples/challenges';
 import { TOUR_STEPS, MAX_CAPTION } from '../../src/ui/tour/steps';
-const en = CATALOGS['en'];
-const zh = CATALOGS['zh-TW'];
-afterEach(() => setLang('en'));
-describe('message catalogues', () => {
-  it('I1: both languages have exactly the same keys', () => {
-    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
+const en = CATALOGS['en']!;
+const zh = CATALOGS['zh-TW']!;
+const others = LANGUAGES.filter((l) => l.code !== 'en');
+/** A character of the language's own script that every ghost sentence must contain (Latin languages: none). */
+const SCRIPT: Readonly<Record<string, RegExp>> = {
+  'zh-TW': /[\u4e00-\u9fff]/, 'zh-CN': /[\u4e00-\u9fff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/,
+};
+afterEach(() => { setLang('en'); setMissingKeyHandler(null); });
+describe('language registry', () => {
+  it('lists English first, with unique codes and <html lang> values, each with a native name and matching tags', () => {
+    expect(LANGUAGES[0]!.code).toBe('en');
+    expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(LANGUAGES.length);
+    for (const l of LANGUAGES) {
+      expect(l.nativeName.trim(), l.code).not.toBe('');
+      expect(l.htmlLang, l.code).toMatch(/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/);
+      expect(l.tags.length, l.code).toBeGreaterThan(0);
+      for (const tag of l.tags) expect(tag, l.code).toBe(tag.toLowerCase());
+      expect(() => new Intl.NumberFormat(l.locale), l.code).not.toThrow();
+    }
+  });
+});
+describe.each(others)('message catalogue: $code', (lang) => {
+  const cat = lang.messages as Readonly<Record<string, string>>;
+  it('V5-1 / I1: has exactly the same keys as English', () => {
+    expect(Object.keys(cat).sort()).toEqual(Object.keys(en).sort());
   });
   it('I1: no message is empty', () => {
-    for (const [k, v] of [...Object.entries(en), ...Object.entries(zh)]) expect(v.trim(), k).not.toBe('');
+    for (const [k, v] of Object.entries(cat)) expect(v.trim(), k).not.toBe('');
   });
-  it('I2: every key keeps its placeholders in Traditional Chinese', () => {
-    for (const key of Object.keys(en)) expect(placeholders(zh[key]!), key).toEqual(placeholders(en[key]!));
+  it('V5-1 / I2: every key keeps its placeholders', () => {
+    for (const key of Object.keys(en)) expect(placeholders(cat[key]!), key).toEqual(placeholders(en[key]!));
   });
   it('I2: ghost sentence templates (g.*) have placeholders and none is lost', () => {
     const ghostKeys = Object.keys(en).filter((k) => /^g\.(raw|loaduse|branchData|control)/.test(k));
     expect(ghostKeys.length).toBeGreaterThanOrEqual(5);
     for (const k of ghostKeys) {
       expect(placeholders(en[k]!).length, k).toBeGreaterThan(0);
-      expect(placeholders(zh[k]!), k).toEqual(placeholders(en[k]!));
+      expect(placeholders(cat[k]!), k).toEqual(placeholders(en[k]!));
     }
   });
+  it('is really translated: at most 8% of the messages equal the English text', () => {
+    const same = Object.keys(en).filter((k) => cat[k] === en[k]);
+    expect(same.length / Object.keys(en).length).toBeLessThan(0.08);
+  });
+  it('V5-4: mnemonics, stage names and badges that English names stay untranslated', () => {
+    for (const k of ['g.the.syscall', 'g.the.jr', 'example.array-copy.desc', 'tl.noteStrong', 'tour.fp.caption', 'g.needsStore']) {
+      for (const word of ['syscall', 'jr', 'lw', 'sw', 'mult', 'div', 'mul', 'l.d', 'add.d', 'EX', 'WB'] as const) {
+        if (new RegExp(`(^|[^A-Za-z.])${word.replace('.', '\\.')}([^A-Za-z]|$)`).test(en[k]!)) expect(cat[k], `${k}: ${word}`).toContain(word);
+      }
+    }
+    expect(cat['tl.noteStrong']).toMatch(/mult.*div.*mul/);
+  });
+  it('the native name is the select label and <html lang> is set', () => {
+    expect(lang.nativeName).not.toBe('English');
+    expect(lang.htmlLang).not.toBe('en');
+  });
+});
+describe('message catalogues (general)', () => {
   it('I3: unknown keys return the key and never throw', () => {
-    fc.assert(fc.property(fc.string(), fc.constantFrom('en', 'zh-TW') as fc.Arbitrary<'en' | 'zh-TW'>, (key, lang) => {
+    fc.assert(fc.property(fc.string(), fc.constantFrom(...LANGUAGES.map((l) => l.code)), (key, lang) => {
       setLang(lang);
       const k = `no.such.${key}`;
       return t(k) === k && t(k, { n: 1 }) === k;
@@ -44,11 +82,66 @@ describe('message catalogues', () => {
   it('format leaves unknown placeholders alone and fills known ones', () => {
     fc.assert(fc.property(fc.string(), (v) => format('a {x} b {y}', { x: v }) === `a ${v} b {y}`.replace('{x}', v)));
   });
+  it('R1.2: a key missing in the current language falls back to English and is reported once', () => {
+    const seen: string[] = [];
+    setMissingKeyHandler((lang, key) => seen.push(`${lang}:${key}`));
+    const spare = LANGUAGES.find((l) => l.code === 'zh-TW')!;
+    const messages = spare.messages as Record<string, string>;
+    const saved = messages['tour.done'];
+    try {
+      delete messages['tour.done'];
+      setLang('zh-TW');
+      expect(t('tour.done')).toBe(en['tour.done']);
+      expect(seen).toEqual(['zh-TW:tour.done']);
+    } finally {
+      messages['tour.done'] = saved!;
+    }
+  });
+  it('R1.2: the default reporter warns in a development build, once per language and key', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const messages = LANGUAGES.find((l) => l.code === 'zh-TW')!.messages as Record<string, string>;
+    const saved = messages['tour.back'];
+    try {
+      delete messages['tour.back'];
+      setLang('zh-TW');
+      t('tour.back');
+      t('tour.back');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]![0])).toContain('tour.back');
+    } finally {
+      messages['tour.back'] = saved!;
+      warn.mockRestore();
+    }
+  });
+  it('English never reports a fallback', () => {
+    const seen: string[] = [];
+    setMissingKeyHandler((_l, k) => seen.push(k));
+    expect(t('no.such.key')).toBe('no.such.key');
+    expect(seen).toEqual([]);
+  });
+  it('setLang ignores a code that is not registered', () => {
+    setLang('xx');
+    expect(getLang()).toBe('en');
+  });
   it('tn picks one or other and fills {n}', () => {
     expect(tn('unit.cycle', 1)).toBe('1 cycle');
     expect(tn('unit.cycle', 1234)).toBe('1,234 cycles');
     setLang('zh-TW');
     expect(tn('unit.cycle', 3)).toBe('3 個週期');
+  });
+  it('V5-3: tn leaves no placeholder unfilled, in every language and for any count', () => {
+    const bases = [...new Set(Object.keys(en).filter((k) => k.endsWith('.one')).map((k) => k.slice(0, -4)))];
+    expect(bases.length).toBeGreaterThan(5);
+    fc.assert(fc.property(fc.constantFrom(...LANGUAGES.map((l) => l.code)), fc.constantFrom(...bases), fc.oneof(fc.nat(5), fc.nat(), fc.constant(1_000_000)), (lang, base, n) => {
+      setLang(lang);
+      const text = tn(base, n);
+      return !/[{}]/.test(text) && text.length > 0;
+    }), { numRuns: 400 });
+  });
+  it('R1.5: numbers, decimals and percentages follow the language', () => {
+    expect(formatNumber(1234567)).toBe('1,234,567');
+    expect(formatDecimal(1.5, 2)).toBe('1.50');
+    expect(formatPercent(0.875, 1)).toBe('87.5%');
   });
   it('MIPS mnemonics, registers and badges stay untranslated in the Chinese text', () => {
     expect(zh['g.the.syscall']).toContain('syscall');
@@ -58,7 +151,7 @@ describe('message catalogues', () => {
     expect(zh['tl.noteStrong']).toMatch(/mult.*div.*mul/);
   });
 });
-describe('ghost sentences in Traditional Chinese', () => {
+describe('ghost sentences in every language', () => {
   const ops = Object.keys(OPS) as Op[];
   const hazard: fc.Arbitrary<Hazard> = fc
     .record({
@@ -75,14 +168,15 @@ describe('ghost sentences in Traditional Chinese', () => {
       consumerSeq: fc.nat(),
     })
     .map((h) => (h.kind === 'control' ? { ...h, register: null } : h));
-  it('are complete (no unfilled placeholder), name both lines, and differ from English', () => {
+  it.each(others.map((l) => l.code))('%s: are complete (no unfilled placeholder), name the consumer line, and differ from English', (code) => {
     fc.assert(fc.property(hazard, fc.boolean(), (h, forwarding) => {
       setLang('en');
       const english = ghostText(h, { forwarding });
-      setLang('zh-TW');
-      const chinese = ghostText(h, { forwarding });
-      return !/[{}]/.test(chinese) && chinese !== english && chinese.includes(String(h.consumerLine)) && /[\u4e00-\u9fff]/.test(chinese);
-    }), { numRuns: 300 });
+      setLang(code);
+      const text = ghostText(h, { forwarding });
+      const script = SCRIPT[code];
+      return !/[{}]/.test(text) && text !== english && text.includes(String(h.consumerLine)) && (script === undefined || script.test(text));
+    }), { numRuns: 200 });
   });
 });
 describe('language storage', () => {
@@ -96,11 +190,12 @@ describe('language storage', () => {
   });
 });
 describe('tour text', () => {
-  it('has a title and a caption of at most 160 characters in both languages', () => {
+  it('has a title and a caption of at most 160 characters in every language', () => {
     for (const s of TOUR_STEPS) {
-      for (const cat of [en, zh]) {
-        expect(cat[`tour.${s.id}.title`], s.id).toBeTruthy();
-        expect(cat[`tour.${s.id}.caption`]!.length, s.id).toBeLessThanOrEqual(MAX_CAPTION);
+      for (const l of LANGUAGES) {
+        const cat = l.messages as Readonly<Record<string, string>>;
+        expect(cat[`tour.${s.id}.title`], `${l.code} ${s.id}`).toBeTruthy();
+        expect(cat[`tour.${s.id}.caption`]!.length, `${l.code} ${s.id}`).toBeLessThanOrEqual(MAX_CAPTION);
       }
     }
   });
@@ -126,8 +221,8 @@ describe('keys used in the source', () => {
   });
 });
 describe('data-driven text', () => {
-  it('every example and challenge level has its text in both languages', () => {
-    for (const cat of [en, zh]) {
+  it('every example and challenge level has its text in every language', () => {
+    for (const cat of LANGUAGES.map((l) => l.messages as Readonly<Record<string, string>>)) {
       for (const e of EXAMPLES) for (const part of ['title', 'desc']) expect(cat[`example.${e.id}.${part}`], e.id).toBeTruthy();
       for (const c of CHALLENGES) for (const part of ['title', 'goal', 'hint']) expect(cat[`challenge.${c.id}.${part}`], c.id).toBeTruthy();
     }

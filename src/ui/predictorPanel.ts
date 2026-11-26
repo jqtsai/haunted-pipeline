@@ -3,7 +3,7 @@
 // branch lines that map to them, and how often each one was wrong so far.
 import { ENTRY_CHOICES, predictsTaken, tableAt, type Prediction, type PredictorConfig, type PredictorKind } from '../core/pipeline';
 import { h } from './dom';
-import { t } from './i18n';
+import { t, formatPercent } from './i18n';
 
 export const MAX_ENTRIES_SHOWN = 64;
 export function stateText(kind: PredictorKind, state: number): string {
@@ -56,7 +56,7 @@ export function createPredictorPanel(mount: HTMLElement): { render(v: PredictorV
       const made = predictions.slice(0, upTo);
       const wrong = made.filter((p) => p.mispredicted).length;
       summary.textContent = t(cycle === null ? 'pred.summary' : 'pred.summaryAt', {
-        n: made.length, wrong, rate: made.length === 0 ? '–' : `${(((made.length - wrong) / made.length) * 100).toFixed(1)}%`, cycle: cycle ?? 0,
+        n: made.length, wrong, rate: made.length === 0 ? '–' : formatPercent((made.length - wrong) / made.length, 1), cycle: cycle ?? 0,
       });
       const states = tableAt(predictions, upTo);
       const lines = new Map<number, Set<number>>();

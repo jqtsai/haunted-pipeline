@@ -18,10 +18,12 @@ import type { CacheConfig } from '../core/cache';
 import type { PredictorConfig } from '../core/pipeline';
 import { createFileControls } from './fileButtons';
 import { createTour, type Tour, type TourHost } from './tour/tour';
-import { loadLang, onLangChange, setLang, t } from './i18n';
+import { onLangChange, setLang, storedLang, t } from './i18n';
+import { detectLang } from './i18n/detect';
 import { applyStatic, createLanguageSwitch } from './i18n/apply';
 const storage = browserStorage();
-setLang(loadLang(storage));
+// v5 R1.4: ?lang=, then the stored choice, then the browser languages, then English.
+setLang(detectLang({ search: window.location.search, stored: storedLang(storage), browser: navigator.languages }));
 applyTokens(document.documentElement);
 // v4 R9.2: ?record=1 fixes the layout to 1280 x 720 for screen recording.
 if (parseRecordMode(window.location.search)) document.documentElement.classList.add('record');

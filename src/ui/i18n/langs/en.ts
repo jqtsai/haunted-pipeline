@@ -1,7 +1,9 @@
-// English messages (v3 R8). The source of truth for the key set: zhTW.ts is typed against it, and
-// tests/ui/i18n.property.test.ts checks that both languages have the same keys and placeholders.
+// English messages (v3 R8, v5 language definition). The source of truth for the key set: every other
+// file in this folder is typed against it, and tests/ui/i18n.property.test.ts checks that every
+// registered language has the same keys and placeholders.
 // MIPS mnemonics, register names, hazard badges (RAW, LOAD, BRANCH, FLUSH) and stage names are not translated.
-export const en = {
+import type { LanguageDefinition } from '../types';
+export const enMessages = {
   // ---- page (static HTML, filled by applyStatic) ----
   'doc.title': 'Haunted Pipeline: a MIPS pipeline simulator',
   'skip.editor': 'Skip to the program editor',
@@ -437,4 +439,14 @@ export const en = {
   'tour.cache.title': 'Haunted Cache',
   'tour.cache.caption': 'Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT.',
 } as const;
-export type MessageKey = keyof typeof en;
+export type MessageKey = keyof typeof enMessages;
+/** The English catalogue as a plain record, so it can be indexed with any key. */
+export const en: Readonly<Record<MessageKey, string>> = enMessages;
+export const english: LanguageDefinition = {
+  code: 'en',
+  htmlLang: 'en',
+  locale: 'en-US',
+  nativeName: 'English',
+  tags: ['en'],
+  messages: en,
+};
