@@ -3,11 +3,12 @@
 // submission passed, 1 something failed, 2 the pack, the directory or an option is wrong.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseLang, useLang } from './lang';
 import { gradeAll } from '../teacher/grade';
 import { parsePack } from '../teacher/pack';
 import { formatJson, formatMarkdown, formatText } from '../teacher/report';
 
-export const GRADE_USAGE = 'Usage: haunted-pipeline grade <pack-folder> <submissions-dir> [--json|--md] [--out report-file]';
+export const GRADE_USAGE = 'Usage: haunted-pipeline grade <pack-folder> <submissions-dir> [--json|--md] [--lang CODE] [--out report-file]';
 const fail = (message: string): number => {
   process.stderr.write(`${message}\n${GRADE_USAGE}\n`);
   return 2;
@@ -16,11 +17,18 @@ export function grade(argv: readonly string[]): number {
   const positional: string[] = [];
   let format: 'text' | 'json' | 'md' = 'text';
   let out: string | null = null;
+  let lang: string | null = null;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === '--json') format = 'json';
     else if (a === '--md') format = 'md';
-    else if (a === '--out') {
+    else if (a === '--lang') {
+      const v = argv[++i];
+      if (v === undefined) return fail('--lang needs a language code.');
+      const p = parseLang(v);
+      if (!p.ok) return fail(p.message);
+      lang = p.code;
+    } else if (a === '--out') {
       const v = argv[++i];
       if (v === undefined) return fail('--out needs a file name.');
       out = v;
@@ -53,6 +61,7 @@ export function grade(argv: readonly string[]): number {
       files.push({ file, source: '' }); // graded as an assembly error ("The program has no instructions")
     }
   }
+  useLang(lang);
   const report = gradeAll(parsed.pack, files);
   const text = format === 'json' ? formatJson(report) : format === 'md' ? formatMarkdown(report) : formatText(report);
   process.stdout.write(text);

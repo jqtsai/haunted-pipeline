@@ -3,6 +3,7 @@
 import { analyse } from '../cli/report';
 import type { Pack, PackCase } from './pack';
 
+import { t } from '../ui/i18n';
 export type CaseReason = 'pass' | 'assembly-error' | 'runtime-error' | 'missing-input' | 'step-limit' | 'wrong-output' | 'cycle-limit';
 export interface CaseResult {
   name: string;
@@ -38,7 +39,7 @@ export function compareOutput(expected: string, actual: string): Comparison {
   }
   return { equal: true };
 }
-const show = (s: string | null): string => (s === null ? '(no line)' : JSON.stringify(s.length > 60 ? `${s.slice(0, 60)}...` : s));
+const show = (s: string | null): string => (s === null ? t('grade.noLine') : JSON.stringify(s.length > 60 ? `${s.slice(0, 60)}...` : s));
 
 export function gradeCase(source: string, pack: Pack, c: PackCase): CaseResult {
   const cycleLimit = c.cycleLimit ?? pack.cycleLimit;
@@ -47,19 +48,19 @@ export function gradeCase(source: string, pack: Pack, c: PackCase): CaseResult {
   const base = { name: c.name, cycles, cycleLimit };
   if (r.outcome === 'assembly-error') {
     const e = r.errors[0]!;
-    return { ...base, pass: false, reason: 'assembly-error', detail: `Assembly error at line ${e.line}, column ${e.column}: ${e.message}${r.errors.length > 1 ? ` (and ${r.errors.length - 1} more)` : ''}` };
+    return { ...base, pass: false, reason: 'assembly-error', detail: t('grade.asmError', { line: e.line, column: e.column, message: e.message, more: r.errors.length > 1 ? t('grade.more', { n: r.errors.length - 1 }) : '' }) };
   }
-  if (r.outcome === 'input') return { ...base, pass: false, reason: 'missing-input', detail: r.runtimeError?.message ?? 'The program asked for more input than the case gives.' };
-  if (r.outcome === 'limit') return { ...base, pass: false, reason: 'step-limit', detail: r.runtimeError?.message ?? 'Step limit reached.' };
-  if (r.outcome === 'error') return { ...base, pass: false, reason: 'runtime-error', detail: `Runtime error: ${r.runtimeError?.message ?? 'unknown'}` };
+  if (r.outcome === 'input') return { ...base, pass: false, reason: 'missing-input', detail: r.runtimeError?.message ?? t('grade.needInput') };
+  if (r.outcome === 'limit') return { ...base, pass: false, reason: 'step-limit', detail: r.runtimeError?.message ?? t('grade.stepLimit') };
+  if (r.outcome === 'error') return { ...base, pass: false, reason: 'runtime-error', detail: t('grade.runtime', { message: r.runtimeError?.message ?? t('grade.unknown') }) };
   const cmp = compareOutput(c.expected, r.console);
   if (!cmp.equal) {
-    return { ...base, pass: false, reason: 'wrong-output', detail: `Wrong output at line ${cmp.line}: expected ${show(cmp.expected)}, got ${show(cmp.actual)}` };
+    return { ...base, pass: false, reason: 'wrong-output', detail: t('grade.wrong', { line: cmp.line, expected: show(cmp.expected), actual: show(cmp.actual) }) };
   }
   if (cycleLimit !== null && cycles !== null && cycles > cycleLimit) {
-    return { ...base, pass: false, reason: 'cycle-limit', detail: `Correct output, but ${cycles} cycles is over the limit of ${cycleLimit}` };
+    return { ...base, pass: false, reason: 'cycle-limit', detail: t('grade.over', { cycles, limit: cycleLimit }) };
   }
-  return { ...base, pass: true, reason: 'pass', detail: cycleLimit === null ? `Correct output, ${cycles} cycles` : `Correct output, ${cycles} cycles (limit ${cycleLimit})` };
+  return { ...base, pass: true, reason: 'pass', detail: cycleLimit === null ? t('grade.ok', { cycles: cycles ?? 0 }) : t('grade.okLimit', { cycles: cycles ?? 0, limit: cycleLimit }) };
 }
 export function gradeSubmission(file: string, source: string, pack: Pack): SubmissionResult {
   const cases = pack.cases.map((c) => gradeCase(source, pack, c));

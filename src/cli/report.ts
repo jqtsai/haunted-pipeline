@@ -3,12 +3,15 @@
 // Pipeline rules come from mips-subset.md through simulatePipeline; nothing is re-implemented here.
 import { assemble, type AsmError } from '../core/assembler';
 import { Machine, DEFAULT_STEP_LIMIT } from '../core/cpu/machine';
-import { formatRuntimeError } from '../core/cpu/errors';
 import { registerName } from '../core/isa';
 import { NO_PREDICTOR, simulatePipeline, type HazardKind, type PipelineConfig, type PredictorConfig } from '../core/pipeline';
 import { groupHazards } from '../ui/hazardGroups';
 import { ghostText, KIND_BADGE } from '../ui/ghostText';
 export type BranchResolution = PipelineConfig['branchResolution'];
+import { messageText, runtimeErrorText } from '../ui/errorText';
+import { t as tr, tn } from '../ui/i18n';
+/** An assembly error with its message in the chosen language (the code and arguments stay for machines). */
+const shownError = (e: AsmError): AsmError => ({ ...e, message: messageText(e) });
 export interface AnalyseOptions {
   /** Input lines for syscalls 5, 6 and 7 (numbers are turned into their text). */
   input?: readonly (number | string)[];
@@ -62,7 +65,7 @@ export function exitCode(r: Report): 0 | 1 {
 const EMPTY_GHOSTS = { total: 0, groups: [] };
 export function assembleOnly(source: string): { ok: true; instructions: number; dataBytes: number; labels: Record<string, number> } | { ok: false; errors: AsmError[] } {
   const a = assemble(source);
-  if (!a.ok) return { ok: false, errors: a.errors };
+  if (!a.ok) return { ok: false, errors: a.errors.map(shownError) };
   return { ok: true, instructions: a.program.text.length, dataBytes: a.program.data.bytes.length, labels: Object.fromEntries(a.program.labels) };
 }
 export function analyse(source: string, opts: AnalyseOptions = {}): Report {
@@ -73,7 +76,7 @@ export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const settings = { forwarding, branch, delayed, predictor };
   const a = assemble(source, { delayedBranching: delayed });
   if (!a.ok) {
-    return { ok: false, outcome: 'assembly-error', settings, exitCode: null, errors: a.errors, runtimeError: null, console: '', totals: null, ghosts: EMPTY_GHOSTS };
+    return { ok: false, outcome: 'assembly-error', settings, exitCode: null, errors: a.errors.map(shownError), runtimeError: null, console: '', totals: null, ghosts: EMPTY_GHOSTS };
   }
   const m = new Machine(a.program, { input: [...(opts.input ?? [])], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
@@ -94,8 +97,8 @@ export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const outcome: Outcome = m.status === 'exited' ? 'exited' : m.status === 'awaiting-input' ? 'input' : m.status === 'limit' ? 'limit' : 'error';
   const runtimeError =
     outcome === 'input'
-      ? { line: m.currentLine ?? 0, message: `The program asked for input (syscall ${m.waitingService ?? 5}) but no more input lines were given. Use --input or --input-file.` }
-      : m.error === null ? null : { line: m.error.line, message: formatRuntimeError(m.error) };
+      ? { line: m.currentLine ?? 0, message: tr('rt.needInput', { service: m.waitingService ?? 5 }) }
+      : m.error === null ? null : { line: m.error.line, message: runtimeErrorText(m.error) };
   // Note: syscall 5 waiting is reported above; syscalls 6, 7, 8 and 12 wait the same way.
   return {
     ok: outcome === 'exited',
@@ -122,13 +125,14 @@ export function formatText(r: Report, file = 'program'): string {
   if (r.console !== '') out.push(r.console.endsWith('\n') ? r.console.slice(0, -1) : r.console, '');
   if (r.totals !== null) {
     const t = r.totals;
+    const extra = (r.settings.delayed ? tr('cli.delayed') : '') + (r.settings.predictor.kind === 'none' ? '' : tr('cli.predictor', { kind: r.settings.predictor.kind, entries: r.settings.predictor.entries }));
     out.push(
-      `Instructions: ${t.instructions}`,
-      `Cycles (forwarding ${r.settings.forwarding ? 'on' : 'off'}, branches decided in ${r.settings.branch}${r.settings.delayed ? ', delayed branching' : ''}${r.settings.predictor.kind === 'none' ? '' : `, ${r.settings.predictor.kind} predictor x${r.settings.predictor.entries}`}): ${t.cycles}`,
-      `  forwarding on: ${t.forwardingOn}, forwarding off: ${t.forwardingOff}`,
-      `  stall cycles: ${t.stallCycles}, flush cycles: ${t.flushCycles}`,
+      tr('cli.instructions', { n: t.instructions }),
+      tr('cli.cycles', { state: tr(r.settings.forwarding ? 'state.on' : 'state.off'), branch: r.settings.branch, extra, n: t.cycles }),
+      tr('cli.fwdLine', { on: t.forwardingOn, off: t.forwardingOff }),
+      tr('cli.stallLine', { stall: t.stallCycles, flush: t.flushCycles }),
       '',
-      `Ghosts: ${r.ghosts.total} in ${r.ghosts.groups.length} group${r.ghosts.groups.length === 1 ? '' : 's'}`,
+      tr('cli.ghosts', { total: r.ghosts.total, groups: tn('unit.group', r.ghosts.groups.length) }),
     );
     for (const g of r.ghosts.groups) out.push(`  [${g.badge}]${g.count > 1 ? ` x${g.count}` : ''} ${g.sentence}`);
   }
@@ -136,7 +140,7 @@ export function formatText(r: Report, file = 'program'): string {
 }
 /** Error lines for stderr: "file:line:column: message". */
 export function formatErrors(r: Report, file: string): string[] {
-  if (r.outcome === 'assembly-error') return r.errors.map((e) => `${file}:${e.line}:${e.column}: ${e.message}`);
+  if (r.outcome === 'assembly-error') return r.errors.map((e) => `${file}:${e.line}:${e.column}: ${e.message}`); // already in the chosen language
   if (r.runtimeError !== null) return [`${file}: ${r.runtimeError.message}`];
   return [];
 }

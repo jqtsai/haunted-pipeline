@@ -40668,11 +40668,19 @@ var LANGUAGES = [english, zhTW, zhCN, ja, ko, es, vi];
 var DEFAULT_LANG = "en";
 var LANGS = LANGUAGES.map((l) => l.code);
 var findLanguage = (code) => LANGUAGES.find((l) => l.code === code);
+var isLang = (v) => findLanguage(v) !== void 0;
 
 // src/ui/i18n/index.ts
 var CATALOGS = Object.fromEntries(LANGUAGES.map((l) => [l.code, l.messages]));
 var localeOf = (lang) => findLanguage(lang)?.locale ?? "en-US";
 var current = DEFAULT_LANG;
+var listeners = /* @__PURE__ */ new Set();
+var getLang = () => current;
+function setLang(lang) {
+  if (lang === current || !isLang(lang)) return;
+  current = lang;
+  for (const l of listeners) l(lang);
+}
 function format(template, params) {
   if (params === void 0) return template;
   return template.replace(/\{(\w+)\}/g, (whole, name) => name in params ? String(params[name]) : whole);
@@ -42266,9 +42274,6 @@ var Fault = class extends Error {
   code;
   args;
 };
-function formatRuntimeError(e) {
-  return coded("rt.line", { line: String(e.line), message: e.message }).message;
-}
 
 // src/core/cpu/memory.ts
 var hex3 = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
@@ -43550,11 +43555,28 @@ function ghostText(h, config2) {
   }
 }
 
+// src/ui/errorText.ts
+function messageText(e) {
+  if (e.code === void 0 || CATALOGS[getLang()]?.[e.code] === void 0) return e.message;
+  const args = {};
+  for (const [k, v] of Object.entries(e.args ?? {})) {
+    args[k] = typeof v === "number" ? formatNumber(v) : v;
+  }
+  for (const [k, v] of Object.entries(args)) {
+    if (typeof v === "string" && v.startsWith("@")) args[k] = t(v.slice(1), args);
+  }
+  return t(e.code, args);
+}
+function runtimeErrorText(e) {
+  return t("rt.line", { line: e.line, message: messageText(e) });
+}
+
 // src/cli/report.ts
+var shownError = (e) => ({ ...e, message: messageText(e) });
 var EMPTY_GHOSTS = { total: 0, groups: [] };
 function assembleOnly(source2) {
   const a = assemble(source2);
-  if (!a.ok) return { ok: false, errors: a.errors };
+  if (!a.ok) return { ok: false, errors: a.errors.map(shownError) };
   return { ok: true, instructions: a.program.text.length, dataBytes: a.program.data.bytes.length, labels: Object.fromEntries(a.program.labels) };
 }
 function analyse(source2, opts = {}) {
@@ -43565,7 +43587,7 @@ function analyse(source2, opts = {}) {
   const settings = { forwarding, branch, delayed, predictor };
   const a = assemble(source2, { delayedBranching: delayed });
   if (!a.ok) {
-    return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors, runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
+    return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors.map(shownError), runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
   }
   const m = new Machine(a.program, { input: [...opts.input ?? []], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
@@ -43584,7 +43606,7 @@ function analyse(source2, opts = {}) {
     sentence: ghostText(g.first, { forwarding })
   }));
   const outcome = m.status === "exited" ? "exited" : m.status === "awaiting-input" ? "input" : m.status === "limit" ? "limit" : "error";
-  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: `The program asked for input (syscall ${m.waitingService ?? 5}) but no more input lines were given. Use --input or --input-file.` } : m.error === null ? null : { line: m.error.line, message: formatRuntimeError(m.error) };
+  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: t("rt.needInput", { service: m.waitingService ?? 5 }) } : m.error === null ? null : { line: m.error.line, message: runtimeErrorText(m.error) };
   return {
     ok: outcome === "exited",
     outcome,
@@ -43605,6 +43627,11 @@ function analyse(source2, opts = {}) {
   };
 }
 
+// src/cli/lang.ts
+function useLang(code) {
+  setLang(code ?? "en");
+}
+
 // src/mcp/server.ts
 var options = {
   source: external_exports.string().describe("MIPS assembly source text"),
@@ -43613,10 +43640,12 @@ var options = {
   branch: external_exports.enum(["ID", "MEM"]).optional().describe("Where conditional branches are decided (default ID); j, jal and jr are always decided in ID"),
   delayedBranching: external_exports.boolean().optional().describe("Delayed branching (default false, as in MARS)"),
   predictor: external_exports.enum(["none", "1bit", "2bit"]).optional().describe("Branch predictor (default none: predict not taken)"),
+  lang: external_exports.enum(LANGS).optional().describe(`Language of ghost sentences and error messages (default en): ${LANGS.join(", ")}`),
   predictorEntries: external_exports.number().int().min(1).max(1024).optional().describe("Predictor table size, a power of two (default 16)")
 };
 var json2 = (value, isError = false) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }], isError });
 function run(a) {
+  useLang(a.lang);
   let input2 = [];
   if (typeof a.input === "string") {
     if (a.input.trim() !== "") {
@@ -43633,8 +43662,11 @@ function createServer() {
   const server2 = new McpServer({ name: "haunted-pipeline", version: "0.1.0" });
   server2.registerTool("assemble", {
     description: "Assemble MIPS source. Returns instruction count, data size and labels, or errors with line and column.",
-    inputSchema: { source: options.source }
-  }, async ({ source: source2 }) => json2(assembleOnly(source2)));
+    inputSchema: { source: options.source, lang: options.lang }
+  }, async ({ source: source2, lang }) => {
+    useLang(lang);
+    return json2(assembleOnly(source2));
+  });
   server2.registerTool("run_program", {
     description: "Assemble and run a MIPS program on the 5-stage pipeline model. Returns console output, outcome, cycle totals and grouped hazards (ghosts).",
     inputSchema: options

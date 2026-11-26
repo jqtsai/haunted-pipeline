@@ -74,10 +74,10 @@ The site is an installable web app. After one visit a service worker (`sw.js`, h
 ### Command line
 ```sh
 node bin/haunted-pipeline.mjs file.s [--input "1 2.5 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM]
-                               [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]
-node bin/haunted-pipeline.mjs grade <pack-folder> <submissions-dir> [--json|--md] [--out report-file]
+                               [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--lang CODE] [--json]
+node bin/haunted-pipeline.mjs grade <pack-folder> <submissions-dir> [--json|--md] [--lang CODE] [--out report-file]
 ```
-It assembles and runs the program with the same engine as the web app, then prints the console output, the cycle totals (forwarding on and off) and the grouped ghosts. `--input` gives one input line per value (read by syscalls 5, 6 and 7), `--input-file` gives one input line per line of a file (for syscalls 8 and 12, which read text), `--no-forwarding`, `--branch MEM`, `--delayed-branching` and `--predictor` pick the pipeline setting, and `--json` prints one JSON document instead of text. `grade` is teacher mode (below).
+It assembles and runs the program with the same engine as the web app, then prints the console output, the cycle totals (forwarding on and off) and the grouped ghosts. `--input` gives one input line per value (read by syscalls 5, 6 and 7), `--input-file` gives one input line per line of a file (for syscalls 8 and 12, which read text), `--no-forwarding`, `--branch MEM`, `--delayed-branching` and `--predictor` pick the pipeline setting, and `--json` prints one JSON document instead of text. `--lang CODE` (en, zh-TW, zh-CN, ja, ko, es, vi) shows ghost sentences, error messages and teacher reports in that language; JSON field names, PASS and FAIL, badges and exit codes stay the same, and error objects also carry `code` and `args`. The MCP tools take the same choice as a `lang` argument. `grade` is teacher mode (below).
 Exit code **0** means the program exited normally. Exit code **1** means an assembly error (`file:line:column: message` on stderr), a runtime error, the step limit, missing input, an unreadable file or a bad option. That makes it usable in a course autograder:
 ```sh
 node bin/haunted-pipeline.mjs tests/fixtures/quicksort.s --input "8 5 3 9 -1 0 3 7 2"   # prints -1 0 2 3 3 5 7 9
@@ -132,7 +132,7 @@ The tour has 11 stops, now including time travel, branch prediction, floating po
 - Not supported: address expressions such as `label+4`, `la rd, 100($t2)`, the kernel segment, exceptions other than the runtime errors listed, more FP than the list above.
 - The coach has no memory alias analysis, so it never moves a store past a load or store.
 - A run stops after 100,000 instructions, and the editor is limited to 200 KB.
-- The Chinese text was not reviewed by a native reader. Error messages from the assembler and the simulator, the CLI, the MCP server and teacher-mode reports are English only.
+- No native speaker has reviewed any translation (see the language table). Assembler and simulator errors, the CLI, the MCP server and teacher reports follow the chosen language; the English text stays in the core data.
 - The accessibility checks are automated (axe, keyboard and structure tests). A manual pass with a screen reader has not been done. axe cannot scan a 200-row timeline page with about 220 cycle columns in headless Chromium (it runs out of memory), so that one view is not scanned.
 ## Supported MIPS subset
 

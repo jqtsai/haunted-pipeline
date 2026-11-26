@@ -6,6 +6,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { parseInputLines } from '../ui/parseInput';
 import { analyse, assembleOnly } from '../cli/report';
+import { useLang } from '../cli/lang';
+import { LANGS } from '../ui/i18n';
 const options = {
   source: z.string().describe('MIPS assembly source text'),
   input: z.union([z.string(), z.array(z.union([z.number(), z.string()]))]).optional().describe('Input for syscalls 5, 6 and 7, one value per read, as "1 2.5 3" or [1, 2.5, 3]'),
@@ -13,11 +15,13 @@ const options = {
   branch: z.enum(['ID', 'MEM']).optional().describe('Where conditional branches are decided (default ID); j, jal and jr are always decided in ID'),
   delayedBranching: z.boolean().optional().describe('Delayed branching (default false, as in MARS)'),
   predictor: z.enum(['none', '1bit', '2bit']).optional().describe('Branch predictor (default none: predict not taken)'),
+  lang: z.enum(LANGS as [string, ...string[]]).optional().describe(`Language of ghost sentences and error messages (default en): ${LANGS.join(', ')}`),
   predictorEntries: z.number().int().min(1).max(1024).optional().describe('Predictor table size, a power of two (default 16)'),
 };
-type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM'; delayedBranching?: boolean; predictor?: 'none' | '1bit' | '2bit'; predictorEntries?: number };
+type Args = { source: string; input?: string | (number | string)[]; forwarding?: boolean; branch?: 'ID' | 'MEM'; delayedBranching?: boolean; predictor?: 'none' | '1bit' | '2bit'; predictorEntries?: number; lang?: string };
 const json = (value: unknown, isError = false) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }], isError });
 function run(a: Args) {
+  useLang(a.lang);
   let input: (number | string)[] = [];
   if (typeof a.input === 'string') {
     if (a.input.trim() !== '') {
@@ -34,8 +38,11 @@ export function createServer(): McpServer {
   const server = new McpServer({ name: 'haunted-pipeline', version: '0.1.0' });
   server.registerTool('assemble', {
     description: 'Assemble MIPS source. Returns instruction count, data size and labels, or errors with line and column.',
-    inputSchema: { source: options.source },
-  }, async ({ source }) => json(assembleOnly(source)));
+    inputSchema: { source: options.source, lang: options.lang },
+  }, async ({ source, lang }) => {
+    useLang(lang);
+    return json(assembleOnly(source));
+  });
   server.registerTool('run_program', {
     description: 'Assemble and run a MIPS program on the 5-stage pipeline model. Returns console output, outcome, cycle totals and grouped hazards (ghosts).',
     inputSchema: options,

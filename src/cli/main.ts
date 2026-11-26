@@ -3,13 +3,15 @@
 //                                         [--delayed-branching] [--json]
 // --input gives one input line per value; --input-file gives one input line per line of the file (for
 // syscalls 8 and 12, which read text), as MARS reads standard input.
+// --lang CODE shows ghost sentences and error messages in that language (en, zh-TW, zh-CN, ja, ko, es, vi).
 // Exit code 0 on normal exit, 1 on any assembly or runtime error, missing file or bad option.
 import { readFileSync } from 'node:fs';
 import { parseInputLines } from '../ui/parseInput';
 import { isValidEntries, type PredictorConfig } from '../core/pipeline/predictor';
 import { analyse, exitCode, formatErrors, formatText, type BranchResolution } from './report';
 import { grade } from './grade';
-const USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]';
+import { parseLang, useLang } from './lang';
+const USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--lang CODE] [--json]';
 interface Args {
   file: string;
   input: string[];
@@ -19,6 +21,7 @@ interface Args {
   delayed: boolean;
   inputFile: string | null;
   predictor: PredictorConfig;
+  lang: string | null;
 }
 export function parseArgs(argv: readonly string[]): Args | string {
   let file: string | null = null;
@@ -28,6 +31,7 @@ export function parseArgs(argv: readonly string[]): Args | string {
   let json = false;
   let delayed = false;
   let inputFile: string | null = null;
+  let lang: string | null = null;
   const predictor: PredictorConfig = { kind: 'none', entries: 16 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -46,7 +50,13 @@ export function parseArgs(argv: readonly string[]): Args | string {
         predictor.entries = n;
       }
     }
-    else if (a === '--input-file') {
+    else if (a === '--lang') {
+      const v = argv[++i];
+      if (v === undefined) return `${a} needs a value.`;
+      const p = parseLang(v);
+      if (!p.ok) return p.message;
+      lang = p.code;
+    } else if (a === '--input-file') {
       const v = argv[++i];
       if (v === undefined) return `${a} needs a value.`;
       inputFile = v;
@@ -66,7 +76,7 @@ export function parseArgs(argv: readonly string[]): Args | string {
     else if (file === null) file = a;
     else return `Unexpected argument "${a}".`;
   }
-  return file === null ? 'No input file.' : { file, input, forwarding, branch, json, delayed, inputFile, predictor };
+  return file === null ? 'No input file.' : { file, input, forwarding, branch, json, delayed, inputFile, predictor, lang };
 }
 /** Lines of an input file: CRLF or LF, and a final newline does not add an empty line (like readLine). */
 export function inputLines(text: string): string[] {
@@ -105,6 +115,7 @@ export function main(argv: readonly string[]): number {
       return 1;
     }
   }
+  useLang(args.lang);
   const report = analyse(source, { input, forwarding: args.forwarding, branch: args.branch, delayed: args.delayed, predictor: args.predictor });
   if (args.json) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   else process.stdout.write(formatText(report, args.file));

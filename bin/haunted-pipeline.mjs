@@ -4018,11 +4018,19 @@ var LANGUAGES = [english, zhTW, zhCN, ja, ko, es, vi];
 var DEFAULT_LANG = "en";
 var LANGS = LANGUAGES.map((l) => l.code);
 var findLanguage = (code) => LANGUAGES.find((l) => l.code === code);
+var isLang = (v) => findLanguage(v) !== void 0;
 
 // src/ui/i18n/index.ts
 var CATALOGS = Object.fromEntries(LANGUAGES.map((l) => [l.code, l.messages]));
 var localeOf = (lang) => findLanguage(lang)?.locale ?? "en-US";
 var current = DEFAULT_LANG;
+var listeners = /* @__PURE__ */ new Set();
+var getLang = () => current;
+function setLang(lang) {
+  if (lang === current || !isLang(lang)) return;
+  current = lang;
+  for (const l of listeners) l(lang);
+}
 function format(template, params) {
   if (params === void 0) return template;
   return template.replace(/\{(\w+)\}/g, (whole, name) => name in params ? String(params[name]) : whole);
@@ -5644,9 +5652,6 @@ var Fault = class extends Error {
   code;
   args;
 };
-function formatRuntimeError(e) {
-  return coded("rt.line", { line: String(e.line), message: e.message }).message;
-}
 
 // src/core/cpu/memory.ts
 var hex = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
@@ -6900,7 +6905,24 @@ function ghostText(h, config) {
   }
 }
 
+// src/ui/errorText.ts
+function messageText(e) {
+  if (e.code === void 0 || CATALOGS[getLang()]?.[e.code] === void 0) return e.message;
+  const args = {};
+  for (const [k, v] of Object.entries(e.args ?? {})) {
+    args[k] = typeof v === "number" ? formatNumber(v) : v;
+  }
+  for (const [k, v] of Object.entries(args)) {
+    if (typeof v === "string" && v.startsWith("@")) args[k] = t(v.slice(1), args);
+  }
+  return t(e.code, args);
+}
+function runtimeErrorText(e) {
+  return t("rt.line", { line: e.line, message: messageText(e) });
+}
+
 // src/cli/report.ts
+var shownError = (e) => ({ ...e, message: messageText(e) });
 function exitCode(r) {
   return r.outcome === "exited" ? 0 : 1;
 }
@@ -6913,7 +6935,7 @@ function analyse(source2, opts = {}) {
   const settings = { forwarding, branch, delayed, predictor };
   const a = assemble(source2, { delayedBranching: delayed });
   if (!a.ok) {
-    return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors, runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
+    return { ok: false, outcome: "assembly-error", settings, exitCode: null, errors: a.errors.map(shownError), runtimeError: null, console: "", totals: null, ghosts: EMPTY_GHOSTS };
   }
   const m = new Machine(a.program, { input: [...opts.input ?? []], stepLimit: opts.stepLimit ?? DEFAULT_STEP_LIMIT, delayedBranching: delayed });
   m.run();
@@ -6932,7 +6954,7 @@ function analyse(source2, opts = {}) {
     sentence: ghostText(g.first, { forwarding })
   }));
   const outcome = m.status === "exited" ? "exited" : m.status === "awaiting-input" ? "input" : m.status === "limit" ? "limit" : "error";
-  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: `The program asked for input (syscall ${m.waitingService ?? 5}) but no more input lines were given. Use --input or --input-file.` } : m.error === null ? null : { line: m.error.line, message: formatRuntimeError(m.error) };
+  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: t("rt.needInput", { service: m.waitingService ?? 5 }) } : m.error === null ? null : { line: m.error.line, message: runtimeErrorText(m.error) };
   return {
     ok: outcome === "exited",
     outcome,
@@ -6957,13 +6979,14 @@ function formatText(r, file = "program") {
   if (r.console !== "") out.push(r.console.endsWith("\n") ? r.console.slice(0, -1) : r.console, "");
   if (r.totals !== null) {
     const t2 = r.totals;
+    const extra = (r.settings.delayed ? t("cli.delayed") : "") + (r.settings.predictor.kind === "none" ? "" : t("cli.predictor", { kind: r.settings.predictor.kind, entries: r.settings.predictor.entries }));
     out.push(
-      `Instructions: ${t2.instructions}`,
-      `Cycles (forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}${r.settings.delayed ? ", delayed branching" : ""}${r.settings.predictor.kind === "none" ? "" : `, ${r.settings.predictor.kind} predictor x${r.settings.predictor.entries}`}): ${t2.cycles}`,
-      `  forwarding on: ${t2.forwardingOn}, forwarding off: ${t2.forwardingOff}`,
-      `  stall cycles: ${t2.stallCycles}, flush cycles: ${t2.flushCycles}`,
+      t("cli.instructions", { n: t2.instructions }),
+      t("cli.cycles", { state: t(r.settings.forwarding ? "state.on" : "state.off"), branch: r.settings.branch, extra, n: t2.cycles }),
+      t("cli.fwdLine", { on: t2.forwardingOn, off: t2.forwardingOff }),
+      t("cli.stallLine", { stall: t2.stallCycles, flush: t2.flushCycles }),
       "",
-      `Ghosts: ${r.ghosts.total} in ${r.ghosts.groups.length} group${r.ghosts.groups.length === 1 ? "" : "s"}`
+      t("cli.ghosts", { total: r.ghosts.total, groups: tn("unit.group", r.ghosts.groups.length) })
     );
     for (const g of r.ghosts.groups) out.push(`  [${g.badge}]${g.count > 1 ? ` x${g.count}` : ""} ${g.sentence}`);
   }
@@ -6978,6 +7001,22 @@ function formatErrors(r, file) {
 // src/cli/grade.ts
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+// src/ui/i18n/detect.ts
+function codeFromText(value) {
+  if (value === null || value === void 0) return null;
+  const lower = value.trim().toLowerCase();
+  return LANGUAGES.find((l) => l.code.toLowerCase() === lower)?.code ?? null;
+}
+
+// src/cli/lang.ts
+function parseLang(value) {
+  const code = codeFromText(value);
+  return code === null ? { ok: false, message: `--lang must be one of ${LANGS.join(", ")}, not "${value}".` } : { ok: true, code };
+}
+function useLang(code) {
+  setLang(code ?? "en");
+}
 
 // src/teacher/grade.ts
 function normalizeOutput(text) {
@@ -6994,7 +7033,7 @@ function compareOutput(expected, actual) {
   }
   return { equal: true };
 }
-var show = (s) => s === null ? "(no line)" : JSON.stringify(s.length > 60 ? `${s.slice(0, 60)}...` : s);
+var show = (s) => s === null ? t("grade.noLine") : JSON.stringify(s.length > 60 ? `${s.slice(0, 60)}...` : s);
 function gradeCase(source2, pack, c) {
   const cycleLimit = c.cycleLimit ?? pack.cycleLimit;
   const r = analyse(source2, { input: c.input, forwarding: pack.forwarding, branch: pack.branch });
@@ -7002,19 +7041,19 @@ function gradeCase(source2, pack, c) {
   const base = { name: c.name, cycles, cycleLimit };
   if (r.outcome === "assembly-error") {
     const e = r.errors[0];
-    return { ...base, pass: false, reason: "assembly-error", detail: `Assembly error at line ${e.line}, column ${e.column}: ${e.message}${r.errors.length > 1 ? ` (and ${r.errors.length - 1} more)` : ""}` };
+    return { ...base, pass: false, reason: "assembly-error", detail: t("grade.asmError", { line: e.line, column: e.column, message: e.message, more: r.errors.length > 1 ? t("grade.more", { n: r.errors.length - 1 }) : "" }) };
   }
-  if (r.outcome === "input") return { ...base, pass: false, reason: "missing-input", detail: r.runtimeError?.message ?? "The program asked for more input than the case gives." };
-  if (r.outcome === "limit") return { ...base, pass: false, reason: "step-limit", detail: r.runtimeError?.message ?? "Step limit reached." };
-  if (r.outcome === "error") return { ...base, pass: false, reason: "runtime-error", detail: `Runtime error: ${r.runtimeError?.message ?? "unknown"}` };
+  if (r.outcome === "input") return { ...base, pass: false, reason: "missing-input", detail: r.runtimeError?.message ?? t("grade.needInput") };
+  if (r.outcome === "limit") return { ...base, pass: false, reason: "step-limit", detail: r.runtimeError?.message ?? t("grade.stepLimit") };
+  if (r.outcome === "error") return { ...base, pass: false, reason: "runtime-error", detail: t("grade.runtime", { message: r.runtimeError?.message ?? t("grade.unknown") }) };
   const cmp = compareOutput(c.expected, r.console);
   if (!cmp.equal) {
-    return { ...base, pass: false, reason: "wrong-output", detail: `Wrong output at line ${cmp.line}: expected ${show(cmp.expected)}, got ${show(cmp.actual)}` };
+    return { ...base, pass: false, reason: "wrong-output", detail: t("grade.wrong", { line: cmp.line, expected: show(cmp.expected), actual: show(cmp.actual) }) };
   }
   if (cycleLimit !== null && cycles !== null && cycles > cycleLimit) {
-    return { ...base, pass: false, reason: "cycle-limit", detail: `Correct output, but ${cycles} cycles is over the limit of ${cycleLimit}` };
+    return { ...base, pass: false, reason: "cycle-limit", detail: t("grade.over", { cycles, limit: cycleLimit }) };
   }
-  return { ...base, pass: true, reason: "pass", detail: cycleLimit === null ? `Correct output, ${cycles} cycles` : `Correct output, ${cycles} cycles (limit ${cycleLimit})` };
+  return { ...base, pass: true, reason: "pass", detail: cycleLimit === null ? t("grade.ok", { cycles: cycles ?? 0 }) : t("grade.okLimit", { cycles: cycles ?? 0, limit: cycleLimit }) };
 }
 function gradeSubmission(file, source2, pack) {
   const cases = pack.cases.map((c) => gradeCase(source2, pack, c));
@@ -7110,14 +7149,16 @@ function formatJson(r) {
   return `${JSON.stringify(r, null, 2)}
 `;
 }
+var limitText = (r) => r.settings.cycleLimit === null ? "" : t("grade.limit", { n: r.settings.cycleLimit });
+var stateText = (r) => t(r.settings.forwarding ? "state.on" : "state.off");
 function formatText2(r) {
-  const out = [`${r.title}`, `Settings: forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}${r.settings.cycleLimit === null ? "" : `, cycle limit ${r.settings.cycleLimit}`}`, ""];
-  if (r.submissions.length === 0) out.push("No .s or .asm files found.");
+  const out = [`${r.title}`, t("grade.settings", { state: stateText(r), branch: r.settings.branch, limit: limitText(r) }), ""];
+  if (r.submissions.length === 0) out.push(t("grade.noFiles"));
   for (const s of r.submissions) {
-    out.push(`${s.file}: ${s.passed}/${s.total} (${pct(s.score)})`);
+    out.push(t("grade.file", { file: s.file, passed: s.passed, total: s.total, pct: pct(s.score) }));
     for (const c of s.cases) out.push(`  ${c.pass ? "PASS" : "FAIL"} ${c.name}: ${c.detail}`);
   }
-  out.push("", `${r.submissions.filter((s) => s.passed === s.total).length} of ${r.submissions.length} submissions passed every case.`);
+  out.push("", t("grade.summary", { n: r.submissions.filter((s) => s.passed === s.total).length, total: r.submissions.length }));
   return `${out.join("\n")}
 `;
 }
@@ -7126,24 +7167,24 @@ function formatMarkdown(r) {
   const out = [
     `# ${cell(r.title)}`,
     "",
-    `Forwarding ${r.settings.forwarding ? "on" : "off"}, branches decided in ${r.settings.branch}${r.settings.cycleLimit === null ? "" : `, cycle limit ${r.settings.cycleLimit}`}. Graded by Haunted Pipeline.`,
+    t("grade.mdLine", { state: stateText(r), branch: r.settings.branch, limit: limitText(r) }),
     "",
-    "| Submission | Score | Passed |",
+    `| ${t("grade.mdSubmission")} | ${t("grade.mdScore")} | ${t("grade.mdPassed")} |`,
     "|---|---|---|",
     ...r.submissions.map((s) => `| ${cell(s.file)} | ${pct(s.score)} | ${s.passed}/${s.total} |`),
     ""
   ];
   for (const s of r.submissions) {
-    out.push(`## ${cell(s.file)}`, "", "| Case | Result | Cycles | Detail |", "|---|---|---|---|");
-    for (const c of s.cases) out.push(`| ${cell(c.name)} | ${c.pass ? "pass" : `**fail** (${c.reason})`} | ${c.cycles ?? "\u2013"} | ${cell(c.detail)} |`);
+    out.push(`## ${cell(s.file)}`, "", `| ${t("grade.mdCase")} | ${t("grade.mdResult")} | ${t("grade.mdCycles")} | ${t("grade.mdDetail")} |`, "|---|---|---|---|");
+    for (const c of s.cases) out.push(`| ${cell(c.name)} | ${c.pass ? t("grade.mdPass") : `**${t("grade.mdFail")}** (${c.reason})`} | ${c.cycles ?? "\u2013"} | ${cell(c.detail)} |`);
     out.push("");
   }
-  if (r.submissions.length === 0) out.push("No .s or .asm files found.", "");
+  if (r.submissions.length === 0) out.push(t("grade.noFiles"), "");
   return out.join("\n");
 }
 
 // src/cli/grade.ts
-var GRADE_USAGE = "Usage: haunted-pipeline grade <pack-folder> <submissions-dir> [--json|--md] [--out report-file]";
+var GRADE_USAGE = "Usage: haunted-pipeline grade <pack-folder> <submissions-dir> [--json|--md] [--lang CODE] [--out report-file]";
 var fail3 = (message) => {
   process.stderr.write(`${message}
 ${GRADE_USAGE}
@@ -7154,11 +7195,18 @@ function grade(argv) {
   const positional = [];
   let format2 = "text";
   let out = null;
+  let lang = null;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") format2 = "json";
     else if (a === "--md") format2 = "md";
-    else if (a === "--out") {
+    else if (a === "--lang") {
+      const v = argv[++i];
+      if (v === void 0) return fail3("--lang needs a language code.");
+      const p = parseLang(v);
+      if (!p.ok) return fail3(p.message);
+      lang = p.code;
+    } else if (a === "--out") {
       const v = argv[++i];
       if (v === void 0) return fail3("--out needs a file name.");
       out = v;
@@ -7191,6 +7239,7 @@ function grade(argv) {
       files.push({ file, source: "" });
     }
   }
+  useLang(lang);
   const report = gradeAll(parsed.pack, files);
   const text = format2 === "json" ? formatJson(report) : format2 === "md" ? formatMarkdown(report) : formatText2(report);
   process.stdout.write(text);
@@ -7205,7 +7254,7 @@ function grade(argv) {
 }
 
 // src/cli/main.ts
-var USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]';
+var USAGE = 'Usage: haunted-pipeline file.s [--input "1 2 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM] [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--lang CODE] [--json]';
 function parseArgs(argv) {
   let file = null;
   let input = [];
@@ -7214,6 +7263,7 @@ function parseArgs(argv) {
   let json = false;
   let delayed = false;
   let inputFile = null;
+  let lang = null;
   const predictor = { kind: "none", entries: 16 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -7231,6 +7281,12 @@ function parseArgs(argv) {
         if (!isValidEntries(n)) return `--predictor-entries must be a power of two from 1 to 1024, not "${v}".`;
         predictor.entries = n;
       }
+    } else if (a === "--lang") {
+      const v = argv[++i];
+      if (v === void 0) return `${a} needs a value.`;
+      const p = parseLang(v);
+      if (!p.ok) return p.message;
+      lang = p.code;
     } else if (a === "--input-file") {
       const v = argv[++i];
       if (v === void 0) return `${a} needs a value.`;
@@ -7251,7 +7307,7 @@ function parseArgs(argv) {
     else if (file === null) file = a;
     else return `Unexpected argument "${a}".`;
   }
-  return file === null ? "No input file." : { file, input, forwarding, branch, json, delayed, inputFile, predictor };
+  return file === null ? "No input file." : { file, input, forwarding, branch, json, delayed, inputFile, predictor, lang };
 }
 function inputLines(text) {
   const lines2 = text.split(/\r\n|\n|\r/);
@@ -7293,6 +7349,7 @@ ${USAGE}
       return 1;
     }
   }
+  useLang(args.lang);
   const report = analyse(source2, { input, forwarding: args.forwarding, branch: args.branch, delayed: args.delayed, predictor: args.predictor });
   if (args.json) process.stdout.write(`${JSON.stringify(report, null, 2)}
 `);

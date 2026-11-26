@@ -6,19 +6,19 @@ Conventions for every task:
 - Commit messages and docs are in English. The new languages are AI translations without native review, and every document says so.
 
 ## Tasks
-- [ ] 0. Spec, steering and hooks
+- [x] 0. Spec, steering and hooks
   - Hooks run related tests only; acceptance.md records why. _Requirements: 0_
-- [ ] 1. Language architecture
-  - [ ] 1.1 Registry, lookup with fallback and warning, plural and number formatting, detection, select; property tests V5-1 to V5-3.
+- [x] 1. Language architecture
+  - [x] 1.1 Registry, lookup with fallback and warning, plural and number formatting, detection, select; property tests V5-1 to V5-3.
   - _Requirements: 1_
-- [ ] 2. New languages
-  - [ ] 2.1 `zh-CN` and `ja` with glossaries.
-  - [ ] 2.2 `ko`, `es` and `vi` with glossaries.
-  - [ ] 2.3 README and acceptance.md say "AI translation, no native review".
+- [x] 2. New languages
+  - [x] 2.1 `zh-CN` and `ja` with glossaries.
+  - [x] 2.2 `ko`, `es` and `vi` with glossaries.
+  - [x] 2.3 README and acceptance.md say "AI translation, no native review".
   - _Requirements: 2_
-- [ ] 3. Text that was English only
-  - [ ] 3.1 Error codes and arguments in the core, `errorText`, translations, property V5-5.
-  - [ ] 3.2 Teacher report, CLI and MCP `--lang`.
+- [x] 3. Text that was English only
+  - [x] 3.1 Error codes and arguments in the core, `errorText`, translations, property V5-5.
+  - [x] 3.2 Teacher report, CLI and MCP `--lang`.
   - _Requirements: 3_
 - [ ] 4. Per-language verification
   - [ ] 4.1 `tests/e2e/i18n.spec.ts`: four states with axe, 375 px and 640 px, button overflow.
