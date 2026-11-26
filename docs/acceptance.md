@@ -198,7 +198,7 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Teacher mode:** `node bin/haunted-pipeline.mjs grade docs/examples/sum-pack docs/examples/submissions` grades 4 sample submissions: `alice.s` 3/3, `bob.s` 1/3 (wrong output, first differing line named), `carol.asm` 2/3 (279 cycles over the limit of 100), `dave.s` 0/3 (assembly error at line 5, column 20). Exit codes 0, 1 and 2 are tested.
 - **Mutation score of `src/core`:** 78.99% before, 85.96% after (details in the task 11 entry).
 - **e2e:** 30 Chromium tests, all passing on an idle machine. While Stryker ran with 7 workers, 4 e2e tests timed out; the same tests pass when it is not running.
-- **Build:** JS 184.07 kB (unchanged since task 9; teacher mode and the mutation tooling are not part of the page).
+- **Build:** passes. The JS size was not measured at this commit (teacher mode and the mutation tooling are not part of the page; task 13 changed a few UI sentences). The final checkpoint gives the size.
 - **Gaps:** 578 mutants survive (listed by kind and file in the task 11 entry). Teacher-mode reports are English only.
 ## How Kiro was used
 

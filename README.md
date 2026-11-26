@@ -53,10 +53,12 @@ Switching keeps your program and the forwarding and branch settings, drops a fin
 The site is an installable web app. After one visit a service worker (`sw.js`, hand-written, no libraries) has cached every built file, so it loads and runs with no network. In Chrome or Edge, use the install icon in the address bar. The manifest and worker use the same base path as the site (`/haunted-pipeline/`). If you rename the repository, change `base` in `vite.config.ts` and nothing else. After a new deploy, the next visit while online installs the new version, and it takes effect on the following reload.
 ### Command line
 ```sh
-node bin/haunted-pipeline.mjs file.s [--input "1 2 3"] [--no-forwarding] [--branch ID|MEM] [--json]
+node bin/haunted-pipeline.mjs file.s [--input "1 2.5 3"] [--input-file lines.txt] [--no-forwarding] [--branch ID|MEM]
+                               [--delayed-branching] [--predictor none|1bit|2bit] [--predictor-entries N] [--json]
+node bin/haunted-pipeline.mjs grade <pack-folder> <submissions-dir> [--json|--md] [--out report-file]
 ```
-It assembles and runs the program with the same engine as the web app, then prints the console output, the cycle totals (forwarding on and off) and the grouped ghosts. `--input` feeds syscall 5, `--no-forwarding` and `--branch MEM` pick the pipeline setting, and `--json` prints one JSON document instead of text.
-Exit code **0** means the program exited normally. Exit code **1** means an assembly error (`file:line:column: message` on stderr), a runtime error, the step limit, missing input for syscall 5, an unreadable file or a bad option. That makes it usable in a course autograder:
+It assembles and runs the program with the same engine as the web app, then prints the console output, the cycle totals (forwarding on and off) and the grouped ghosts. `--input` gives one input line per value (read by syscalls 5, 6 and 7), `--input-file` gives one input line per line of a file (for syscalls 8 and 12, which read text), `--no-forwarding`, `--branch MEM`, `--delayed-branching` and `--predictor` pick the pipeline setting, and `--json` prints one JSON document instead of text. `grade` is teacher mode (below).
+Exit code **0** means the program exited normally. Exit code **1** means an assembly error (`file:line:column: message` on stderr), a runtime error, the step limit, missing input, an unreadable file or a bad option. That makes it usable in a course autograder:
 ```sh
 node bin/haunted-pipeline.mjs tests/fixtures/quicksort.s --input "8 5 3 9 -1 0 3 7 2"   # prints -1 0 2 3 3 5 7 9
 ```
@@ -66,7 +68,7 @@ The file is a committed single-file bundle that needs only Node.js 20 or later. 
 | Tool | Input | Returns |
 |---|---|---|
 | `assemble` | `source` | instruction count, data size and labels, or errors with line and column |
-| `run_program` | `source`, optional `input` (`"1 2 3"` or `[1, 2, 3]`), `forwarding`, `branch` | outcome, console output, cycle totals, grouped ghosts |
+| `run_program` | `source`, optional `input` (`"1 2.5 3"` or `[1, 2.5, 3]`), `forwarding`, `branch`, `delayedBranching`, `predictor`, `predictorEntries` | outcome, console output, cycle totals, grouped ghosts |
 | `explain_hazards` | same as `run_program` | the same report, to read the ghost sentences |
 To use it in Kiro, add this to `.kiro/settings/mcp.json` (workspace) or `~/.kiro/settings/mcp.json` (all workspaces), with the absolute path to your clone:
 ```json
@@ -82,27 +84,49 @@ To use it in Kiro, add this to `.kiro/settings/mcp.json` (workspace) or `~/.kiro
 The official `@modelcontextprotocol/sdk` is a dev dependency bundled into the script, so the server runs without `npm install`. It writes no files and makes no network calls.
 ### Accessibility
 The page is tested against WCAG 2.2 AA with axe in a real browser (see below). The rules are in [`.kiro/steering/accessibility.md`](.kiro/steering/accessibility.md).
+## New in v4
+### Time-travel debugging
+After Run or Step, the **Time travel** panel moves through the run cycle by cycle: Start, Back one cycle, Forward one cycle, End, a cycle slider and "Go to cycle". Registers, floating-point registers, memory, console, the timeline (the viewed column is marked, later cells are dimmed), the ghost list (only ghosts that have appeared), the cache and the predictor table all show that moment, with the instruction in each of IF, ID, EX, MEM and WB. With focus on the panel's buttons or slider, Left and Right move one cycle and Home and End jump to the ends; no single-key shortcut is bound to the page. It keeps a checkpoint every 256 instructions (at most 64, the interval doubles when needed) and replays from the nearest one, so a jump replays less than one interval. An instruction's results appear when it reaches WB.
+### Floating point
+The course part of coprocessor 1: `l.s s.s l.d s.d lwc1 swc1 ldc1 sdc1 mtc1 mfc1`, `add sub mul div sqrt abs neg mov` (`.s` and `.d`), `cvt.s.d cvt.s.w cvt.d.s cvt.d.w cvt.w.s cvt.w.d`, `trunc/round/ceil/floor.w`, `c.eq c.lt c.le` with `bc1t bc1f`, `.float` and `.double`, and syscalls 2, 3, 6 and 7. Numbers print exactly as MARS prints them (Java's `Float.toString` / `Double.toString`). The **Floating-point registers** panel shows each `$f` register in hex and as a float, and each even/odd pair as a double, plus the condition flags. A double instruction with an odd register is an assembly error with line and column.
+### MARS compatibility
+`.half`, `.eqv`, `.align 0` (until the next `.data`, as in MARS), syscalls 8 (read string), 9 (sbrk), 12 (read char) and 17 (exit with a code). Input is read one line per read syscall, as MARS reads it; while the program waits for syscall 8 or 12 the whole input box is one line. **Delayed branching** is a setting (off by default, as in MARS): the delay slot always runs, `jal` stores PC + 8, and a taken branch flushes one instruction fewer. Pseudo-instructions expand exactly as in MARS 4.5's `PseudoOps.txt`, so `$at` and every address match.
+**Differential test against MARS 4.5.** `npm run mars-diff` runs every example, fixture, challenge level and 30 generated programs in the real MARS jar (command-line mode) and in Haunted Pipeline and compares console output, exit status and all 32 registers (and `$f0` to `$f31` for FP programs). Latest default run: **56 of 56 programs identical**; a larger run of 626 programs: 626 identical. Five differences found on the way were real expansion and alignment differences and are fixed; the details, the jar's URL and SHA-256, and the remaining known differences are in [`docs/mars-differential.md`](docs/mars-differential.md). It needs Java and the jar (not committed) and is not part of `npm test` or CI.
+### Haunted Cache
+Turn on **Simulate a data cache**: direct-mapped, 2-way or 4-way, 64 to 4096 bytes, blocks of 4 to 64 bytes, write-back (write-allocate) or write-through (no write-allocate), LRU. Every miss is a ghost with its reason: compulsory (first use of the block), capacity (a fully associative cache of the same size would also miss) or conflict. The panel shows hits, misses, hit rate, writes to memory and AMAT = hit time + miss rate x miss penalty (both configurable), and the sets and ways at the viewed cycle. The cache is an overlay: it never changes results or the pipeline's cycle counts. Two **cache challenges** (walk a matrix in memory order; stop a copy from fighting over sets) count misses with their own cache.
+### Branch prediction
+**Branch predictor**: none (predict not taken, the default), 1-bit, or 2-bit saturating counters, with 1 to 1024 table entries indexed by `(PC >> 2) mod size`. Only a wrong guess flushes; it is a **MISPREDICT** ghost with its own shape and a sentence naming the branch, the predictor and the table entry. Jumps always flush. The predictor table panel shows each used entry's state, next prediction, branch lines and wrong guesses, at the viewed cycle.
+### Teacher mode
+```sh
+node bin/haunted-pipeline.mjs grade docs/examples/sum-pack docs/examples/submissions --md
+```
+A pack is a folder with `assignment.json` (title, cases with input lines and expected output, optional cycle limits and pipeline settings). Every `.s`/`.asm` file is graded against every case, with a reason for each failure (assembly error with line and column, runtime error, missing input, first differing output line, cycles over the limit) and a score. Text, JSON or Markdown report; exit code 0 when everything passes, 1 when something fails, 2 for a bad pack. See [`docs/teacher-mode.md`](docs/teacher-mode.md) and the GitHub Actions template [`docs/autograde-workflow.yml`](docs/autograde-workflow.yml).
+### Demo and recording
+The tour has 11 stops, now including time travel, branch prediction, floating point and the cache. Open the page with **`?record=1`** for screen recording: a fixed 1280 x 720 layout, 20 px text, and no file buttons, share link, examples list, shortcut list, challenges or footer.
 ## Limitations
-- No floating point (`$f` registers, `l.d`, `add.d`, syscalls 3 and 7).
-- `mult`, `div`, `mul`, `mfhi` and `mflo` take 1 cycle in EX, a simplification. Real hardware takes longer.
-- No delayed branches (the MARS default). Branches are predicted not-taken.
+- `mult`, `div`, `mul`, `mfhi`, `mflo` and all floating-point operations take 1 cycle in EX, a simplification. Real hardware takes longer.
+- The cache is an overlay: misses are counted and explained, and AMAT is reported, but they add no cycles to the pipeline timeline.
+- A branch predictor assumes the target address is always ready, so a correctly predicted taken branch costs nothing.
+- Time travel shows memory and console effects when an instruction reaches WB.
+- MARS behaviours copied on purpose: `bgt rs, 2147483647` always branches and `ble rs, 2147483647` never does; `ble rs, i` with a 16-bit `i` overflows when `rs` is -2^31; an infinite `add.s` result is an overflow error; `cvt.w` truncates. See [`docs/mars-differential.md`](docs/mars-differential.md).
+- Not supported: address expressions such as `label+4`, `la rd, 100($t2)`, the kernel segment, exceptions other than the runtime errors listed, more FP than the list above.
 - The coach has no memory alias analysis, so it never moves a store past a load or store.
 - A run stops after 100,000 instructions, and the editor is limited to 200 KB.
-- The Chinese text was not reviewed by a native reader, and error messages from the assembler and the simulator are English only.
-- The accessibility checks are automated (axe, keyboard and structure tests). A manual pass with a screen reader has not been done.
+- The Chinese text was not reviewed by a native reader. Error messages from the assembler and the simulator, the CLI, the MCP server and teacher-mode reports are English only.
+- The accessibility checks are automated (axe, keyboard and structure tests). A manual pass with a screen reader has not been done. axe cannot scan a 200-row timeline page with about 220 cycle columns in headless Chromium (it runs out of memory), so that one view is not scanned.
 ## Supported MIPS subset
 
 The source of truth is [`.kiro/steering/mips-subset.md`](.kiro/steering/mips-subset.md). It covers the programs an intro course assigns (summation loops, string reverse, Fibonacci arrays, bubble sort, recursive factorial, quicksort) without edits.
 
-- **Sections and directives:** `.data`, `.text`, `.word`, `.byte`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored). Execution starts at `main:` if it exists, otherwise at the first instruction.
+- **Sections and directives:** `.data`, `.text`, `.word`, `.half`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored), `.eqv`. Execution starts at `main:` if it exists, otherwise at the first instruction.
 - **Registers:** by name (`$t0`) or number (`$8`).
 - **Addressing:** `offset($reg)`, `label($reg)` and bare `label` for loads and stores.
-- **Real instructions:** `add addu sub subu and or xor nor slt sltu sll srl sra jr mult multu div divu mfhi mflo mul addi addiu andi ori xori slti sltiu lui lw sw lb lbu sb beq bne blez bgtz bltz bgez j jal syscall`.
-- **Pseudo-instructions:** `li la move b blt bgt ble bge beqz bnez nop`, plus 3-operand `div rd, rs, rt` and `rem rd, rs, rt`. `blt/bgt/ble/bge` also accept an immediate second operand. Expansions use `$at` exactly as MARS does, and the timeline shows the expanded instructions, marked "(from …)".
-- **Syscalls:** `$v0` = 1 (print int), 4 (print string), 5 (read int), 10 (exit), 11 (print char).
-- **Semantics:** `add`, `sub` and `addi` raise an overflow error, and the `u` forms wrap. Divide by zero is a runtime error that names the line. Memory is little-endian, as in MARS. There are no delayed branches. The memory map is the MARS default: text at `0x00400000`, data at `0x10010000`, `$sp` at `0x7fffeffc`.
+- **Real instructions:** `add addu sub subu and or xor nor slt sltu sll srl sra jr mult multu div divu mfhi mflo mul addi addiu andi ori xori slti sltiu lui lw sw lb lbu sb beq bne blez bgtz bltz bgez j jal syscall break`, and the floating-point instructions listed under "New in v4".
+- **Pseudo-instructions:** `li la move b blt bgt ble bge beqz bnez nop l.s s.s l.d s.d`, plus 3-operand `div rd, rs, rt` and `rem rd, rs, rt`, and `div/rem/mul rd, rs, imm`. `blt/bgt/ble/bge` also accept an immediate second operand. Expansions are MARS 4.5's, and the timeline shows the expanded instructions, marked "(from …)".
+- **Syscalls:** `$v0` = 1 (print int), 2 (print float), 3 (print double), 4 (print string), 5 (read int), 6 (read float), 7 (read double), 8 (read string), 9 (sbrk), 10 (exit), 11 (print char), 12 (read char), 17 (exit with code).
+- **Semantics:** `add`, `sub` and `addi` raise an overflow error, and the `u` forms wrap. A 3-operand `div`/`rem` by zero stops at MARS's `break`, a runtime error that names the line; a real `div` by zero leaves HI and LO unchanged, as in MARS. Memory is little-endian, as in MARS. Delayed branching is off by default and is a setting. The memory map is the MARS default: text at `0x00400000`, data at `0x10010000`, `$sp` at `0x7fffeffc`.
 - **Limits:** a run stops after 100,000 instructions ("step limit reached"). Run executes in chunks so the page stays responsive. Source is limited to 200 KB.
-- **Out of scope:** floating point and any instruction or syscall not listed above. A line that uses `$f` registers or an FP mnemonic (`l.d`, `add.d`, ...) is reported as "Floating point is not supported in this simulator".
+- **Out of scope:** any instruction, directive or syscall not listed above.
 
 Assembly errors report the line, the column and a short message. The assembler never crashes on bad input.
 
@@ -115,9 +139,11 @@ This is the classic textbook 5-stage pipeline: IF, ID, EX, MEM, WB.
 - **Load-use:** 1 stall even with forwarding. A store that needs a just-loaded value also waits 1 cycle, because store data is read in EX.
 - **Without forwarding,** a dependent instruction waits until the producer reaches WB, which costs up to 2 stalls.
 - **Branches** (`beq bne blez bgtz bltz bgez` and the pseudo-branches) and **`jr`** read their registers and resolve in ID, predict not-taken, and flush 1 instruction when taken. With forwarding, they wait 1 cycle after an ALU result and 2 after a load.
-- **`j`, `jal`, `jr`** flush 1 instruction.
+- **`j`, `jal`, `jr`** flush 1 instruction (3 when the setting below decides them in MEM). With **delayed branching** on, every taken branch or jump flushes one instruction fewer.
+- **Branch predictor** (setting): with 1-bit or 2-bit counters, only a mispredicted conditional branch flushes.
+- **Floating point:** single-cycle in EX; FP loads follow the load-use rule; `c.xx` writes the condition flag and `bc1t`/`bc1f` read it in ID like a branch.
 - **Branch decided in** (setting): ID is the default above. MEM flushes 3 instructions on a taken branch or jump, and branches read their registers in EX like an ALU instruction, so there are no branch-data stalls beyond the normal EX forwarding rules.
-- **`syscall`** reads `$v0` (and `$a0` for services 1, 4 and 11) in EX, like an ALU instruction.
+- **`syscall`** reads `$v0` (and the argument registers of its service, such as `$a0` for 1, 4 and 11, or `$f12` for 2 and 3) in EX, like an ALU instruction.
 - **`mult`, `div`, `mul`, `mfhi`, `mflo`** take 1 cycle in EX in this model. That is a simplification. HI and LO are tracked as registers for hazards.
 
 Total cycles = instructions + 4 + stall cycles + flush cycles. Forwarding changes only timing. Final registers, memory and output are identical with forwarding on, with forwarding off, and in the functional simulator alone, and property-based tests check this.
@@ -137,6 +163,9 @@ npm run dev       # starts the Vite dev server
 npm test          # all unit and property-based tests, headless (Vitest + fast-check)
 npm run build     # type-check, then build static files into dist/
 npm run preview   # serve the built dist/ locally
+npm run e2e       # Playwright + axe end-to-end tests (Chromium), not part of npm test
+npm run mars-diff # differential test against MARS 4.5 (needs Java and tools/mars/Mars4_5.jar)
+npm run mutate    # Stryker mutation testing of src/core (slow; reports in reports/mutation/)
 ```
 
 The tests include property-based tests over randomly generated MIPS programs, a scan of the built site for network calls, and a structural accessibility audit.
@@ -152,7 +181,10 @@ The tests include property-based tests over randomly generated MIPS programs, a 
 ```
 src/core/assembler/   lexer, parser, directives, pseudo-instruction expansion, label resolution
 src/core/cpu/         functional simulator: registers, memory, ALU, syscalls, Machine
-src/core/pipeline/    5-stage timing model and hazard records (sees only the trace)
+src/core/pipeline/    5-stage timing model, hazard records, branch predictor (sees only the trace)
+src/core/cache/       data cache model (overlay on the trace's memory accesses)
+src/core/timetravel/  checkpoints and replay for time travel
+src/teacher/          assignment packs, grading and reports
 src/ui/               editor, controls, panels, timeline, ghosts (plain DOM)
 src/examples/         built-in example programs
 src/cli/              report used by the CLI and the MCP server
@@ -165,13 +197,13 @@ tests/e2e/            Playwright tests
 tests/                unit and property-based tests, mirroring src/
 ```
 
-## Kiro artifacts
-
-- Steering: [`.kiro/steering/`](.kiro/steering/). `mips-subset.md` is the source of truth for the ISA and pipeline rules, and `accessibility.md` holds the WCAG rules.
-- Specs: [`.kiro/specs/haunted-pipeline-mvp/`](.kiro/specs/haunted-pipeline-mvp/) [`haunted-pipeline-v2`](.kiro/specs/haunted-pipeline-v2/) and [`haunted-pipeline-v3`](.kiro/specs/haunted-pipeline-v3/) (requirements, design, tasks).
-- Acceptance record: [`docs/acceptance.md`](docs/acceptance.md).
-- Hooks: [`.kiro/hooks/`](.kiro/hooks/) run `npm test` when files under `src/` or `tests/` are saved, run `npm run e2e` when a file under `tests/e2e/` is saved, and update this README when steering or specs change.
-
+## How Kiro was used
+- **Specs.** Every version was built from a spec in [`.kiro/specs/`](.kiro/specs/): requirements, a design with numbered correctness properties, and a task list where each top-level task is one commit. v4 ([`haunted-pipeline-v4`](.kiro/specs/haunted-pipeline-v4/)) has 9 requirements in EARS form, 32 properties (V4-1 to V4-32) and 16 tasks. Each property-based test names its property.
+- **Steering.** [`.kiro/steering/`](.kiro/steering/) holds five always-included files. `mips-subset.md` is the source of truth for the ISA and pipeline rules; it was updated first for every new instruction, and twice more when the MARS differential test and a property test showed it was wrong (pseudo-instruction expansions, `.align 0`). `accessibility.md` holds the WCAG rules.
+- **Hooks.** [`.kiro/hooks/`](.kiro/hooks/) run `npm test` when files under `src/` or `tests/` are saved, run `npm run e2e` when a file under `tests/e2e/` is saved, and ask for a README update when steering or specs change.
+- **Custom agent.** [`.kiro/agents/pipeline-reviewer.md`](.kiro/agents/pipeline-reviewer.md) is a read-only reviewer that checks hazard explanations, timing, predictor and cache rules against `mips-subset.md`. It reviewed all of v4 and found a real cache bug (write-through misses called compulsory), now fixed and guarded by a property test. Its findings are in [`docs/acceptance.md`](docs/acceptance.md).
+- **MCP.** The project ships its own MCP server (above), so a Kiro agent can assemble and run MIPS with the same engine.
+- **Acceptance record:** [`docs/acceptance.md`](docs/acceptance.md) has one entry per checkpoint, with test counts, axe results and gaps.
 ## License
 
 MIT, see [`LICENSE`](LICENSE).

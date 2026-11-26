@@ -950,3 +950,14 @@ body.tour-open {
 .cache-sets { max-height: 18rem; }
 .cache-sets td { white-space: nowrap; }
 .cache-misses li span:last-child { overflow-wrap: anywhere; }
+
+/* ---- v4 R9.2: recording mode (?record=1) for the demo video ----
+   A fixed 1280 x 720 canvas, 20 px body text, and only the panels the video shows. The page scrolls inside
+   the canvas (the tour scrolls panels into view). Hidden: file buttons, share link, examples picker,
+   shortcut list, exorcism challenges and the footer. Contrast tokens are unchanged. */
+html.record, html.record body { width: 1280px; height: 720px; overflow: hidden; }
+html.record body { font-size: 20px; overflow-y: auto; }
+html.record #files-mount, html.record #share-mount, html.record #examples-mount, html.record .shortcuts,
+html.record .panel-challenges, html.record .site-footer, html.record .haunt-art { display: none; }
+html.record .layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+html.record .tagline { font-size: 1.1rem; }

@@ -11,7 +11,9 @@ import { ghostSprite } from './ghosts';
 import { byId, h } from './dom';
 import { DEFAULT_EXAMPLE_ID, EXAMPLES, findExample } from '../examples';
 import { CHALLENGES } from '../examples/challenges';
+import { findCacheChallenge } from '../examples/cacheChallenges';
 import { registerServiceWorker } from './pwa';
+import { parseRecordMode } from './record';
 import type { CacheConfig } from '../core/cache';
 import type { PredictorConfig } from '../core/pipeline';
 import { createFileControls } from './fileButtons';
@@ -21,6 +23,8 @@ import { applyStatic, createLanguageSwitch } from './i18n/apply';
 const storage = browserStorage();
 setLang(loadLang(storage));
 applyTokens(document.documentElement);
+// v4 R9.2: ?record=1 fixes the layout to 1280 x 720 for screen recording.
+if (parseRecordMode(window.location.search)) document.documentElement.classList.add('record');
 registerServiceWorker();
 byId('brand-ghost').append(ghostSprite('decorative'));
 const hintFor = (id: string): string => t('hint.example', { title: t(`example.${id}.title`) });
@@ -75,16 +79,17 @@ function build(source: string, hint: string | null, carry: { forwarding: boolean
   // v3 R1: guided tour. The host puts the user's program and forwarding setting back when it ends.
   const tourButton = h('button', { type: 'button', id: 'tour-button', class: 'tour-button', 'aria-controls': 'tour-card', 'aria-expanded': 'false' }, t('tour.button'));
   byId('tour-mount').append(tourButton);
-  let saved: { source: string; forwarding: boolean } | null = null;
+  let saved: { source: string; forwarding: boolean; predictor: PredictorConfig; cacheOn: boolean; cacheConfig: CacheConfig; cycle: number | null } | null = null;
   const tourHost: TourHost = {
     begin: () => {
       const s = a.store.get();
-      saved = { source: s.source, forwarding: s.forwarding };
+      saved = { source: s.source, forwarding: s.forwarding, predictor: s.predictor, cacheOn: s.cacheOn, cacheConfig: s.cacheConfig, cycle: s.cycle };
     },
     restore: () => {
       if (saved === null) return;
       a.setForwarding(saved.forwarding);
       if (a.store.get().source !== saved.source) a.loadSource(saved.source);
+      a.store.set({ predictor: saved.predictor, cacheOn: saved.cacheOn, cacheConfig: saved.cacheConfig, cycle: saved.cycle });
       saved = null;
     },
     announce: (m) => a.announce(m),
@@ -116,6 +121,28 @@ function build(source: string, hint: string | null, carry: { forwarding: boolean
         case 'challenge':
           document.querySelector<HTMLButtonElement>('#challenges-mount .challenge-list button')?.click();
           break;
+        case 'time-travel': {
+          // A cycle in the middle of the run, so the panels show an earlier moment.
+          const total = Number(document.querySelector<HTMLInputElement>('#tt-slider')?.max ?? '0');
+          a.store.set({ cycle: Math.floor(total / 2) });
+          break;
+        }
+        case 'predictor':
+          a.store.set({ cycle: null, predictor: { kind: '2bit', entries: 16 } });
+          break;
+        case 'fp-example':
+          example('fp-average');
+          await a.runToEnd();
+          break;
+        case 'cache-level': {
+          const level = findCacheChallenge('cache-2-copy');
+          if (level !== undefined) {
+            a.loadSource(level.source, t('hint.level', { title: t(`cc.${level.id}.title`), goal: t(`cc.${level.id}.goal`) }));
+            a.store.set({ cacheOn: true, cacheConfig: level.cache });
+            await a.runToEnd();
+          }
+          break;
+        }
         case 'none':
           break;
       }

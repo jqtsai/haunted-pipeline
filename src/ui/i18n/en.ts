@@ -426,5 +426,15 @@ export const en = {
   'pred.state.wt': 'weakly taken (2)',
   'pred.state.st': 'strongly taken (3)',
   'status.predictor': 'Branch predictor: {predictor}, {entries} entries. {summary}',
+  'example.fp-average.title': 'Average of doubles (floating point)',
+  'example.fp-average.desc': 'l.d, add.d, cvt.d.w and div.d; prints with syscall 3.',
+  'tour.timetravel.title': 'Travel back in time',
+  'tour.timetravel.caption': 'Step back a cycle or drag the slider. Registers, memory, console and ghosts all show that moment. Left and Right move one cycle.',
+  'tour.predictor.title': 'Try a branch predictor',
+  'tour.predictor.caption': 'A 2-bit predictor guesses the loop branch. Only wrong guesses flush, and they get their own MISPREDICT ghost.',
+  'tour.fp.title': 'Floating point',
+  'tour.fp.caption': 'l.d, add.d and syscall 3 work as in MARS. The $f registers show hex, float and the even/odd pair as a double.',
+  'tour.cache.title': 'Haunted Cache',
+  'tour.cache.caption': 'Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT.',
 } as const;
 export type MessageKey = keyof typeof en;

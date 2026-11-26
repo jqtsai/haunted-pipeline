@@ -56,7 +56,7 @@ test('Chinese: no serious or critical axe violations (first load, after Run, tou
   await page.locator('#forwarding-switch').click();
   expect(await serious(page)).toEqual([]);
   await page.locator('#tour-button').click();
-  await expect(page.getByRole('dialog')).toContainText('第 1 步，共 7 步');
+  await expect(page.getByRole('dialog')).toContainText('第 1 步，共 11 步');
   expect(await serious(page)).toEqual([]);
   await page.keyboard.press('Escape');
   await page.locator('#challenges-mount .challenge-list button').first().click();
@@ -70,9 +70,9 @@ test('Chinese tour: Next, Back, Esc and focus return', async ({ page }) => {
   await button.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('第 1 步，共 7 步');
+  await expect(dialog).toContainText('第 1 步，共 11 步');
   await page.keyboard.press('Enter');
-  await expect(dialog).toContainText('第 2 步，共 7 步');
+  await expect(dialog).toContainText('第 2 步，共 11 步');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(button).toBeFocused();

@@ -176,3 +176,41 @@ test('branch prediction: 2-bit counters turn flushes into fewer mispredict ghost
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await noHScroll(page)).toBe(true);
 });
+
+test('recording mode: ?record=1 fixes 1280 x 720, 20 px text, hides non-essential UI, and stays accessible', async ({ page }) => {
+  await page.goto('./?record=1');
+  await expect(page.locator('html')).toHaveClass(/record/);
+  const size = await page.evaluate(() => ({ w: document.documentElement.getBoundingClientRect().width, h: document.documentElement.getBoundingClientRect().height, font: getComputedStyle(document.body).fontSize }));
+  expect(size).toEqual({ w: 1280, h: 720, font: '20px' });
+  for (const sel of ['#files-mount', '#share-mount', '#examples-mount', '.shortcuts', '.panel-challenges', '.site-footer']) await expect(page.locator(sel).first()).toBeHidden();
+  await expect(page.getByRole('button', { name: /^Run/ })).toBeVisible();
+  await expect(page.locator('#tour-button')).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  // Without the parameter nothing is hidden.
+  await page.goto('./');
+  await expect(page.locator('html')).not.toHaveClass(/record/);
+  await expect(page.locator('#share-mount')).toBeVisible();
+});
+
+test('tour: the new v4 stops set up time travel, the predictor, floating point and the cache, and put everything back', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#tour-button').click();
+  const dialog = page.getByRole('dialog');
+  const next = page.locator('#tour-next');
+  for (let i = 1; i < 5; i++) await next.click();
+  await expect(dialog).toContainText('Step 5 of 11');
+  await expect(page.locator('.panel-timetravel')).toHaveClass(/tour-highlight/);
+  await expect(page.locator('#tt-position')).toContainText('Viewing cycle');
+  await next.click();
+  await expect(page.locator('#predictor-select')).toHaveValue('2bit');
+  await expect(page.locator('.hazard-list')).toContainText('MISPREDICT');
+  await next.click();
+  await expect(page.locator('#console-output')).toContainText('2.875');
+  await expect(page.locator('.panel-fpregisters')).toHaveClass(/tour-highlight/);
+  await next.click();
+  await expect(page.locator('#cache-mount .ghost-list')).toContainText('Conflict miss');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#tour-button')).toBeFocused();
+  await expect(page.locator('#predictor-select')).toHaveValue('none');
+  await expect(page.getByLabel('Simulate a data cache')).not.toBeChecked();
+});

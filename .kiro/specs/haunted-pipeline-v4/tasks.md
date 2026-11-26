@@ -56,9 +56,9 @@ Conventions for every task:
 - [x] 13. Custom agent and review
   - Read the Powers and custom agents documentation, create `.kiro/agents/pipeline-reviewer.md`, run the review on the v4 changes, save findings and fix real ones.
   - _Requirements: 8_
-- [ ] 14. Demo and video
-  - [ ] 14.1 Tour stops, `?record=1`; **PBT (V4-31, V4-32)**.
-  - [ ] 14.2 README (features, limitations, MARS results, teacher mode, How Kiro was used).
+- [x] 14. Demo and video
+  - [x] 14.1 Tour stops, `?record=1`; **PBT (V4-31, V4-32)**.
+  - [x] 14.2 README (features, limitations, MARS results, teacher mode, How Kiro was used).
   - _Requirements: 9_
 - [ ] 15. Final checkpoint
   - Clean `npm ci`, all checks, final acceptance entry, final report with the `mcp.json` snippet.

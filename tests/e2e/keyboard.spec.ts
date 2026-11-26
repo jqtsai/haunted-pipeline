@@ -36,25 +36,25 @@ test('tour: Next, Back, Esc and focus return', async ({ page }) => {
   await button.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Step 1 of 7');
+  await expect(dialog).toContainText('Step 1 of 11');
   await page.keyboard.press('Enter'); // focus is on Next
-  await expect(dialog).toContainText('Step 2 of 7');
-  await expect(page.locator('#live-status')).toContainText('Step 2 of 7');
+  await expect(dialog).toContainText('Step 2 of 11');
+  await expect(page.locator('#live-status')).toContainText('Step 2 of 11');
   await page.keyboard.press('ArrowRight');
-  await expect(dialog).toContainText('Step 3 of 7');
+  await expect(dialog).toContainText('Step 3 of 11');
   await page.keyboard.press('ArrowLeft');
-  await expect(dialog).toContainText('Step 2 of 7');
+  await expect(dialog).toContainText('Step 2 of 11');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(button).toBeFocused();
   await expect(page.locator('.tour-highlight')).toHaveCount(0);
 });
-test('tour: all 7 steps walk through and the user program comes back', async ({ page }) => {
+test('tour: all 11 steps walk through and the user program comes back', async ({ page }) => {
   await page.goto('./');
   await page.locator('textarea').first().fill('li $v0, 10\nsyscall\n');
   await page.getByRole('button', { name: 'Take the tour' }).click();
-  for (let i = 1; i < 7; i++) await page.locator('#tour-next').click();
-  await expect(page.getByRole('dialog')).toContainText('Step 7 of 7');
+  for (let i = 1; i < 11; i++) await page.locator('#tour-next').click();
+  await expect(page.getByRole('dialog')).toContainText('Step 11 of 11');
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('textarea').first()).toHaveValue('li $v0, 10\nsyscall\n');
 });

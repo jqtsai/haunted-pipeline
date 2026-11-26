@@ -37080,7 +37080,17 @@ var en = {
   "pred.state.wnt": "weakly not taken (1)",
   "pred.state.wt": "weakly taken (2)",
   "pred.state.st": "strongly taken (3)",
-  "status.predictor": "Branch predictor: {predictor}, {entries} entries. {summary}"
+  "status.predictor": "Branch predictor: {predictor}, {entries} entries. {summary}",
+  "example.fp-average.title": "Average of doubles (floating point)",
+  "example.fp-average.desc": "l.d, add.d, cvt.d.w and div.d; prints with syscall 3.",
+  "tour.timetravel.title": "Travel back in time",
+  "tour.timetravel.caption": "Step back a cycle or drag the slider. Registers, memory, console and ghosts all show that moment. Left and Right move one cycle.",
+  "tour.predictor.title": "Try a branch predictor",
+  "tour.predictor.caption": "A 2-bit predictor guesses the loop branch. Only wrong guesses flush, and they get their own MISPREDICT ghost.",
+  "tour.fp.title": "Floating point",
+  "tour.fp.caption": "l.d, add.d and syscall 3 work as in MARS. The $f registers show hex, float and the even/odd pair as a double.",
+  "tour.cache.title": "Haunted Cache",
+  "tour.cache.caption": "Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT."
 };
 
 // src/ui/i18n/zhTW.ts
@@ -37508,7 +37518,17 @@ var zhTW = {
   "pred.state.wnt": "\u50BE\u5411\u4E0D\u8DF3\uFF081\uFF09",
   "pred.state.wt": "\u50BE\u5411\u6703\u8DF3\uFF082\uFF09",
   "pred.state.st": "\u5F37\u70C8\u6703\u8DF3\uFF083\uFF09",
-  "status.predictor": "\u5206\u652F\u9810\u6E2C\u5668\uFF1A{predictor}\uFF0C{entries} \u9805\u3002{summary}"
+  "status.predictor": "\u5206\u652F\u9810\u6E2C\u5668\uFF1A{predictor}\uFF0C{entries} \u9805\u3002{summary}",
+  "example.fp-average.title": "\u96D9\u7CBE\u5EA6\u5E73\u5747\u503C\uFF08\u6D6E\u9EDE\uFF09",
+  "example.fp-average.desc": "l.d\u3001add.d\u3001cvt.d.w \u8207 div.d\uFF1B\u7528 syscall 3 \u5370\u51FA\u3002",
+  "tour.timetravel.title": "\u6642\u5149\u5012\u6D41",
+  "tour.timetravel.caption": "\u5F8C\u9000\u4E00\u500B\u9031\u671F\u6216\u62D6\u52D5\u6ED1\u687F\u3002\u66AB\u5B58\u5668\u3001\u8A18\u61B6\u9AD4\u3001\u4E3B\u63A7\u53F0\u8207\u5E7D\u9748\u90FD\u6703\u986F\u793A\u90A3\u4E00\u523B\u3002\u5DE6\u53F3\u65B9\u5411\u9375\u79FB\u52D5\u4E00\u500B\u9031\u671F\u3002",
+  "tour.predictor.title": "\u8A66\u8A66\u5206\u652F\u9810\u6E2C\u5668",
+  "tour.predictor.caption": "2 \u4F4D\u5143\u9810\u6E2C\u5668\u6703\u731C\u8FF4\u5708\u7684\u5206\u652F\u3002\u53EA\u6709\u731C\u932F\u624D\u6E05\u9664\uFF0C\u800C\u4E14\u6709\u81EA\u5DF1\u7684 MISPREDICT \u5E7D\u9748\u3002",
+  "tour.fp.title": "\u6D6E\u9EDE\u904B\u7B97",
+  "tour.fp.caption": "l.d\u3001add.d \u8207 syscall 3 \u7684\u884C\u70BA\u548C MARS \u76F8\u540C\u3002$f \u66AB\u5B58\u5668\u986F\u793A\u5341\u516D\u9032\u4F4D\u3001\u55AE\u7CBE\u5EA6\uFF0C\u4EE5\u53CA\u5076\uFF0F\u5947\u4E00\u5C0D\u4F5C\u70BA\u96D9\u7CBE\u5EA6\u7684\u503C\u3002",
+  "tour.cache.title": "\u9B27\u9B3C\u5FEB\u53D6",
+  "tour.cache.caption": "\u958B\u555F\u8CC7\u6599\u5FEB\u53D6\uFF1A\u6BCF\u6B21\u5931\u8AA4\u90FD\u662F\u4E00\u500B\u5E7D\u9748\u4E26\u9644\u4E0A\u539F\u56E0\uFF08\u5F37\u5236\u3001\u5BB9\u91CF\u3001\u885D\u7A81\uFF09\uFF0C\u9084\u6709\u547D\u4E2D\u7387\u8207 AMAT\u3002"
 };
 
 // src/ui/i18n/index.ts

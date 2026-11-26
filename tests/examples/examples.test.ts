@@ -16,7 +16,7 @@ const source = (id: string) => findExample(id)!.source;
 
 describe('built-in examples (R12)', () => {
   it('there are three, loop sum is the default, and each assembles and exits', () => {
-    expect(EXAMPLES.map((e) => e.id)).toEqual(['loop-sum', 'array-copy', 'load-use']);
+    expect(EXAMPLES.map((e) => e.id)).toEqual(['loop-sum', 'array-copy', 'load-use', 'fp-average']);
     expect(DEFAULT_EXAMPLE_ID).toBe('loop-sum');
     for (const e of EXAMPLES) {
       expect(runSource(e.source).status, e.id).toBe('exited');
@@ -25,6 +25,8 @@ describe('built-in examples (R12)', () => {
 
   it('loop sum prints 55', () => {
     expect(runSource(source('loop-sum')).consoleText).toBe('55');
+    // (1.5 + 2.25 + 4.0 + 3.75) / 4 = 11.5 / 4 = 2.875, exact in binary.
+    expect(runSource(source('fp-average')).consoleText).toBe('2.875');
   });
 
   it('array copy ends with dst equal to src', () => {
