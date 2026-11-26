@@ -3,7 +3,12 @@
 import type { LanguageDefinition } from './types';
 import { english } from './langs/en';
 import { zhTW } from './langs/zh-TW';
-export const LANGUAGES: readonly LanguageDefinition[] = [english, zhTW];
+import { zhCN } from './langs/zh-CN';
+import { ja } from './langs/ja';
+import { ko } from './langs/ko';
+import { es } from './langs/es';
+import { vi } from './langs/vi';
+export const LANGUAGES: readonly LanguageDefinition[] = [english, zhTW, zhCN, ja, ko, es, vi];
 export type Lang = string;
 export const DEFAULT_LANG: Lang = 'en';
 export const LANGS: readonly Lang[] = LANGUAGES.map((l) => l.code);

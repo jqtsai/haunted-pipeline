@@ -23,6 +23,11 @@ const SCRIPT: Readonly<Record<string, RegExp>> = {
 };
 afterEach(() => { setLang('en'); setMissingKeyHandler(null); });
 describe('language registry', () => {
+  it('ships the seven languages: English, 繁體中文, 简体中文, 日本語, 한국어, Español, Tiếng Việt', () => {
+    expect(LANGUAGES.map((l) => l.code)).toEqual(['en', 'zh-TW', 'zh-CN', 'ja', 'ko', 'es', 'vi']);
+    expect(LANGUAGES.map((l) => l.nativeName)).toEqual(['English', '繁體中文', '简体中文', '日本語', '한국어', 'Español', 'Tiếng Việt']);
+    expect(LANGUAGES.map((l) => l.htmlLang)).toEqual(['en', 'zh-Hant', 'zh-Hans', 'ja', 'ko', 'es', 'vi']);
+  });
   it('lists English first, with unique codes and <html lang> values, each with a native name and matching tags', () => {
     expect(LANGUAGES[0]!.code).toBe('en');
     expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(LANGUAGES.length);
@@ -142,6 +147,27 @@ describe('message catalogues (general)', () => {
     expect(formatNumber(1234567)).toBe('1,234,567');
     expect(formatDecimal(1.5, 2)).toBe('1.50');
     expect(formatPercent(0.875, 1)).toBe('87.5%');
+    setLang('es');
+    expect(formatNumber(1234567)).toBe('1.234.567');
+    expect(formatDecimal(1.5, 2)).toBe('1,50');
+    expect(formatPercent(0.875, 1)).toMatch(/^87,5\s?%$/);
+    setLang('vi');
+    expect(formatNumber(1234567)).toBe('1.234.567');
+    expect(formatDecimal(1.5, 2)).toBe('1,50');
+    setLang('ja');
+    expect(tn('unit.cycle', 1)).toBe('1サイクル');
+    expect(tn('unit.cycle', 1234)).toBe('1,234サイクル');
+  });
+  it('plural forms: English and Spanish have one and other; the others use the same text for both', () => {
+    setLang('es');
+    expect(tn('unit.cycle', 1)).toBe('1 ciclo');
+    expect(tn('unit.cycle', 2)).toBe('2 ciclos');
+    expect(tn('unit.cycle', 0)).toBe('0 ciclos');
+    for (const code of ['zh-TW', 'zh-CN', 'ja', 'ko', 'vi']) {
+      setLang(code);
+      expect(tn('unit.cycle', 1), code).toContain('1');
+      expect(CATALOGS[code]!['unit.cycle.one'], code).toBe(CATALOGS[code]!['unit.cycle.other']);
+    }
   });
   it('MIPS mnemonics, registers and badges stay untranslated in the Chinese text', () => {
     expect(zh['g.the.syscall']).toContain('syscall');

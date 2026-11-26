@@ -45,8 +45,28 @@ Press **Take the tour** in the header. Seven steps highlight one panel each, wit
 - It is a non-modal dialog: the page stays readable behind it. Captions are 18 px or larger so they read at 1280x720.
 - With "reduce motion" set in your system, nothing scrolls smoothly or animates. There is no audio.
 ### Language
-The **Language** selector in the header switches between English (default) and 繁體中文. The choice is stored in your browser (`localStorage`, key `haunted-pipeline.lang`) and sets `<html lang>`. It covers labels, buttons, status messages, ghost sentences, coach hints, challenge text, example titles and the tour. MIPS mnemonics, register names and the RAW, LOAD, BRANCH and FLUSH badges stay as they are.
-Switching keeps your program and the forwarding and branch settings, drops a finished run (press Run again), and closes the tour if it is open. Assembler and runtime error text, the SVG export, the CLI and the MCP server are English only.
+The **Language** selector in the header is a native `select`; each option is written in its own language. The page starts in the language of `?lang=` (for example `?lang=ja`), else your last choice (stored in `localStorage`, key `haunted-pipeline.lang`), else your browser's language, else English. `<html lang>` follows the choice. Numbers, percentages and plural forms use the browser's `Intl` support for the chosen language. A message missing in one language falls back to English (and warns in the development build).
+
+| Language | Code | `<html lang>` | Translation status |
+|---|---|---|---|
+| English | `en` | `en` | source text |
+| 繁體中文 | `zh-TW` | `zh-Hant` | written by the project author in v3; not reviewed by a second native reader |
+| 简体中文 | `zh-CN` | `zh-Hans` | **AI translation, not reviewed by a native speaker** |
+| 日本語 | `ja` | `ja` | **AI translation, not reviewed by a native speaker** |
+| 한국어 | `ko` | `ko` | **AI translation, not reviewed by a native speaker** |
+| Español | `es` | `es` | **AI translation, not reviewed by a native speaker** |
+| Tiếng Việt | `vi` | `vi` | **AI translation, not reviewed by a native speaker** |
+
+The five newest languages were translated by an AI model (Kiro) with a glossary per language in `docs/i18n/`. No native speaker has checked them, so expect wrong word choices. Corrections are welcome: edit the language file and the glossary together.
+
+MIPS mnemonics, register names, code, the RAW, LOAD, BRANCH and FLUSH badges and the stage names IF, ID, EX, MEM and WB are never translated.
+
+**Adding a language** takes one file and one line:
+1. Copy `src/ui/i18n/langs/en.ts` to `src/ui/i18n/langs/<code>.ts`, translate every value (keep the `{placeholders}`, add nothing, remove nothing) and export a `LanguageDefinition` with the code, the `<html lang>` value, the Intl locale, the native name and the browser tags that should select it (see `ja.ts`).
+2. Add one line to `LANGUAGES` in `src/ui/i18n/registry.ts`.
+3. Write `docs/i18n/<code>.md` (copy another glossary; the table is checked against your messages).
+4. Run `npm test`. The property tests fail if a key or a placeholder differs from English.
+
 ### Open and save files
 **Open .s/.asm** picks a file, and you can also drop a file on the editor. Only text files up to 200 KB are accepted (`.s`, `.asm`, `.txt` or no extension). **Download .s** saves the editor text as `program.s`. Files are read in your browser and never uploaded.
 ### Install and use offline
@@ -190,7 +210,7 @@ src/examples/         built-in example programs
 src/cli/              report used by the CLI and the MCP server
 src/mcp/              MCP server source
 src/pwa/              manifest and precache helpers
-src/ui/i18n/          English and Traditional Chinese messages
+src/ui/i18n/          language registry, lookup, detection; langs/ has one file per language
 bin/, mcp/            committed single-file bundles (CLI and MCP server)
 scripts/              tool bundler, service worker template, icon generator
 tests/e2e/            Playwright tests
