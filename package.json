@@ -12,12 +12,15 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "build:tools": "node scripts/build-tools.mjs",
-    "mars-diff": "node scripts/mars-diff.mjs"
+    "mars-diff": "node scripts/mars-diff.mjs",
+    "mutate": "stryker run"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@playwright/test": "^1.65.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
     "fast-check": "^4.11.0",

@@ -47,9 +47,9 @@ Conventions for every task:
   - [x] 10.1 `src/teacher/*`, `grade` subcommand, bundle; **PBT (V4-28 to V4-30)**.
   - [x] 10.2 Example pack, sample submissions, `docs/autograde-workflow.yml`.
   - _Requirements: 6_
-- [ ] 11. Mutation testing
-  - [ ] 11.1 Stryker config, `npm run mutate`, first run.
-  - [ ] 11.2 Kill the surviving mutants that change behaviour; record the score and the fixes.
+- [x] 11. Mutation testing
+  - [x] 11.1 Stryker config, `npm run mutate`, first run.
+  - [x] 11.2 Kill the surviving mutants that change behaviour; record the score and the fixes.
   - _Requirements: 7_
 - [ ] 12. Checkpoint: teacher mode and mutation testing
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.

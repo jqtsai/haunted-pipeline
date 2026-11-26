@@ -75,10 +75,14 @@ describe('V5: applying a suggestion', () => {
   }
   it('keeps the final state and saves at least 1 cycle (load-heavy loops)', () => {
     let suggested = 0;
+    let runs = 0;
     fc.assert(fc.property(arbLoop, (src) => {
+      runs += 1;
       for (const s of PIPELINE_SETTINGS) suggested += check(src, s.mode, s.predictor);
     }), { numRuns: 250 });
-    expect(suggested).toBeGreaterThan(20);
+    // The coach must actually suggest something: more than 20 suggestions per 250 programs (scaled when the
+    // mutation-testing config caps the number of runs).
+    expect(suggested).toBeGreaterThan((20 * runs) / 250);
   });
   it('keeps the final state and saves at least 1 cycle (general programs, branches, calls)', () => {
     fc.assert(fc.property(arbProgram({ maxItems: 60 }), (src) => {

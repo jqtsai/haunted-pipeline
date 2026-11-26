@@ -164,6 +164,34 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
   8. **Design mismatch, fixed.** design.md now quotes the mispredict sentence as implemented.
   9 to 13. **Confirmed correct:** stall and flush counts in every setting (including delayed branching: 0 in ID, 2 in MEM), predictor initial states, transitions and indexing, every MARS pseudo-instruction expansion (one program cross-checked with MARS: 18 words both), 398 message keys with matching placeholders in both languages, and the cache model's LRU, write policies and AMAT.
 - **Not reviewed by the agent:** accessible names in the UI, `ldc1`/`sdc1` alignment errors, teacher mode and the forwarding invariant (all covered by tests).
+### Task 11: mutation testing (Stryker)
+- **Setup:** `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` 10.1.1 (dev dependencies), `stryker.config.json`, `npm run mutate`. Not part of `npm test` or CI. Reports in `reports/mutation/` (gitignored), with an incremental file so an interrupted run resumes.
+- **Adjustments needed to run at all, all recorded in the config comments:**
+  - TypeScript 7 (the native compiler) has no JavaScript API, which Stryker uses to rewrite `tsconfig.json`. `tsconfigFile` points at a file that does not exist, so that step is skipped; Vitest compiles TypeScript itself.
+  - `vitest.stryker.config.ts` leaves out the 9 test files that read source files or committed bundles, or spawn the bundled CLI and MCP server (they cannot see an in-memory mutant).
+  - Every fast-check property runs at most 20 times during mutation testing (`tests/helpers/fast-check-capped.ts`, aliased only in that config). With the full counts the first estimate was over 35 hours. `npm test` keeps the full counts. The coach property that requires "more than 20 suggestions in 250 programs" now scales its threshold with the number of runs, because at 20 runs it could not be met.
+  - 4 workers, not 7: with 7 the machine stopped answering shell commands.
+- **Scope:** all of `src/core` (31 files, 4,715 mutants).
+- **Score before and after the fixes:**
+| Module | Before | After |
+|---|---|---|
+| assembler | 82.99% | 83.14% |
+| cpu | 80.48% | 89.76% |
+| pipeline | 75.94% | 81.14% |
+| cache | 75.49% | 92.61% |
+| timetravel | 66.07% | 85.71% |
+| isa.ts | 68.14% | 89.82% |
+| fpAccess.ts | 37.66% | 98.70% |
+| **all of src/core** | **78.99%** (3,599 killed, 104 timeout, 829 survived, 156 no coverage) | **85.96%** (3,961 killed, 85 timeout, 578 survived, 83 no coverage; 87.50% of covered code) |
+  A few mutants switch between "timeout" and "survived" from run to run (the pipeline and assembler scores moved by 0.1 between two runs with no code change); the totals above are from the last run.
+- **Surviving mutants that were fixed, and the test that now kills them:**
+  - Ops that could be swapped for another op with no test failing (for example `nor` emptied, `sltu` removed, `sub` with the wrong message, `sub.d`, `sqrt.d`, `mov.s`, `neg.d`, `cvt.s.w`, `cvt.w.d` removed, `bc1t`/`bc1f` reading the wrong condition code), `bgtz`/`bgez`/`bc1f` dropped from the ID readers, store and branch kinds, the byte size of `lbu`/`sb`, the exact runtime error messages, `Memory.entries()` order, `pendingInput`, `changedFp`, checkpoint restore of the console, a jump in a delay slot: `tests/core/cpu/semantics-table.test.ts` (one hand-worked value per instruction, 78 checks).
+  - Rounding boundaries of `trunc/round/ceil/floor.w` (`<` vs `<=` at -2^31 and 2^31-1, half to even, NaN and infinity), `compare`, `negBits` of 0: the same file.
+  - The exact-tie branch of the Java number formatter could be disabled with no test failing: `tests/fixtures/java-tostring-ties.txt`, 120 values picked from 200,000 printed by a real JVM because each one is an exact decimal tie (checked: disabling the branch fails the test).
+  - Every entry of the FP operand-width and register-access tables (an entry could be removed or set to a wrong width): `tests/core/fp/fp-access.test.ts`.
+  - Hazard fields `producerPseudo`, `consumerPseudo`, `prediction`; the stalled and flushed flags of the stage view; `cycleOfRetire`; checkpoint eviction when the interval doubles: `tests/core/pipeline/moment-hazards.test.ts`.
+  - Cache: write-back dirty eviction and end-of-run counts (only bounded before), validation boundaries, the shadow cache's capacity (`>` vs `>=`), the tag value, no-write-allocate in `cacheAt`: `tests/core/cache/cache-exact.test.ts`.
+- **Survivors left, by kind (578):** 218 conditional-expression, 91 string-literal, 77 equality-operator and 42 logical-operator mutants make up most of them. By file: `pipeline/coach.ts` 88 (the v2 coach: removing one of its safety checks only makes it suggest fewer moves, and its property V5 checks that every suggestion is correct, not that every possible one is found), `assembler/lexer.ts` 79 and `directives.ts` 64 (error branches whose exact message or column is not asserted, and checks that a later pass repeats), `assembler/pseudo.ts` 64, `cpu/javaFormat.ts` 33 (mostly equivalent: lengths and loops that give the same digits), `cpu/syscalls.ts` 32 and `cache/index.ts` 19 (validation messages, which the UI never shows because it offers only valid choices). Not fixed in this round; the HTML report in `reports/mutation/` lists each one.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2` and `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9). Each task is one commit.

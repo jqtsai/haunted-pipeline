@@ -213,6 +213,23 @@ describe('the owner\'s matrix program (R2.10)', () => {
   });
 });
 
+describe('Java text: exact decimal ties (mutation testing, v4 R7)', () => {
+  it('matches a real JVM on 120 values where the shortest digits end in an exact tie (Java keeps the even digit)', () => {
+    // Picked from 200,000 JVM-printed values as the ones where rounding half away from zero (JS toPrecision)
+    // gives other digits than Java, so every line exercises the tie path of javaFormat.ts.
+    const view = new DataView(new ArrayBuffer(8));
+    const lines = readFileSync('tests/fixtures/java-tostring-ties.txt', 'utf8').trim().split('\n');
+    expect(lines).toHaveLength(120);
+    for (const line of lines) {
+      const [db, ds, fb, fs] = line.split(' ');
+      view.setBigInt64(0, BigInt(db!));
+      expect(javaDoubleToString(view.getFloat64(0)), db).toBe(ds);
+      view.setInt32(0, Number(fb));
+      expect(javaFloatToString(view.getFloat32(0)), fb).toBe(fs);
+    }
+  });
+});
+
 describe('Java text (V4-9 fixture)', () => {
   it('matches Double.toString and Float.toString on 400 values printed by a real JVM', () => {
     const view = new DataView(new ArrayBuffer(8));
