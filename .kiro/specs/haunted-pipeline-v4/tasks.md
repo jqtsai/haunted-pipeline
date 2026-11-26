@@ -51,7 +51,7 @@ Conventions for every task:
   - [x] 11.1 Stryker config, `npm run mutate`, first run.
   - [x] 11.2 Kill the surviving mutants that change behaviour; record the score and the fixes.
   - _Requirements: 7_
-- [ ] 12. Checkpoint: teacher mode and mutation testing
+- [x] 12. Checkpoint: teacher mode and mutation testing
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.
 - [x] 13. Custom agent and review
   - Read the Powers and custom agents documentation, create `.kiro/agents/pipeline-reviewer.md`, run the review on the v4 changes, save findings and fix real ones.
