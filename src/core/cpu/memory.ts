@@ -8,6 +8,7 @@
 // of stores executed (at most the step limit), whatever addresses a program uses.
 
 import { Fault } from './errors';
+import { coded } from '../messages';
 
 const hex = (a: number): string => `0x${(a >>> 0).toString(16).padStart(8, '0')}`;
 
@@ -21,13 +22,13 @@ export class Memory {
   /** Signed 32-bit word, little-endian. */
   readWord(addr: number): number {
     const a = addr >>> 0;
-    if (a % 4 !== 0) throw new Fault('alignment', `Unaligned word access at address ${hex(a)}`);
+    if (a % 4 !== 0) throw new Fault('alignment', coded('rt.alignWord', { addr: hex(a) }));
     return (this.words.get(a) ?? 0) | 0;
   }
 
   writeWord(addr: number, value: number): void {
     const a = addr >>> 0;
-    if (a % 4 !== 0) throw new Fault('alignment', `Unaligned word access at address ${hex(a)}`);
+    if (a % 4 !== 0) throw new Fault('alignment', coded('rt.alignWord', { addr: hex(a) }));
     this.store(a, value >>> 0);
   }
 

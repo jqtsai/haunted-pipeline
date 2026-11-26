@@ -19,6 +19,8 @@ import { execute, type CpuState } from './execute';
 import { Fault, type RuntimeError } from './errors';
 import type { TraceEntry } from './trace';
 import type { Reg } from '../isa';
+import { coded, type Coded } from '../messages';
+const fields = (m: Coded): { message: string; code: Coded['code']; args: Coded['args'] } => ({ message: m.message, code: m.code, args: m.args });
 
 export const DEFAULT_STEP_LIMIT = 100_000;
 
@@ -296,14 +298,12 @@ export class Machine {
     const instr = this.instructionAt(regs.pc);
     if (instr === undefined) {
       const line = this.lastLine ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
-      const message = this.program.text.length === 0
-        ? 'The program has no instructions'
-        : `Execution left the program at address ${hex(regs.pc)} (missing exit syscall?)`;
-      return this.fail({ kind: 'memory', line, message });
+      const m = this.program.text.length === 0 ? coded('rt.noInstructions') : coded('rt.leftProgram', { addr: hex(regs.pc) });
+      return this.fail({ kind: 'memory', line, message: m.message, code: m.code, args: m.args });
     }
     if (this.steps >= this.stepLimit) {
       return this.fail(
-        { kind: 'limit', line: instr.line, message: `Step limit reached (${this.stepLimit.toLocaleString('en-US')} instructions)` },
+        { kind: 'limit', line: instr.line, ...fields(coded('rt.stepLimit', { n: this.stepLimit })) },
         'limit',
       );
     }
@@ -311,7 +311,7 @@ export class Machine {
     const inSlot = this.delayTarget !== null;
     const transfer = (k: string): boolean => k === 'branch' || k === 'jump' || k === 'jr';
     if (inSlot && transfer(kindOf(instr.op))) {
-      return this.fail({ kind: 'delay-slot', line: instr.line, message: 'A branch or jump in a delay slot is not supported (delayed branching is on)' });
+      return this.fail({ kind: 'delay-slot', line: instr.line, ...fields(coded('rt.delaySlot')) });
     }
     const before = regs.values();
     const fpBefore = this.state.fp.values();
@@ -319,7 +319,7 @@ export class Machine {
     try {
       result = execute(instr, this.state, this.steps, { delayed: this.delayedBranching });
     } catch (e) {
-      if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
+      if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message, code: e.code, args: e.args });
       throw e;
     }
     if (result.kind === 'await-input') {

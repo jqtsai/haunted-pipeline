@@ -5,6 +5,7 @@
 //
 // The lexer never throws. Characters it cannot use become `error` tokens; the parser
 // turns the first one on a line into an AsmError.
+import { coded, type Coded } from '../messages';
 
 export type TokenKind =
   | 'ident'     // mnemonics, labels, directive names (with leading '.')
@@ -30,8 +31,10 @@ export interface Token {
   float?: boolean;
   /** Decoded contents for `string` tokens. */
   str?: string;
-  /** Message for `error` tokens. */
+  /** English message for `error` tokens. */
   message?: string;
+  /** The same message with its code and arguments (v5 R3.1). */
+  coded?: Coded;
 }
 
 export function splitLines(source: string): string[] {
@@ -70,7 +73,7 @@ function readQuoted(
   text: string,
   start: number,
   quote: '"' | "'",
-): { ok: true; value: string; end: number } | { ok: false; message: string; end: number } {
+): { ok: true; value: string; end: number } | { ok: false; coded: Coded; end: number } {
   let out = '';
   let i = start;
   while (i < text.length) {
@@ -84,7 +87,7 @@ function readQuoted(
         // Skip to the closing quote so lexing can continue after this literal.
         let j = i + 2;
         while (j < text.length && text[j] !== quote) j += text[j] === '\\' ? 2 : 1;
-        return { ok: false, message: `Unknown escape sequence "\\${next}"`, end: Math.min(j + 1, text.length) };
+        return { ok: false, coded: coded('asm.unknownEscape', { ch: next }), end: Math.min(j + 1, text.length) };
       }
       out += decoded;
       i += 2;
@@ -95,7 +98,7 @@ function readQuoted(
   }
   return {
     ok: false,
-    message: quote === '"' ? 'Unterminated string literal' : 'Unterminated character literal',
+    coded: coded(quote === '"' ? 'asm.unterminatedString' : 'asm.unterminatedChar'),
     end: text.length,
   };
 }
@@ -104,7 +107,7 @@ export function lexLine(text: string, line: number): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   const push = (kind: TokenKind, start: number, end: number, extra: Partial<Token> = {}): void => {
-    tokens.push({ kind, text: text.slice(start, end), line, column: start + 1, ...extra });
+    tokens.push({ kind, text: text.slice(start, end), line, column: start + 1, ...extra, ...(extra.coded === undefined ? {} : { message: extra.coded.message }) });
   };
 
   while (i < text.length) {
@@ -122,7 +125,7 @@ export function lexLine(text: string, line: number): Token[] {
     if (c === '"') {
       const r = readQuoted(text, i + 1, '"');
       if (r.ok) push('string', i, r.end, { str: r.value });
-      else push('error', i, r.end, { message: r.message });
+      else push('error', i, r.end, { coded: r.coded });
       i = r.end;
       continue;
     }
@@ -132,7 +135,7 @@ export function lexLine(text: string, line: number): Token[] {
       if (r.ok && [...r.value].length === 1) {
         push('number', i, r.end, { value: r.value.codePointAt(0)! });
       } else {
-        push('error', i, r.end, { message: r.ok ? 'Malformed character literal' : r.message });
+        push('error', i, r.end, { coded: r.ok ? coded('asm.malformedChar') : r.coded });
       }
       i = r.end;
       continue;
@@ -159,7 +162,7 @@ export function lexLine(text: string, line: number): Token[] {
       const raw = text.slice(i, j);
       const exact = NUMBER.exec(raw);
       if (exact === null || exact[0].length !== raw.length) {
-        push('error', i, j, { message: `Malformed number "${raw.length > 40 ? raw.slice(0, 40) + '...' : raw}"` });
+        push('error', i, j, { coded: coded('asm.malformedNumber', { text: raw.length > 40 ? raw.slice(0, 40) + '...' : raw }) });
       } else {
         push('number', i, j, { value: parseNumber(raw) });
       }
@@ -179,7 +182,7 @@ export function lexLine(text: string, line: number): Token[] {
     const cp = text.codePointAt(i)!;
     const len = cp > 0xffff ? 2 : 1;
     const shown = cp < 0x20 || cp === 0x7f ? `U+${cp.toString(16).toUpperCase().padStart(4, '0')}` : String.fromCodePoint(cp);
-    push('error', i, i + len, { message: `Unexpected character "${shown}"` });
+    push('error', i, i + len, { coded: coded('asm.unexpectedChar', { ch: shown }) });
     i += len;
   }
   return tokens;

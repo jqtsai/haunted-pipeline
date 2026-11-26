@@ -24,6 +24,7 @@ import { doubleToRawPair, singleToRawBits } from './fpu';
 import { formatDouble, formatFloat, parseJavaNumber } from './javaFormat';
 import type { Memory } from './memory';
 import type { Registers } from './registers';
+import { coded } from '../messages';
 
 /** Print-string stops after this many bytes so a missing NUL cannot flood the console. */
 export const MAX_STRING_BYTES = 64 * 1024;
@@ -90,7 +91,7 @@ function readString(mem: Memory, addr: number): string {
 /** Throws Fault('syscall') for unknown services, before any state changes. */
 export function checkService(service: number): void {
   if (!SERVICES.includes(service)) {
-    throw new Fault('syscall', `Unsupported syscall service ${service} (supported: ${SERVICES.join(', ')})`);
+    throw new Fault('syscall', coded('rt.syscallUnsupported', { service: String(service), list: SERVICES.join(', ') }));
   }
 }
 const shown = (line: string): string => JSON.stringify(line.length > 40 ? `${line.slice(0, 40)}...` : line);
@@ -126,18 +127,18 @@ export function runSyscall(ctx: SyscallContext): SyscallResult {
       return go(bytes.length > 0 ? { addr: buf, size: bytes.length } : null);
     }
     if (service === 12) {
-      if (line.length === 0) throw new Fault('syscall', 'Invalid char input: the line is empty (syscall 12)');
+      if (line.length === 0) throw new Fault('syscall', coded('rt.inputChar'));
       ctx.regs.set(V0, line.charCodeAt(0));
       ctx.input.next += 1;
       return go();
     }
     if (service === 5) {
       const v = parseJavaInt(line);
-      if (v === null) throw new Fault('syscall', `Invalid integer input ${shown(line)} (syscall 5 reads an integer)`);
+      if (v === null) throw new Fault('syscall', coded('rt.inputInt', { shown: shown(line) }));
       ctx.regs.set(V0, v);
     } else {
       const v = parseJavaNumber(line);
-      if (v === null) throw new Fault('syscall', `Invalid ${service === 6 ? 'float' : 'double'} input ${shown(line)} (syscall ${service})`);
+      if (v === null) throw new Fault('syscall', coded(service === 6 ? 'rt.inputFloat' : 'rt.inputDouble', { shown: shown(line) }));
       if (service === 6) ctx.fp.set(0, singleToRawBits(Math.fround(v)));
       else {
         const p = doubleToRawPair(v);
@@ -155,10 +156,10 @@ export function runSyscall(ctx: SyscallContext): SyscallResult {
     case 11: ctx.console.push(String.fromCharCode(a0 & 0xff)); return go();
     case 9: {
       // MARS Memory.allocateBytesFromHeap: the old pointer, then round the new one up to a multiple of 4.
-      if (a0 < 0) throw new Fault('syscall', `sbrk request (${a0}) is a negative heap amount (syscall 9)`);
+      if (a0 < 0) throw new Fault('syscall', coded('rt.sbrkNegative', { n: String(a0) }));
       let next = ctx.heap + a0;
       if (next % 4 !== 0) next += 4 - (next % 4);
-      if (next >= HEAP_LIMIT) throw new Fault('syscall', `sbrk request (${a0}) exceeds the available heap (syscall 9)`);
+      if (next >= HEAP_LIMIT) throw new Fault('syscall', coded('rt.sbrkTooBig', { n: String(a0) }));
       ctx.regs.set(V0, ctx.heap);
       ctx.heap = next;
       return go();

@@ -6,7 +6,7 @@
 
 import { assemble, type AsmError, type Program } from '../core/assembler';
 import { Machine } from '../core/cpu/machine';
-import { formatRuntimeError } from '../core/cpu/errors';
+import { messageText, runtimeErrorText } from './errorText';
 import { createAnnouncer, type Announcer } from './announcer';
 import { createControls, type Controls, type Tone } from './controls';
 import { byId } from './dom';
@@ -184,7 +184,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (!result.ok) {
       store.set({ program: null, machine: null, errors: result.errors, running: false, edited: false, ...fresh });
       const first = result.errors[0]!;
-      announcer.error(t('status.asmFirst', { count: tn('unit.asmError', result.errors.length), line: first.line, column: first.column, message: first.message }));
+      announcer.error(t('status.asmFirst', { count: tn('unit.asmError', result.errors.length), line: first.line, column: first.column, message: messageText(first) }));
       return null;
     }
     const machine = new Machine(result.program, { delayedBranching: store.get().delayed });
@@ -333,7 +333,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
       case 'exited': return { text: t('status.exited', { n }), tone: 'ok' };
       case 'error':
       case 'limit':
-        return { text: t('status.runtimeError', { error: formatRuntimeError(m.error!), n }), tone: 'error' };
+        return { text: t('status.runtimeError', { error: runtimeErrorText(m.error!), n }), tone: 'error' };
     }
   }
 

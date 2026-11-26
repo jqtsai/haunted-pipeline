@@ -23,6 +23,7 @@ import {
   type Op, type Reg, type Shape,
 } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
+import { coded, type Coded } from '../messages';
 import type { Token } from './lexer';
 import type { InstrStatement, Operand } from './parser';
 
@@ -92,25 +93,27 @@ class ExpandError extends Error {
 }
 
 // A function declaration (not an arrow const) so TypeScript narrows types after calls.
-function fail(at: { line: number; column: number }, message: string): never {
+function fail(at: { line: number; column: number }, message: Coded): never {
   throw new ExpandError(asmError(at.line, at.column, message));
 }
 
-const ORDINAL = ['first', 'second', 'third', 'fourth'];
+const ORDINAL = ['@asm.ord.first', '@asm.ord.second', '@asm.ord.third', '@asm.ord.fourth'] as const;
 
 type Want = 'reg' | 'imm' | 'label' | 'mem';
 
-const WANT_TEXT: Record<Want, string> = {
-  reg: 'a register',
-  imm: 'an immediate value',
-  label: 'a label',
-  mem: 'a memory address such as 4($sp) or a label',
+const WANT_TEXT: Record<Want | 'freg', string> = {
+  reg: '@asm.kind.reg',
+  imm: '@asm.kind.imm',
+  label: '@asm.kind.label',
+  mem: '@asm.kind.mem',
+  freg: '@asm.kind.freg',
 };
+const mustBe = (i: number, mnemonic: string, want: Want | 'freg'): Coded => coded('asm.operandMust', { ordinal: ORDINAL[i]!, mnemonic, want: WANT_TEXT[want] });
 
 function checkCount(s: InstrStatement, n: number): void {
   if (s.operands.length !== n) {
     const extra = s.operands[n];
-    fail(extra?.tok ?? s, `${s.mnemonic} expects ${n} operand${n === 1 ? '' : 's'}, found ${s.operands.length}`);
+    fail(extra?.tok ?? s, coded(n === 1 ? 'asm.operandCount.one' : 'asm.operandCount.other', { mnemonic: s.mnemonic, n: String(n), found: String(s.operands.length) }));
   }
 }
 
@@ -120,16 +123,16 @@ function operand(s: InstrStatement, i: number): Operand {
 
 function reg(s: InstrStatement, i: number): Reg {
   const o = operand(s, i);
-  if (o.kind !== 'reg') fail(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.reg}`);
+  if (o.kind !== 'reg') fail(o.tok, mustBe(i, s.mnemonic, 'reg'));
   return o.reg;
 }
 
 /** An FP register operand; a double operand must be even (the pair is $fN, $fN+1). */
 function freg(s: InstrStatement, i: number, width: 's' | 'd' | 'w' | undefined): number {
   const o = operand(s, i);
-  if (o.kind !== 'freg') fail(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be a floating-point register ($f0 to $f31)`);
+  if (o.kind !== 'freg') fail(o.tok, mustBe(i, s.mnemonic, 'freg'));
   if (width === 'd' && o.reg % 2 === 1) {
-    fail(o.tok, `${s.mnemonic} needs an even-numbered register for a double, found ${o.tok.text}`);
+    fail(o.tok, coded('asm.evenRegister', { mnemonic: s.mnemonic, found: o.tok.text }));
   }
   return o.reg;
 }
@@ -137,7 +140,7 @@ function freg(s: InstrStatement, i: number, width: 's' | 'd' | 'w' | undefined):
 function conditionCode(s: InstrStatement, total: number): { cc: number; shift: number } {
   if (s.operands.length === total + 1 && s.operands[0]!.kind === 'imm') {
     const { value, tok } = immediate(s, 0);
-    if (!Number.isInteger(value) || value < 0 || value > 7) fail(tok, `Condition code ${tok.text} must be 0 to 7`);
+    if (!Number.isInteger(value) || value < 0 || value > 7) fail(tok, coded('asm.conditionCode', { text: tok.text }));
     return { cc: value, shift: 1 };
   }
   checkCount(s, total);
@@ -145,13 +148,13 @@ function conditionCode(s: InstrStatement, total: number): { cc: number; shift: n
 }
 function label(s: InstrStatement, i: number): { name: string; tok: Token } {
   const o = operand(s, i);
-  if (o.kind !== 'label') fail(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.label}`);
+  if (o.kind !== 'label') fail(o.tok, mustBe(i, s.mnemonic, 'label'));
   return { name: o.name, tok: o.tok };
 }
 
 function immediate(s: InstrStatement, i: number): { value: number; tok: Token } {
   const o = operand(s, i);
-  if (o.kind !== 'imm') fail(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.imm}`);
+  if (o.kind !== 'imm') fail(o.tok, mustBe(i, s.mnemonic, 'imm'));
   return { value: o.value, tok: o.tok };
 }
 
@@ -160,12 +163,12 @@ function ref(name: string, kind: RefKind, tok: Token): LabelRef {
 }
 
 function checkSigned16(v: number, tok: Token): number {
-  if (!fitsSigned16(v)) fail(tok, `Immediate ${tok.text} does not fit in 16 bits (signed range -32768 to 32767)`);
+  if (!fitsSigned16(v)) fail(tok, coded('asm.imm16s', { text: tok.text }));
   return v;
 }
 
 function checkUnsigned16(v: number, tok: Token): number {
-  if (!fitsUnsigned16(v)) fail(tok, `Immediate ${tok.text} does not fit in 16 bits (unsigned range 0 to 65535)`);
+  if (!fitsUnsigned16(v)) fail(tok, coded('asm.imm16u', { text: tok.text }));
   return v;
 }
 
@@ -185,7 +188,7 @@ function expandReal(s: InstrStatement, op: Op, shape: Shape): InstrTemplate[] {
       const rd = reg(s, 0);
       const rt = reg(s, 1);
       const { value, tok } = immediate(s, 2);
-      if (!Number.isInteger(value) || value < 0 || value > 31) fail(tok, `Shift amount ${tok.text} must be 0 to 31`);
+      if (!Number.isInteger(value) || value < 0 || value > 31) fail(tok, coded('asm.shiftAmount', { text: tok.text }));
       return [{ op, rd, rt, shamt: value, line }];
     }
     case 'rs':
@@ -272,7 +275,7 @@ function expandMemory(s: InstrStatement, op: Op, fromAlias = false): InstrTempla
         // lui $at + addu + the real op. The real lwc1/ldc1 keep the 1-instruction form.
         if (fitsSigned16(v) && !fromAlias) return [{ op, ...dest, rs: o.base, imm: v, ...simple }];
         // MARS: a 16-bit unsigned offset (integer ops only) is ori $at; else lui $at, hi. Then addu $at, $at, base.
-        if (!fits32(v)) fail(o.tok, `Offset ${o.tok.text} does not fit in 32 bits`);
+        if (!fits32(v)) fail(o.tok, coded('asm.offset32', { text: o.tok.text }));
         if (!fp && fitsUnsigned16(v)) {
           return [
             { op: 'ori', rt: AT, rs: ZERO, imm: v, ...pseudo },
@@ -303,7 +306,7 @@ function expandMemory(s: InstrStatement, op: Op, fromAlias = false): InstrTempla
       ];
     case 'imm': {
       // Absolute address.
-      if (!fits32(o.value)) fail(o.tok, `Address ${o.tok.text} does not fit in 32 bits`);
+      if (!fits32(o.value)) fail(o.tok, coded('asm.address32', { text: o.tok.text }));
       if (fitsSigned16(o.value)) return [{ op, ...dest, rs: ZERO, imm: o.value, ...simple }];
       if (!fp && fitsUnsigned16(o.value)) {
         return [
@@ -318,7 +321,7 @@ function expandMemory(s: InstrStatement, op: Op, fromAlias = false): InstrTempla
       ];
     }
     default:
-      return fail(o.tok, `The second operand of ${s.mnemonic} must be ${WANT_TEXT.mem}`);
+      return fail(o.tok, mustBe(1, s.mnemonic, 'mem'));
   }
 }
 
@@ -353,7 +356,7 @@ function expandPseudo(s: InstrStatement, ctx: ExpandContext): InstrTemplate[] {
       checkCount(s, 2);
       const rd = reg(s, 0);
       const { value, tok } = immediate(s, 1);
-      if (!fits32(value)) fail(tok, `Immediate ${tok.text} does not fit in 32 bits`);
+      if (!fits32(value)) fail(tok, coded('asm.imm32', { text: tok.text }));
       return loadImmediate(rd, value, line, s.text);
     }
     case 'la': {
@@ -397,10 +400,10 @@ function expandPseudo(s: InstrStatement, ctx: ExpandContext): InstrTemplate[] {
         ];
       }
       if (second.kind !== 'imm') {
-        return fail(second.tok, `The second operand of ${s.mnemonic} must be a register or an immediate value`);
+        return fail(second.tok, coded('asm.regOrImm', { mnemonic: s.mnemonic }));
       }
       const v = second.value;
-      if (!fits32(v)) fail(second.tok, `Immediate ${second.tok.text} does not fit in 32 bits`);
+      if (!fits32(v)) fail(second.tok, coded('asm.imm32', { text: second.tok.text }));
       if (fitsSigned16(v)) {
         switch (s.mnemonic) {
           case 'blt': return [{ op: 'slti', rt: AT, rs, imm: v, ...p }, br('bne')];
@@ -433,7 +436,7 @@ function expandPseudo(s: InstrStatement, ctx: ExpandContext): InstrTemplate[] {
       const move: Op = s.mnemonic === 'rem' ? 'mfhi' : 'mflo';
       if (third.kind === 'imm') {
         const v = third.value;
-        if (!fits32(v)) fail(third.tok, `Immediate ${third.tok.text} does not fit in 32 bits`);
+        if (!fits32(v)) fail(third.tok, coded('asm.imm32', { text: third.tok.text }));
         const load: InstrTemplate[] = fitsSigned16(v)
           ? [{ op: 'addi', rt: AT, rs: ZERO, imm: v, ...p }]
           : [{ op: 'lui', rt: AT, imm: splitUnsigned(v).hi, ...p }, { op: 'ori', rt: AT, rs: AT, imm: splitUnsigned(v).lo, ...p }];
@@ -452,7 +455,7 @@ function expandPseudo(s: InstrStatement, ctx: ExpandContext): InstrTemplate[] {
       ];
     }
     default:
-      return fail(s, `Unknown instruction ${quote(s.mnemonic)}`);
+      return fail(s, coded('asm.unknownInstruction', { name: quote(s.mnemonic) }));
   }
 }
 
@@ -469,6 +472,6 @@ export function expand(s: InstrStatement, ctx: ExpandContext = { delayedBranchin
     return { ok: true, templates: expandPseudo(s, ctx) };
   } catch (e) {
     if (e instanceof ExpandError) return { ok: false, error: e.error };
-    return { ok: false, error: asmError(s.line, s.column, 'Internal assembler error') };
+    return { ok: false, error: asmError(s.line, s.column, coded('asm.internal')) };
   }
 }

@@ -9,6 +9,7 @@
 
 import { fitsSigned16, type Instr } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
+import { coded } from '../messages';
 import type { LabelDef, TextItem, WordFixup } from './directives';
 import { expand, splitSigned, splitUnsigned, type InstrTemplate, type LabelRef } from './pseudo';
 
@@ -45,7 +46,7 @@ export function resolve(input: ResolveInput): ResolveResult {
   for (const d of input.labelDefs) {
     const first = firstDef.get(d.name);
     if (first === undefined) firstDef.set(d.name, d);
-    else errors.push(asmError(d.line, d.column, `Duplicate label ${quote(d.name)} (first defined on line ${first.line})`));
+    else errors.push(asmError(d.line, d.column, coded('asm.duplicateLabel', { name: quote(d.name), first: String(first.line) })));
   }
 
   // Expand and assign addresses; text labels point at the next instruction.
@@ -84,7 +85,7 @@ export function resolve(input: ResolveInput): ResolveResult {
     const key = `${r.line}:${r.column}`;
     if (addr === undefined && !reported.has(key)) {
       reported.add(key);
-      errors.push(asmError(r.line, r.column, `Undefined label ${quote(r.name)}`));
+      errors.push(asmError(r.line, r.column, coded('asm.undefinedLabel', { name: quote(r.name) })));
     }
     return addr;
   };
@@ -112,9 +113,9 @@ export function resolve(input: ResolveInput): ResolveResult {
             const delta = addr - (at + 4);
             const offset = delta / 4;
             if (delta % 4 !== 0) {
-              errors.push(asmError(r.line, r.column, `Branch target ${quote(r.name)} is not word-aligned`));
+              errors.push(asmError(r.line, r.column, coded('asm.branchAlign', { name: quote(r.name) })));
             } else if (!fitsSigned16(offset)) {
-              errors.push(asmError(r.line, r.column, `Branch target ${quote(r.name)} is too far away (${offset} instructions)`));
+              errors.push(asmError(r.line, r.column, coded('asm.branchFar', { name: quote(r.name), offset: String(offset) })));
             } else {
               instr.imm = offset;
             }
@@ -122,9 +123,9 @@ export function resolve(input: ResolveInput): ResolveResult {
           }
           case 'jump':
             if (addr % 4 !== 0) {
-              errors.push(asmError(r.line, r.column, `Jump target ${quote(r.name)} is not word-aligned`));
+              errors.push(asmError(r.line, r.column, coded('asm.jumpAlign', { name: quote(r.name) })));
             } else if (((at + 4) & 0xf0000000) !== (addr & 0xf0000000)) {
-              errors.push(asmError(r.line, r.column, `Jump target ${quote(r.name)} is outside the 256 MB region of the jump`));
+              errors.push(asmError(r.line, r.column, coded('asm.jumpRegion', { name: quote(r.name) })));
             } else {
               instr.target = addr;
             }
@@ -149,7 +150,7 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   for (const f of input.wordFixups) {
     const addr = labels.get(f.name);
-    if (addr === undefined) errors.push(asmError(f.line, f.column, `Undefined label ${quote(f.name)}`));
+    if (addr === undefined) errors.push(asmError(f.line, f.column, coded('asm.undefinedLabel', { name: quote(f.name) })));
     else writeWordLE(input.dataBytes, f.offset, addr);
   }
 

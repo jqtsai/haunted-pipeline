@@ -55,7 +55,7 @@ li $v0, 4\nsyscall${EXIT}`);
   it('other services stop with an unsupported-syscall error naming the line', () => {
     for (const service of [0, 13, 99, -1]) {
       const m = runSource(`li $t0, 5\nli $v0, ${service}\nsyscall${EXIT}`);
-      expect(m.error).toEqual({
+      expect(m.error).toMatchObject({
         kind: 'syscall',
         line: 3,
         message: `Unsupported syscall service ${service} (supported: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17)`,

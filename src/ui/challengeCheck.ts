@@ -2,7 +2,7 @@
 // with the pipeline model. Level results always use forwarding ON and branches decided in ID,
 // whatever the toolbar says, so a pass means the same thing everywhere.
 import { assemble } from '../core/assembler';
-import { formatRuntimeError } from '../core/cpu/errors';
+import { messageText, runtimeErrorText } from './errorText';
 import { Machine } from '../core/cpu/machine';
 import { t } from './i18n';
 import { simulatePipeline, type PipelineConfig } from '../core/pipeline';
@@ -25,13 +25,13 @@ export function evaluateChallenge(level: Pick<Challenge, 'expectedOutput' | 'tar
   const asm = assemble(source);
   if (!asm.ok) {
     const e = asm.errors[0]!;
-    return { status: 'asm-error', cycles: null, output: '', message: t('ch.asmError', { line: e.line, column: e.column, message: e.message }) };
+    return { status: 'asm-error', cycles: null, output: '', message: t('ch.asmError', { line: e.line, column: e.column, message: messageText(e) }) };
   }
   const m = new Machine(asm.program);
   m.run();
   const output = m.consoleText;
   if (m.status !== 'exited') {
-    const why = m.error === null ? t('ch.stopped', { status: m.status }) : formatRuntimeError(m.error);
+    const why = m.error === null ? t('ch.stopped', { status: m.status }) : runtimeErrorText(m.error);
     return { status: 'run-error', cycles: null, output, message: t('ch.runError', { why }) };
   }
   const cycles = simulatePipeline(m.trace, CHALLENGE_CONFIG).totalCycles;

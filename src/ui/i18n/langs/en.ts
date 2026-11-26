@@ -3,7 +3,10 @@
 // registered language has the same keys and placeholders.
 // MIPS mnemonics, register names, hazard badges (RAW, LOAD, BRANCH, FLUSH) and stage names are not translated.
 import type { LanguageDefinition } from '../types';
+import { CORE_MESSAGES } from '../../../core/messages';
 export const enMessages = {
+  // ---- assembler and runtime errors (v5 R3.1): the templates live in src/core/messages.ts ----
+  ...CORE_MESSAGES,
   // ---- page (static HTML, filled by applyStatic) ----
   'doc.title': 'Haunted Pipeline: a MIPS pipeline simulator',
   'skip.editor': 'Skip to the program editor',
@@ -438,6 +441,40 @@ export const enMessages = {
   'tour.fp.caption': 'l.d, add.d and syscall 3 work as in MARS. The $f registers show hex, float and the even/odd pair as a double.',
   'tour.cache.title': 'Haunted Cache',
   'tour.cache.caption': 'Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT.',
+  // ---- v5: teacher report and CLI text ----
+  'grade.settings': 'Settings: forwarding {state}, branches decided in {branch}{limit}',
+  'grade.limit': ', cycle limit {n}',
+  'grade.noFiles': 'No .s or .asm files found.',
+  'grade.file': '{file}: {passed}/{total} ({pct})',
+  'grade.summary': '{n} of {total} submissions passed every case.',
+  'grade.mdLine': 'Forwarding {state}, branches decided in {branch}{limit}. Graded by Haunted Pipeline.',
+  'grade.mdSubmission': 'Submission',
+  'grade.mdScore': 'Score',
+  'grade.mdPassed': 'Passed',
+  'grade.mdCase': 'Case',
+  'grade.mdResult': 'Result',
+  'grade.mdCycles': 'Cycles',
+  'grade.mdDetail': 'Detail',
+  'grade.mdPass': 'pass',
+  'grade.mdFail': 'fail',
+  'grade.asmError': 'Assembly error at line {line}, column {column}: {message}{more}',
+  'grade.more': ' (and {n} more)',
+  'grade.needInput': 'The program asked for more input than the case gives.',
+  'grade.stepLimit': 'Step limit reached.',
+  'grade.runtime': 'Runtime error: {message}',
+  'grade.unknown': 'unknown',
+  'grade.wrong': 'Wrong output at line {line}: expected {expected}, got {actual}',
+  'grade.noLine': '(no line)',
+  'grade.over': 'Correct output, but {cycles} cycles is over the limit of {limit}',
+  'grade.ok': 'Correct output, {cycles} cycles',
+  'grade.okLimit': 'Correct output, {cycles} cycles (limit {limit})',
+  'cli.instructions': 'Instructions: {n}',
+  'cli.cycles': 'Cycles (forwarding {state}, branches decided in {branch}{extra}): {n}',
+  'cli.delayed': ', delayed branching',
+  'cli.predictor': ', {kind} predictor x{entries}',
+  'cli.fwdLine': '  forwarding on: {on}, forwarding off: {off}',
+  'cli.stallLine': '  stall cycles: {stall}, flush cycles: {flush}',
+  'cli.ghosts': 'Ghosts: {total} in {groups}',
 } as const;
 export type MessageKey = keyof typeof enMessages;
 /** The English catalogue as a plain record, so it can be indexed with any key. */

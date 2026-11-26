@@ -201,7 +201,7 @@ div $t2, $t0, $t1\nrem $t3, $t0, $t1\nmul $t4, $t0, $t1${EXIT}`);
   it('divide by zero: the pseudo stops at its break on the line and changes nothing; real div and divu do nothing (MARS)', () => {
     for (const code of ['div $t2, $t0, $t1', 'rem $t2, $t0, $t1']) {
       const m = runSource(`li $t0, 9\nli $t2, 77\nli $s0, 3\nmult $s0, $s0\n${code}${EXIT}`);
-      expect(m.error).toEqual({ kind: 'divzero', line: 5, message: `Divide by zero in "${code}"` });
+      expect(m.error).toMatchObject({ kind: 'divzero', line: 5, message: `Divide by zero in "${code}"` });
       expect([m.registers.get(10), m.registers.get(HI), m.registers.get(LO)]).toEqual([77, 0, 9]);
     }
     for (const code of ['div $t0, $t1', 'divu $t0, $t1']) {

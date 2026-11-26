@@ -20,6 +20,7 @@ import { checkService, runSyscall, syscallReads, syscallWrites, type SyscallCont
 import { executeFp } from './fpExecute';
 import { fpAccess } from '../fpAccess';
 import { OPS } from '../isa';
+import { coded } from '../messages';
 
 export type CpuState = SyscallContext;
 
@@ -125,9 +126,9 @@ export function execute(instr: Instr, s: CpuState, seq: number, opts: { delayed?
     case 'break':
       // MARS's div/rem expansion branches over this break unless the divisor is zero.
       if (instr.fromPseudo !== undefined && /^(div|rem)\b/i.test(instr.fromPseudo)) {
-        throw new Fault('divzero', `Divide by zero in "${instr.fromPseudo}"`);
+        throw new Fault('divzero', coded('rt.divzeroIn', { pseudo: String(instr.fromPseudo) }));
       }
-      throw new Fault('break', 'break instruction executed');
+      throw new Fault('break', coded('rt.break'));
     case 'mul': {
       const r = hiLo(alu.mult);
       writes = regList(rd, HI, LO);

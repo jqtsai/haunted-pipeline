@@ -13,6 +13,7 @@ import { parseFpRegister, parseRegister, type Reg } from '../isa';
 import { asmError, quote, type AsmError } from './errors';
 import { lexLine, splitLines, type Token } from './lexer';
 import { EqvTable } from './eqv';
+import { coded, type Coded } from '../messages';
 
 export type MemOffset = { kind: 'imm'; value: number } | { kind: 'label'; name: string } | null;
 
@@ -67,7 +68,7 @@ class LineError extends Error {
   }
 }
 
-function fail(t: Token | undefined, fallbackLine: number, fallbackColumn: number, message: string): never {
+function fail(t: Token | undefined, fallbackLine: number, fallbackColumn: number, message: Coded): never {
   throw new LineError(asmError(t?.line ?? fallbackLine, t?.column ?? fallbackColumn, message));
 }
 
@@ -78,7 +79,7 @@ function endColumn(tokens: readonly Token[]): number {
 
 function parseRegisterToken(t: Token): Reg {
   const r = parseRegister(t.text);
-  if (r === undefined) fail(t, t.line, t.column, `Unknown register ${quote(t.text)}`);
+  if (r === undefined) fail(t, t.line, t.column, coded('asm.unknownRegister', { name: quote(t.text) }));
   return r;
 }
 
@@ -87,12 +88,12 @@ function parseBase(tokens: readonly Token[], i: number, lineNo: number): { base:
   const open = tokens[i]!;
   const regTok = tokens[i + 1];
   if (regTok === undefined || regTok.kind !== 'register') {
-    fail(regTok, lineNo, open.column + 1, `Expected a register after "("`);
+    fail(regTok, lineNo, open.column + 1, coded('asm.expectedRegAfterParen'));
   }
   const base = parseRegisterToken(regTok);
   const close = tokens[i + 2];
   if (close === undefined || close.kind !== 'rparen') {
-    fail(close, lineNo, regTok.column + regTok.text.length, `Expected ")" after ${quote(regTok.text)}`);
+    fail(close, lineNo, regTok.column + regTok.text.length, coded('asm.expectedCloseParen', { name: quote(regTok.text) }));
   }
   return { base, next: i + 3 };
 }
@@ -125,7 +126,7 @@ function parseOperand(tokens: readonly Token[], i: number, lineNo: number): { op
       return { op: { kind: 'mem', base, offset: null, tok: t }, next: after };
     }
     default:
-      return fail(t, lineNo, t.column, `Unexpected ${describe(t)} in operands`);
+      return fail(t, lineNo, t.column, coded('asm.unexpectedInOperands', { what: describe(t) }));
   }
 }
 
@@ -138,7 +139,7 @@ function parseOperands(tokens: readonly Token[], start: number, lineNo: number):
     i = next;
     const sep = tokens[i];
     if (sep?.kind === 'comma') {
-      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, 'Expected an operand after ","');
+      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, coded('asm.expectedOperand'));
       i += 1;
     }
   }
@@ -151,13 +152,13 @@ function parseDirectiveArgs(tokens: readonly Token[], start: number, lineNo: num
   while (i < tokens.length) {
     const t = tokens[i]!;
     if (t.kind !== 'number' && t.kind !== 'string' && t.kind !== 'ident') {
-      fail(t, lineNo, t.column, `Unexpected ${describe(t)} in directive arguments`);
+      fail(t, lineNo, t.column, coded('asm.unexpectedInDirective', { what: describe(t) }));
     }
     args.push(t);
     i += 1;
     const sep = tokens[i];
     if (sep?.kind === 'comma') {
-      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, 'Expected a value after ","');
+      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, coded('asm.expectedValue'));
       i += 1;
     }
   }
@@ -170,20 +171,20 @@ function parseLine(text: string, lineNo: number, out: Statement[]): void {
   // Leading labels: `name:` (possibly several).
   while (tokens[i]?.kind === 'ident' && tokens[i + 1]?.kind === 'colon') {
     const t = tokens[i]!;
-    if (t.text.startsWith('.')) fail(t, lineNo, t.column, `Label names cannot start with "." (${quote(t.text)})`);
+    if (t.text.startsWith('.')) fail(t, lineNo, t.column, coded('asm.labelDot', { name: quote(t.text) }));
     out.push({ kind: 'label', name: t.text, line: lineNo, column: t.column });
     i += 2;
   }
   const bad = tokens.find((t) => t.kind === 'error');
-  if (bad !== undefined) fail(bad, lineNo, bad.column, bad.message ?? 'Invalid token');
+  if (bad !== undefined) fail(bad, lineNo, bad.column, bad.coded ?? coded('asm.invalidToken'));
   const head = tokens[i];
   if (head === undefined) return;
   if (head.kind !== 'ident') {
-    fail(head, lineNo, head.column, `Expected a label, directive or instruction, found ${describe(head)}`);
+    fail(head, lineNo, head.column, coded('asm.expectedStatement', { what: describe(head) }));
   }
   if (tokens[i + 1]?.kind === 'colon') {
     // Only reachable for names that start with '.', handled above; keep a clear message anyway.
-    fail(head, lineNo, head.column, `Invalid label ${quote(head.text)}`);
+    fail(head, lineNo, head.column, coded('asm.invalidLabel', { name: quote(head.text) }));
   }
 
   if (head.text.startsWith('.')) {
@@ -227,7 +228,7 @@ export function parse(source: string): ParseResult {
         // "undefined label" errors.
         statements.push(...lineStatements.filter((s) => s.kind === 'label'));
       } else {
-        errors.push(asmError(lineNo, 1, 'Internal assembler error'));
+        errors.push(asmError(lineNo, 1, coded('asm.internal')));
       }
     }
   });

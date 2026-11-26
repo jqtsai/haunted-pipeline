@@ -10,6 +10,7 @@
 import type { Instr } from '../isa';
 import { layout } from './directives';
 import { asmError, finalizeErrors, type AsmError } from './errors';
+import { coded } from '../messages';
 import { parse } from './parser';
 import { resolve } from './resolve';
 
@@ -72,6 +73,6 @@ export function assemble(source: string, opts: AssembleOptions = {}): AsmResult 
       },
     };
   } catch {
-    return { ok: false, errors: [asmError(1, 1, 'Internal assembler error')] };
+    return { ok: false, errors: [asmError(1, 1, coded('asm.internal'))] };
   }
 }

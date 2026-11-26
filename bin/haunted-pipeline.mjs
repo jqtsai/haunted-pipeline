@@ -5,8 +5,121 @@ import { createRequire as __cr } from 'node:module'; const require = __cr(import
 // src/cli/main.ts
 import { readFileSync as readFileSync2 } from "node:fs";
 
+// src/core/messages.ts
+var CORE_MESSAGES = {
+  // ---- assembler: directives ----
+  "asm.dataTooLarge": "Data segment is larger than {max} bytes",
+  "asm.directiveArgs.one": "{name} expects {want} argument, found {found}",
+  "asm.directiveArgs.other": "{name} expects {want} arguments, found {found}",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "at least {n}",
+  "asm.want.range": "{min} to {max}",
+  "asm.numberValue": "{name} value must be a number, found {found}",
+  "asm.numberSize": ".space size must be a number, found {found}",
+  "asm.numberAmount": ".align amount must be a number, found {found}",
+  "asm.fits32": "Value {text} does not fit in 32 bits",
+  "asm.fits16": "Value {text} does not fit in 16 bits",
+  "asm.fitsByte": "Value {text} does not fit in a byte",
+  "asm.expectsString": "{name} expects a string in double quotes, found {found}",
+  "asm.spaceSize": ".space size must be a non-negative integer, found {text}",
+  "asm.alignAmount": ".align amount must be 0, 1, 2 or 3, found {text}",
+  "asm.unknownDirective": "Unknown directive {name}",
+  "asm.outsideText": "Instruction {name} is outside .text",
+  "asm.dataOnly": "{name} is only allowed in .data",
+  // ---- assembler: .eqv ----
+  "asm.eqvTooFew": "Too few operands for .eqv (write .eqv NAME value)",
+  "asm.eqvMalformed": "Malformed .eqv: {name} is not a name",
+  "asm.eqvSelf": "Cannot substitute {name} for itself in .eqv",
+  "asm.eqvDefined": "{name} is already defined by .eqv",
+  "asm.eqvTooMany": "Too many .eqv substitutions on this line (more than {max})",
+  // ---- assembler: parser and lexer ----
+  "asm.unknownRegister": "Unknown register {name}",
+  "asm.expectedRegAfterParen": 'Expected a register after "("',
+  "asm.expectedCloseParen": 'Expected ")" after {name}',
+  "asm.unexpectedInOperands": "Unexpected {what} in operands",
+  "asm.expectedOperand": 'Expected an operand after ","',
+  "asm.unexpectedInDirective": "Unexpected {what} in directive arguments",
+  "asm.expectedValue": 'Expected a value after ","',
+  "asm.labelDot": 'Label names cannot start with "." ({name})',
+  "asm.invalidToken": "Invalid token",
+  "asm.expectedStatement": "Expected a label, directive or instruction, found {what}",
+  "asm.invalidLabel": "Invalid label {name}",
+  "asm.internal": "Internal assembler error",
+  "asm.unknownEscape": 'Unknown escape sequence "\\{ch}"',
+  "asm.unterminatedString": "Unterminated string literal",
+  "asm.unterminatedChar": "Unterminated character literal",
+  "asm.malformedChar": "Malformed character literal",
+  "asm.malformedNumber": 'Malformed number "{text}"',
+  "asm.unexpectedChar": 'Unexpected character "{ch}"',
+  // ---- assembler: instructions and pseudo-instructions ----
+  "asm.operandCount.one": "{mnemonic} expects {n} operand, found {found}",
+  "asm.operandCount.other": "{mnemonic} expects {n} operands, found {found}",
+  "asm.ord.first": "first",
+  "asm.ord.second": "second",
+  "asm.ord.third": "third",
+  "asm.ord.fourth": "fourth",
+  "asm.kind.reg": "a register",
+  "asm.kind.imm": "an immediate value",
+  "asm.kind.label": "a label",
+  "asm.kind.mem": "a memory address such as 4($sp) or a label",
+  "asm.kind.freg": "a floating-point register ($f0 to $f31)",
+  "asm.operandMust": "The {ordinal} operand of {mnemonic} must be {want}",
+  "asm.evenRegister": "{mnemonic} needs an even-numbered register for a double, found {found}",
+  "asm.conditionCode": "Condition code {text} must be 0 to 7",
+  "asm.imm16s": "Immediate {text} does not fit in 16 bits (signed range -32768 to 32767)",
+  "asm.imm16u": "Immediate {text} does not fit in 16 bits (unsigned range 0 to 65535)",
+  "asm.shiftAmount": "Shift amount {text} must be 0 to 31",
+  "asm.offset32": "Offset {text} does not fit in 32 bits",
+  "asm.address32": "Address {text} does not fit in 32 bits",
+  "asm.imm32": "Immediate {text} does not fit in 32 bits",
+  "asm.regOrImm": "The second operand of {mnemonic} must be a register or an immediate value",
+  "asm.unknownInstruction": "Unknown instruction {name}",
+  // ---- assembler: labels ----
+  "asm.duplicateLabel": "Duplicate label {name} (first defined on line {first})",
+  "asm.undefinedLabel": "Undefined label {name}",
+  "asm.branchAlign": "Branch target {name} is not word-aligned",
+  "asm.branchFar": "Branch target {name} is too far away ({offset} instructions)",
+  "asm.jumpAlign": "Jump target {name} is not word-aligned",
+  "asm.jumpRegion": "Jump target {name} is outside the 256 MB region of the jump",
+  // ---- simulator: runtime errors ----
+  "rt.line": "Line {line}: {message}",
+  "rt.overflow": "Arithmetic overflow in {op}",
+  "rt.overflowAddS": "Arithmetic overflow in add.s (the result is infinite)",
+  "rt.divzero": "Divide by zero",
+  "rt.divzeroIn": 'Divide by zero in "{pseudo}"',
+  "rt.break": "break instruction executed",
+  "rt.alignWord": "Unaligned word access at address {addr}",
+  "rt.alignDouble": "Unaligned doubleword access at address {addr} (ldc1/sdc1 need a multiple of 8)",
+  "rt.syscallUnsupported": "Unsupported syscall service {service} (supported: {list})",
+  "rt.inputChar": "Invalid char input: the line is empty (syscall 12)",
+  "rt.inputInt": "Invalid integer input {shown} (syscall 5 reads an integer)",
+  "rt.inputFloat": "Invalid float input {shown} (syscall 6)",
+  "rt.inputDouble": "Invalid double input {shown} (syscall 7)",
+  "rt.sbrkNegative": "sbrk request ({n}) is a negative heap amount (syscall 9)",
+  "rt.sbrkTooBig": "sbrk request ({n}) exceeds the available heap (syscall 9)",
+  "rt.stepLimit": "Step limit reached ({n} instructions)",
+  "rt.delaySlot": "A branch or jump in a delay slot is not supported (delayed branching is on)",
+  "rt.noInstructions": "The program has no instructions",
+  "rt.leftProgram": "Execution left the program at address {addr} (missing exit syscall?)",
+  "rt.needInput": "The program asked for input (syscall {service}) but no more input lines were given. Use --input or --input-file."
+};
+function formatEnglish(code, args) {
+  return CORE_MESSAGES[code].replace(/\{(\w+)\}/g, (whole, name) => {
+    const v = args[name];
+    if (v === void 0) return whole;
+    if (typeof v === "number") return v.toLocaleString("en-US");
+    if (v.startsWith("@") && v.slice(1) in CORE_MESSAGES) return formatEnglish(v.slice(1), args);
+    return v;
+  });
+}
+function coded(code, args = {}) {
+  return { code, args, message: formatEnglish(code, args) };
+}
+
 // src/ui/i18n/langs/en.ts
 var enMessages = {
+  // ---- assembler and runtime errors (v5 R3.1): the templates live in src/core/messages.ts ----
+  ...CORE_MESSAGES,
   // ---- page (static HTML, filled by applyStatic) ----
   "doc.title": "Haunted Pipeline: a MIPS pipeline simulator",
   "skip.editor": "Skip to the program editor",
@@ -440,7 +553,41 @@ var enMessages = {
   "tour.fp.title": "Floating point",
   "tour.fp.caption": "l.d, add.d and syscall 3 work as in MARS. The $f registers show hex, float and the even/odd pair as a double.",
   "tour.cache.title": "Haunted Cache",
-  "tour.cache.caption": "Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT."
+  "tour.cache.caption": "Turn on the data cache: each miss is a ghost with its reason (compulsory, capacity, conflict), plus hit rate and AMAT.",
+  // ---- v5: teacher report and CLI text ----
+  "grade.settings": "Settings: forwarding {state}, branches decided in {branch}{limit}",
+  "grade.limit": ", cycle limit {n}",
+  "grade.noFiles": "No .s or .asm files found.",
+  "grade.file": "{file}: {passed}/{total} ({pct})",
+  "grade.summary": "{n} of {total} submissions passed every case.",
+  "grade.mdLine": "Forwarding {state}, branches decided in {branch}{limit}. Graded by Haunted Pipeline.",
+  "grade.mdSubmission": "Submission",
+  "grade.mdScore": "Score",
+  "grade.mdPassed": "Passed",
+  "grade.mdCase": "Case",
+  "grade.mdResult": "Result",
+  "grade.mdCycles": "Cycles",
+  "grade.mdDetail": "Detail",
+  "grade.mdPass": "pass",
+  "grade.mdFail": "fail",
+  "grade.asmError": "Assembly error at line {line}, column {column}: {message}{more}",
+  "grade.more": " (and {n} more)",
+  "grade.needInput": "The program asked for more input than the case gives.",
+  "grade.stepLimit": "Step limit reached.",
+  "grade.runtime": "Runtime error: {message}",
+  "grade.unknown": "unknown",
+  "grade.wrong": "Wrong output at line {line}: expected {expected}, got {actual}",
+  "grade.noLine": "(no line)",
+  "grade.over": "Correct output, but {cycles} cycles is over the limit of {limit}",
+  "grade.ok": "Correct output, {cycles} cycles",
+  "grade.okLimit": "Correct output, {cycles} cycles (limit {limit})",
+  "cli.instructions": "Instructions: {n}",
+  "cli.cycles": "Cycles (forwarding {state}, branches decided in {branch}{extra}): {n}",
+  "cli.delayed": ", delayed branching",
+  "cli.predictor": ", {kind} predictor x{entries}",
+  "cli.fwdLine": "  forwarding on: {on}, forwarding off: {off}",
+  "cli.stallLine": "  stall cycles: {stall}, flush cycles: {flush}",
+  "cli.ghosts": "Ghosts: {total} in {groups}"
 };
 var en = enMessages;
 var english = {
@@ -887,7 +1034,130 @@ var messages = {
   "tour.fp.title": "\u6D6E\u9EDE\u904B\u7B97",
   "tour.fp.caption": "l.d\u3001add.d \u8207 syscall 3 \u7684\u884C\u70BA\u548C MARS \u76F8\u540C\u3002$f \u66AB\u5B58\u5668\u986F\u793A\u5341\u516D\u9032\u4F4D\u3001\u55AE\u7CBE\u5EA6\uFF0C\u4EE5\u53CA\u5076\uFF0F\u5947\u4E00\u5C0D\u4F5C\u70BA\u96D9\u7CBE\u5EA6\u7684\u503C\u3002",
   "tour.cache.title": "\u9B27\u9B3C\u5FEB\u53D6",
-  "tour.cache.caption": "\u958B\u555F\u8CC7\u6599\u5FEB\u53D6\uFF1A\u6BCF\u6B21\u5931\u8AA4\u90FD\u662F\u4E00\u500B\u5E7D\u9748\u4E26\u9644\u4E0A\u539F\u56E0\uFF08\u5F37\u5236\u3001\u5BB9\u91CF\u3001\u885D\u7A81\uFF09\uFF0C\u9084\u6709\u547D\u4E2D\u7387\u8207 AMAT\u3002"
+  "tour.cache.caption": "\u958B\u555F\u8CC7\u6599\u5FEB\u53D6\uFF1A\u6BCF\u6B21\u5931\u8AA4\u90FD\u662F\u4E00\u500B\u5E7D\u9748\u4E26\u9644\u4E0A\u539F\u56E0\uFF08\u5F37\u5236\u3001\u5BB9\u91CF\u3001\u885D\u7A81\uFF09\uFF0C\u9084\u6709\u547D\u4E2D\u7387\u8207 AMAT\u3002",
+  // ---- v5: errors, teacher report and CLI text ----
+  "asm.dataTooLarge": "\u8CC7\u6599\u5340\u6BB5\u8D85\u904E {max} \u4F4D\u5143\u7D44",
+  "asm.directiveArgs.one": "{name} \u9700\u8981 {want} \u500B\u5F15\u6578\uFF0C\u4F46\u627E\u5230 {found} \u500B",
+  "asm.directiveArgs.other": "{name} \u9700\u8981 {want} \u500B\u5F15\u6578\uFF0C\u4F46\u627E\u5230 {found} \u500B",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "\u81F3\u5C11 {n}",
+  "asm.want.range": "{min} \u5230 {max}",
+  "asm.numberValue": "{name} \u7684\u503C\u5FC5\u9808\u662F\u6578\u5B57\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.numberSize": ".space \u7684\u5927\u5C0F\u5FC5\u9808\u662F\u6578\u5B57\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.numberAmount": ".align \u7684\u6578\u503C\u5FC5\u9808\u662F\u6578\u5B57\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.fits32": "\u503C {text} \u653E\u4E0D\u9032 32 \u4F4D\u5143",
+  "asm.fits16": "\u503C {text} \u653E\u4E0D\u9032 16 \u4F4D\u5143",
+  "asm.fitsByte": "\u503C {text} \u653E\u4E0D\u9032\u4E00\u500B\u4F4D\u5143\u7D44",
+  "asm.expectsString": "{name} \u9700\u8981\u7528\u96D9\u5F15\u865F\u62EC\u8D77\u4F86\u7684\u5B57\u4E32\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.spaceSize": ".space \u7684\u5927\u5C0F\u5FC5\u9808\u662F\u975E\u8CA0\u6574\u6578\uFF0C\u4F46\u627E\u5230 {text}",
+  "asm.alignAmount": ".align \u7684\u6578\u503C\u5FC5\u9808\u662F 0\u30011\u30012 \u6216 3\uFF0C\u4F46\u627E\u5230 {text}",
+  "asm.unknownDirective": "\u672A\u77E5\u7684\u7D44\u8B6F\u6307\u793A {name}",
+  "asm.outsideText": "\u6307\u4EE4 {name} \u5728 .text \u4E4B\u5916",
+  "asm.dataOnly": "{name} \u53EA\u80FD\u7528\u5728 .data \u4E2D",
+  "asm.eqvTooFew": ".eqv \u7684\u904B\u7B97\u5143\u592A\u5C11\uFF08\u8ACB\u5BEB\u6210 .eqv \u540D\u7A31 \u503C\uFF09",
+  "asm.eqvMalformed": ".eqv \u683C\u5F0F\u932F\u8AA4\uFF1A{name} \u4E0D\u662F\u540D\u7A31",
+  "asm.eqvSelf": ".eqv \u4E0D\u80FD\u7528 {name} \u53D6\u4EE3\u5B83\u81EA\u5DF1",
+  "asm.eqvDefined": "{name} \u5DF2\u7531 .eqv \u5B9A\u7FA9",
+  "asm.eqvTooMany": "\u9019\u4E00\u884C\u7684 .eqv \u53D6\u4EE3\u6B21\u6578\u592A\u591A\uFF08\u8D85\u904E {max} \u6B21\uFF09",
+  "asm.unknownRegister": "\u672A\u77E5\u7684\u66AB\u5B58\u5668 {name}",
+  "asm.expectedRegAfterParen": '"(" \u5F8C\u9762\u61C9\u8A72\u662F\u66AB\u5B58\u5668',
+  "asm.expectedCloseParen": '{name} \u5F8C\u9762\u61C9\u8A72\u662F ")"',
+  "asm.unexpectedInOperands": "\u904B\u7B97\u5143\u4E2D\u51FA\u73FE\u610F\u5916\u7684 {what}",
+  "asm.expectedOperand": '"," \u5F8C\u9762\u61C9\u8A72\u6709\u904B\u7B97\u5143',
+  "asm.unexpectedInDirective": "\u7D44\u8B6F\u6307\u793A\u7684\u5F15\u6578\u4E2D\u51FA\u73FE\u610F\u5916\u7684 {what}",
+  "asm.expectedValue": '"," \u5F8C\u9762\u61C9\u8A72\u6709\u503C',
+  "asm.labelDot": '\u6A19\u7C64\u540D\u7A31\u4E0D\u80FD\u4EE5 "." \u958B\u982D\uFF08{name}\uFF09',
+  "asm.invalidToken": "\u7121\u6548\u7684\u7B26\u865F",
+  "asm.expectedStatement": "\u61C9\u8A72\u662F\u6A19\u7C64\u3001\u7D44\u8B6F\u6307\u793A\u6216\u6307\u4EE4\uFF0C\u4F46\u627E\u5230 {what}",
+  "asm.invalidLabel": "\u7121\u6548\u7684\u6A19\u7C64 {name}",
+  "asm.internal": "\u7D44\u8B6F\u5668\u5167\u90E8\u932F\u8AA4",
+  "asm.unknownEscape": '\u672A\u77E5\u7684\u8DF3\u812B\u5E8F\u5217 "\\{ch}"',
+  "asm.unterminatedString": "\u5B57\u4E32\u5E38\u503C\u6C92\u6709\u7D50\u675F",
+  "asm.unterminatedChar": "\u5B57\u5143\u5E38\u503C\u6C92\u6709\u7D50\u675F",
+  "asm.malformedChar": "\u5B57\u5143\u5E38\u503C\u683C\u5F0F\u932F\u8AA4",
+  "asm.malformedNumber": '\u6578\u5B57 "{text}" \u683C\u5F0F\u932F\u8AA4',
+  "asm.unexpectedChar": '\u610F\u5916\u7684\u5B57\u5143 "{ch}"',
+  "asm.operandCount.one": "{mnemonic} \u9700\u8981 {n} \u500B\u904B\u7B97\u5143\uFF0C\u4F46\u627E\u5230 {found} \u500B",
+  "asm.operandCount.other": "{mnemonic} \u9700\u8981 {n} \u500B\u904B\u7B97\u5143\uFF0C\u4F46\u627E\u5230 {found} \u500B",
+  "asm.ord.first": "\u7B2C\u4E00",
+  "asm.ord.second": "\u7B2C\u4E8C",
+  "asm.ord.third": "\u7B2C\u4E09",
+  "asm.ord.fourth": "\u7B2C\u56DB",
+  "asm.kind.reg": "\u66AB\u5B58\u5668",
+  "asm.kind.imm": "\u7ACB\u5373\u503C",
+  "asm.kind.label": "\u6A19\u7C64",
+  "asm.kind.mem": "\u8A18\u61B6\u9AD4\u4F4D\u5740\uFF08\u4F8B\u5982 4($sp)\uFF09\u6216\u6A19\u7C64",
+  "asm.kind.freg": "\u6D6E\u9EDE\u66AB\u5B58\u5668\uFF08$f0 \u5230 $f31\uFF09",
+  "asm.operandMust": "{mnemonic} \u7684{ordinal}\u500B\u904B\u7B97\u5143\u5FC5\u9808\u662F{want}",
+  "asm.evenRegister": "{mnemonic} \u7684\u96D9\u7CBE\u5EA6\u904B\u7B97\u9700\u8981\u5076\u6578\u7DE8\u865F\u7684\u66AB\u5B58\u5668\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.conditionCode": "\u689D\u4EF6\u78BC {text} \u5FC5\u9808\u662F 0 \u5230 7",
+  "asm.imm16s": "\u7ACB\u5373\u503C {text} \u653E\u4E0D\u9032 16 \u4F4D\u5143\uFF08\u6709\u865F\u7BC4\u570D -32768 \u5230 32767\uFF09",
+  "asm.imm16u": "\u7ACB\u5373\u503C {text} \u653E\u4E0D\u9032 16 \u4F4D\u5143\uFF08\u7121\u865F\u7BC4\u570D 0 \u5230 65535\uFF09",
+  "asm.shiftAmount": "\u4F4D\u79FB\u91CF {text} \u5FC5\u9808\u662F 0 \u5230 31",
+  "asm.offset32": "\u504F\u79FB\u91CF {text} \u653E\u4E0D\u9032 32 \u4F4D\u5143",
+  "asm.address32": "\u4F4D\u5740 {text} \u653E\u4E0D\u9032 32 \u4F4D\u5143",
+  "asm.imm32": "\u7ACB\u5373\u503C {text} \u653E\u4E0D\u9032 32 \u4F4D\u5143",
+  "asm.regOrImm": "{mnemonic} \u7684\u7B2C\u4E8C\u500B\u904B\u7B97\u5143\u5FC5\u9808\u662F\u66AB\u5B58\u5668\u6216\u7ACB\u5373\u503C",
+  "asm.unknownInstruction": "\u672A\u77E5\u7684\u6307\u4EE4 {name}",
+  "asm.duplicateLabel": "\u91CD\u8907\u7684\u6A19\u7C64 {name}\uFF08\u7B2C\u4E00\u6B21\u5B9A\u7FA9\u5728\u7B2C {first} \u884C\uFF09",
+  "asm.undefinedLabel": "\u672A\u5B9A\u7FA9\u7684\u6A19\u7C64 {name}",
+  "asm.branchAlign": "\u5206\u652F\u76EE\u6A19 {name} \u6C92\u6709\u5C0D\u9F4A\u5B57\u7D44\u908A\u754C",
+  "asm.branchFar": "\u5206\u652F\u76EE\u6A19 {name} \u592A\u9060\uFF08{offset} \u689D\u6307\u4EE4\uFF09",
+  "asm.jumpAlign": "\u8DF3\u8E8D\u76EE\u6A19 {name} \u6C92\u6709\u5C0D\u9F4A\u5B57\u7D44\u908A\u754C",
+  "asm.jumpRegion": "\u8DF3\u8E8D\u76EE\u6A19 {name} \u8D85\u51FA\u8A72\u8DF3\u8E8D\u6307\u4EE4\u7684 256 MB \u7BC4\u570D",
+  "rt.line": "\u7B2C {line} \u884C\uFF1A{message}",
+  "rt.overflow": "{op} \u767C\u751F\u7B97\u8853\u6EA2\u4F4D",
+  "rt.overflowAddS": "add.s \u767C\u751F\u7B97\u8853\u6EA2\u4F4D\uFF08\u7D50\u679C\u70BA\u7121\u9650\u5927\uFF09",
+  "rt.divzero": "\u9664\u4EE5\u96F6",
+  "rt.divzeroIn": '"{pseudo}" \u9664\u4EE5\u96F6',
+  "rt.break": "\u57F7\u884C\u4E86 break \u6307\u4EE4",
+  "rt.alignWord": "\u4F4D\u5740 {addr} \u7684\u5B57\u7D44\u5B58\u53D6\u672A\u5C0D\u9F4A",
+  "rt.alignDouble": "\u4F4D\u5740 {addr} \u7684\u96D9\u5B57\u7D44\u5B58\u53D6\u672A\u5C0D\u9F4A\uFF08ldc1/sdc1 \u9700\u8981 8 \u7684\u500D\u6578\uFF09",
+  "rt.syscallUnsupported": "\u4E0D\u652F\u63F4\u7684 syscall \u670D\u52D9 {service}\uFF08\u652F\u63F4\uFF1A{list}\uFF09",
+  "rt.inputChar": "\u5B57\u5143\u8F38\u5165\u7121\u6548\uFF1A\u9019\u4E00\u884C\u662F\u7A7A\u7684\uFF08syscall 12\uFF09",
+  "rt.inputInt": "\u6574\u6578\u8F38\u5165 {shown} \u7121\u6548\uFF08syscall 5 \u8B80\u53D6\u6574\u6578\uFF09",
+  "rt.inputFloat": "\u55AE\u7CBE\u5EA6\u8F38\u5165 {shown} \u7121\u6548\uFF08syscall 6\uFF09",
+  "rt.inputDouble": "\u96D9\u7CBE\u5EA6\u8F38\u5165 {shown} \u7121\u6548\uFF08syscall 7\uFF09",
+  "rt.sbrkNegative": "sbrk \u8981\u6C42\uFF08{n}\uFF09\u662F\u8CA0\u7684\u5806\u7A4D\u5927\u5C0F\uFF08syscall 9\uFF09",
+  "rt.sbrkTooBig": "sbrk \u8981\u6C42\uFF08{n}\uFF09\u8D85\u904E\u53EF\u7528\u7684\u5806\u7A4D\uFF08syscall 9\uFF09",
+  "rt.stepLimit": "\u5DF2\u9054\u6B65\u6578\u4E0A\u9650\uFF08{n} \u689D\u6307\u4EE4\uFF09",
+  "rt.delaySlot": "\u4E0D\u652F\u63F4\u5728\u5EF6\u9072\u69FD\u4E2D\u653E\u5206\u652F\u6216\u8DF3\u8E8D\uFF08\u5EF6\u9072\u5206\u652F\u5DF2\u958B\u555F\uFF09",
+  "rt.noInstructions": "\u7A0B\u5F0F\u6C92\u6709\u4EFB\u4F55\u6307\u4EE4",
+  "rt.leftProgram": "\u57F7\u884C\u96E2\u958B\u4E86\u7A0B\u5F0F\uFF0C\u4F4D\u5740 {addr}\uFF08\u7F3A\u5C11\u7D50\u675F syscall\uFF1F\uFF09",
+  "rt.needInput": "\u7A0B\u5F0F\u8981\u6C42\u8F38\u5165\uFF08syscall {service}\uFF09\uFF0C\u4F46\u5DF2\u6C92\u6709\u66F4\u591A\u8F38\u5165\u884C\u3002\u8ACB\u4F7F\u7528 --input \u6216 --input-file\u3002",
+  "grade.settings": "\u8A2D\u5B9A\uFF1A\u8F49\u9001{state}\uFF0C\u5206\u652F\u6C7A\u5B9A\u65BC {branch}{limit}",
+  "grade.limit": "\uFF0C\u9031\u671F\u4E0A\u9650 {n}",
+  "grade.noFiles": "\u627E\u4E0D\u5230 .s \u6216 .asm \u6A94\u6848\u3002",
+  "grade.file": "{file}\uFF1A{passed}/{total}\uFF08{pct}\uFF09",
+  "grade.summary": "{total} \u4EFD\u4F5C\u696D\u4E2D\u6709 {n} \u4EFD\u901A\u904E\u6240\u6709\u6E2C\u8A66\u6848\u4F8B\u3002",
+  "grade.mdLine": "\u8F49\u9001{state}\uFF0C\u5206\u652F\u6C7A\u5B9A\u65BC {branch}{limit}\u3002\u7531\u9B27\u9B3C\u7BA1\u7DDA\u8A55\u5206\u3002",
+  "grade.mdSubmission": "\u4F5C\u696D",
+  "grade.mdScore": "\u5206\u6578",
+  "grade.mdPassed": "\u901A\u904E",
+  "grade.mdCase": "\u6848\u4F8B",
+  "grade.mdResult": "\u7D50\u679C",
+  "grade.mdCycles": "\u9031\u671F",
+  "grade.mdDetail": "\u8AAA\u660E",
+  "grade.mdPass": "\u901A\u904E",
+  "grade.mdFail": "\u5931\u6557",
+  "grade.asmError": "\u7D44\u8B6F\u932F\u8AA4\uFF0C\u7B2C {line} \u884C\u7B2C {column} \u6B04\uFF1A{message}{more}",
+  "grade.more": "\uFF08\u53E6\u6709 {n} \u500B\uFF09",
+  "grade.needInput": "\u7A0B\u5F0F\u8981\u6C42\u7684\u8F38\u5165\u6BD4\u6E2C\u8A66\u6848\u4F8B\u63D0\u4F9B\u7684\u9084\u591A\u3002",
+  "grade.stepLimit": "\u5DF2\u9054\u6B65\u6578\u4E0A\u9650\u3002",
+  "grade.runtime": "\u57F7\u884C\u932F\u8AA4\uFF1A{message}",
+  "grade.unknown": "\u672A\u77E5",
+  "grade.wrong": "\u7B2C {line} \u884C\u8F38\u51FA\u932F\u8AA4\uFF1A\u9810\u671F {expected}\uFF0C\u5BE6\u969B {actual}",
+  "grade.noLine": "\uFF08\u6C92\u6709\u9019\u4E00\u884C\uFF09",
+  "grade.over": "\u8F38\u51FA\u6B63\u78BA\uFF0C\u4F46 {cycles} \u500B\u9031\u671F\u8D85\u904E\u4E0A\u9650 {limit}",
+  "grade.ok": "\u8F38\u51FA\u6B63\u78BA\uFF0C{cycles} \u500B\u9031\u671F",
+  "grade.okLimit": "\u8F38\u51FA\u6B63\u78BA\uFF0C{cycles} \u500B\u9031\u671F\uFF08\u4E0A\u9650 {limit}\uFF09",
+  "cli.instructions": "\u6307\u4EE4\u6578\uFF1A{n}",
+  "cli.cycles": "\u9031\u671F\uFF08\u8F49\u9001{state}\uFF0C\u5206\u652F\u6C7A\u5B9A\u65BC {branch}{extra}\uFF09\uFF1A{n}",
+  "cli.delayed": "\uFF0C\u5EF6\u9072\u5206\u652F",
+  "cli.predictor": "\uFF0C{kind} \u9810\u6E2C\u5668 x{entries}",
+  "cli.fwdLine": "  \u8F49\u9001\u958B\u555F\uFF1A{on}\uFF0C\u8F49\u9001\u95DC\u9589\uFF1A{off}",
+  "cli.stallLine": "  \u505C\u9813\u9031\u671F\uFF1A{stall}\uFF0C\u6E05\u9664\u9031\u671F\uFF1A{flush}",
+  "cli.ghosts": "\u5E7D\u9748\uFF1A{total} \u500B\uFF0C\u5206\u6210 {groups}"
 };
 var zhTW = {
   code: "zh-TW",
@@ -1333,7 +1603,130 @@ var messages2 = {
   "tour.fp.title": "\u6D6E\u70B9\u8FD0\u7B97",
   "tour.fp.caption": "l.d\u3001add.d \u548C syscall 3 \u7684\u884C\u4E3A\u4E0E MARS \u76F8\u540C\u3002$f \u5BC4\u5B58\u5668\u663E\u793A\u5341\u516D\u8FDB\u5236\u3001\u5355\u7CBE\u5EA6\uFF0C\u4EE5\u53CA\u5076\uFF0F\u5947\u4E00\u5BF9\u4F5C\u4E3A\u53CC\u7CBE\u5EA6\u7684\u503C\u3002",
   "tour.cache.title": "\u95F9\u9B3C\u7F13\u5B58",
-  "tour.cache.caption": "\u5F00\u542F\u6570\u636E\u7F13\u5B58\uFF1A\u6BCF\u6B21\u7F3A\u5931\u90FD\u662F\u4E00\u4E2A\u5E7D\u7075\u5E76\u9644\u4E0A\u539F\u56E0\uFF08\u5F3A\u5236\u3001\u5BB9\u91CF\u3001\u51B2\u7A81\uFF09\uFF0C\u8FD8\u6709\u547D\u4E2D\u7387\u4E0E AMAT\u3002"
+  "tour.cache.caption": "\u5F00\u542F\u6570\u636E\u7F13\u5B58\uFF1A\u6BCF\u6B21\u7F3A\u5931\u90FD\u662F\u4E00\u4E2A\u5E7D\u7075\u5E76\u9644\u4E0A\u539F\u56E0\uFF08\u5F3A\u5236\u3001\u5BB9\u91CF\u3001\u51B2\u7A81\uFF09\uFF0C\u8FD8\u6709\u547D\u4E2D\u7387\u4E0E AMAT\u3002",
+  // ---- v5: errors, teacher report and CLI text ----
+  "asm.dataTooLarge": "\u6570\u636E\u6BB5\u8D85\u8FC7 {max} \u5B57\u8282",
+  "asm.directiveArgs.one": "{name} \u9700\u8981 {want} \u4E2A\u53C2\u6570\uFF0C\u4F46\u627E\u5230 {found} \u4E2A",
+  "asm.directiveArgs.other": "{name} \u9700\u8981 {want} \u4E2A\u53C2\u6570\uFF0C\u4F46\u627E\u5230 {found} \u4E2A",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "\u81F3\u5C11 {n}",
+  "asm.want.range": "{min} \u5230 {max}",
+  "asm.numberValue": "{name} \u7684\u503C\u5FC5\u987B\u662F\u6570\u5B57\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.numberSize": ".space \u7684\u5927\u5C0F\u5FC5\u987B\u662F\u6570\u5B57\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.numberAmount": ".align \u7684\u6570\u503C\u5FC5\u987B\u662F\u6570\u5B57\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.fits32": "\u503C {text} \u653E\u4E0D\u8FDB 32 \u4F4D",
+  "asm.fits16": "\u503C {text} \u653E\u4E0D\u8FDB 16 \u4F4D",
+  "asm.fitsByte": "\u503C {text} \u653E\u4E0D\u8FDB\u4E00\u4E2A\u5B57\u8282",
+  "asm.expectsString": "{name} \u9700\u8981\u7528\u53CC\u5F15\u53F7\u62EC\u8D77\u6765\u7684\u5B57\u7B26\u4E32\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.spaceSize": ".space \u7684\u5927\u5C0F\u5FC5\u987B\u662F\u975E\u8D1F\u6574\u6570\uFF0C\u4F46\u627E\u5230 {text}",
+  "asm.alignAmount": ".align \u7684\u6570\u503C\u5FC5\u987B\u662F 0\u30011\u30012 \u6216 3\uFF0C\u4F46\u627E\u5230 {text}",
+  "asm.unknownDirective": "\u672A\u77E5\u7684\u6C47\u7F16\u6307\u793A {name}",
+  "asm.outsideText": "\u6307\u4EE4 {name} \u5728 .text \u4E4B\u5916",
+  "asm.dataOnly": "{name} \u53EA\u80FD\u7528\u5728 .data \u4E2D",
+  "asm.eqvTooFew": ".eqv \u7684\u64CD\u4F5C\u6570\u592A\u5C11\uFF08\u8BF7\u5199\u6210 .eqv \u540D\u79F0 \u503C\uFF09",
+  "asm.eqvMalformed": ".eqv \u683C\u5F0F\u9519\u8BEF\uFF1A{name} \u4E0D\u662F\u540D\u79F0",
+  "asm.eqvSelf": ".eqv \u4E0D\u80FD\u7528 {name} \u66FF\u6362\u5B83\u81EA\u5DF1",
+  "asm.eqvDefined": "{name} \u5DF2\u7531 .eqv \u5B9A\u4E49",
+  "asm.eqvTooMany": "\u8FD9\u4E00\u884C\u7684 .eqv \u66FF\u6362\u6B21\u6570\u592A\u591A\uFF08\u8D85\u8FC7 {max} \u6B21\uFF09",
+  "asm.unknownRegister": "\u672A\u77E5\u7684\u5BC4\u5B58\u5668 {name}",
+  "asm.expectedRegAfterParen": '"(" \u540E\u9762\u5E94\u8BE5\u662F\u5BC4\u5B58\u5668',
+  "asm.expectedCloseParen": '{name} \u540E\u9762\u5E94\u8BE5\u662F ")"',
+  "asm.unexpectedInOperands": "\u64CD\u4F5C\u6570\u4E2D\u51FA\u73B0\u610F\u5916\u7684 {what}",
+  "asm.expectedOperand": '"," \u540E\u9762\u5E94\u8BE5\u6709\u64CD\u4F5C\u6570',
+  "asm.unexpectedInDirective": "\u6C47\u7F16\u6307\u793A\u7684\u53C2\u6570\u4E2D\u51FA\u73B0\u610F\u5916\u7684 {what}",
+  "asm.expectedValue": '"," \u540E\u9762\u5E94\u8BE5\u6709\u503C',
+  "asm.labelDot": '\u6807\u7B7E\u540D\u79F0\u4E0D\u80FD\u4EE5 "." \u5F00\u5934\uFF08{name}\uFF09',
+  "asm.invalidToken": "\u65E0\u6548\u7684\u7B26\u53F7",
+  "asm.expectedStatement": "\u5E94\u8BE5\u662F\u6807\u7B7E\u3001\u6C47\u7F16\u6307\u793A\u6216\u6307\u4EE4\uFF0C\u4F46\u627E\u5230 {what}",
+  "asm.invalidLabel": "\u65E0\u6548\u7684\u6807\u7B7E {name}",
+  "asm.internal": "\u6C47\u7F16\u5668\u5185\u90E8\u9519\u8BEF",
+  "asm.unknownEscape": '\u672A\u77E5\u7684\u8F6C\u4E49\u5E8F\u5217 "\\{ch}"',
+  "asm.unterminatedString": "\u5B57\u7B26\u4E32\u5E38\u91CF\u6CA1\u6709\u7ED3\u675F",
+  "asm.unterminatedChar": "\u5B57\u7B26\u5E38\u91CF\u6CA1\u6709\u7ED3\u675F",
+  "asm.malformedChar": "\u5B57\u7B26\u5E38\u91CF\u683C\u5F0F\u9519\u8BEF",
+  "asm.malformedNumber": '\u6570\u5B57 "{text}" \u683C\u5F0F\u9519\u8BEF',
+  "asm.unexpectedChar": '\u610F\u5916\u7684\u5B57\u7B26 "{ch}"',
+  "asm.operandCount.one": "{mnemonic} \u9700\u8981 {n} \u4E2A\u64CD\u4F5C\u6570\uFF0C\u4F46\u627E\u5230 {found} \u4E2A",
+  "asm.operandCount.other": "{mnemonic} \u9700\u8981 {n} \u4E2A\u64CD\u4F5C\u6570\uFF0C\u4F46\u627E\u5230 {found} \u4E2A",
+  "asm.ord.first": "\u7B2C\u4E00",
+  "asm.ord.second": "\u7B2C\u4E8C",
+  "asm.ord.third": "\u7B2C\u4E09",
+  "asm.ord.fourth": "\u7B2C\u56DB",
+  "asm.kind.reg": "\u5BC4\u5B58\u5668",
+  "asm.kind.imm": "\u7ACB\u5373\u6570",
+  "asm.kind.label": "\u6807\u7B7E",
+  "asm.kind.mem": "\u5185\u5B58\u5730\u5740\uFF08\u4F8B\u5982 4($sp)\uFF09\u6216\u6807\u7B7E",
+  "asm.kind.freg": "\u6D6E\u70B9\u5BC4\u5B58\u5668\uFF08$f0 \u5230 $f31\uFF09",
+  "asm.operandMust": "{mnemonic} \u7684{ordinal}\u4E2A\u64CD\u4F5C\u6570\u5FC5\u987B\u662F{want}",
+  "asm.evenRegister": "{mnemonic} \u7684\u53CC\u7CBE\u5EA6\u8FD0\u7B97\u9700\u8981\u5076\u6570\u7F16\u53F7\u7684\u5BC4\u5B58\u5668\uFF0C\u4F46\u627E\u5230 {found}",
+  "asm.conditionCode": "\u6761\u4EF6\u7801 {text} \u5FC5\u987B\u662F 0 \u5230 7",
+  "asm.imm16s": "\u7ACB\u5373\u6570 {text} \u653E\u4E0D\u8FDB 16 \u4F4D\uFF08\u6709\u7B26\u53F7\u8303\u56F4 -32768 \u5230 32767\uFF09",
+  "asm.imm16u": "\u7ACB\u5373\u6570 {text} \u653E\u4E0D\u8FDB 16 \u4F4D\uFF08\u65E0\u7B26\u53F7\u8303\u56F4 0 \u5230 65535\uFF09",
+  "asm.shiftAmount": "\u79FB\u4F4D\u91CF {text} \u5FC5\u987B\u662F 0 \u5230 31",
+  "asm.offset32": "\u504F\u79FB\u91CF {text} \u653E\u4E0D\u8FDB 32 \u4F4D",
+  "asm.address32": "\u5730\u5740 {text} \u653E\u4E0D\u8FDB 32 \u4F4D",
+  "asm.imm32": "\u7ACB\u5373\u6570 {text} \u653E\u4E0D\u8FDB 32 \u4F4D",
+  "asm.regOrImm": "{mnemonic} \u7684\u7B2C\u4E8C\u4E2A\u64CD\u4F5C\u6570\u5FC5\u987B\u662F\u5BC4\u5B58\u5668\u6216\u7ACB\u5373\u6570",
+  "asm.unknownInstruction": "\u672A\u77E5\u7684\u6307\u4EE4 {name}",
+  "asm.duplicateLabel": "\u91CD\u590D\u7684\u6807\u7B7E {name}\uFF08\u7B2C\u4E00\u6B21\u5B9A\u4E49\u5728\u7B2C {first} \u884C\uFF09",
+  "asm.undefinedLabel": "\u672A\u5B9A\u4E49\u7684\u6807\u7B7E {name}",
+  "asm.branchAlign": "\u5206\u652F\u76EE\u6807 {name} \u6CA1\u6709\u6309\u5B57\u5BF9\u9F50",
+  "asm.branchFar": "\u5206\u652F\u76EE\u6807 {name} \u592A\u8FDC\uFF08{offset} \u6761\u6307\u4EE4\uFF09",
+  "asm.jumpAlign": "\u8DF3\u8F6C\u76EE\u6807 {name} \u6CA1\u6709\u6309\u5B57\u5BF9\u9F50",
+  "asm.jumpRegion": "\u8DF3\u8F6C\u76EE\u6807 {name} \u8D85\u51FA\u8BE5\u8DF3\u8F6C\u6307\u4EE4\u7684 256 MB \u8303\u56F4",
+  "rt.line": "\u7B2C {line} \u884C\uFF1A{message}",
+  "rt.overflow": "{op} \u53D1\u751F\u7B97\u672F\u6EA2\u51FA",
+  "rt.overflowAddS": "add.s \u53D1\u751F\u7B97\u672F\u6EA2\u51FA\uFF08\u7ED3\u679C\u4E3A\u65E0\u7A77\u5927\uFF09",
+  "rt.divzero": "\u9664\u4EE5\u96F6",
+  "rt.divzeroIn": '"{pseudo}" \u9664\u4EE5\u96F6',
+  "rt.break": "\u6267\u884C\u4E86 break \u6307\u4EE4",
+  "rt.alignWord": "\u5730\u5740 {addr} \u7684\u5B57\u8BBF\u95EE\u672A\u5BF9\u9F50",
+  "rt.alignDouble": "\u5730\u5740 {addr} \u7684\u53CC\u5B57\u8BBF\u95EE\u672A\u5BF9\u9F50\uFF08ldc1/sdc1 \u9700\u8981 8 \u7684\u500D\u6570\uFF09",
+  "rt.syscallUnsupported": "\u4E0D\u652F\u6301\u7684 syscall \u670D\u52A1 {service}\uFF08\u652F\u6301\uFF1A{list}\uFF09",
+  "rt.inputChar": "\u5B57\u7B26\u8F93\u5165\u65E0\u6548\uFF1A\u8FD9\u4E00\u884C\u662F\u7A7A\u7684\uFF08syscall 12\uFF09",
+  "rt.inputInt": "\u6574\u6570\u8F93\u5165 {shown} \u65E0\u6548\uFF08syscall 5 \u8BFB\u53D6\u6574\u6570\uFF09",
+  "rt.inputFloat": "\u5355\u7CBE\u5EA6\u8F93\u5165 {shown} \u65E0\u6548\uFF08syscall 6\uFF09",
+  "rt.inputDouble": "\u53CC\u7CBE\u5EA6\u8F93\u5165 {shown} \u65E0\u6548\uFF08syscall 7\uFF09",
+  "rt.sbrkNegative": "sbrk \u8BF7\u6C42\uFF08{n}\uFF09\u662F\u8D1F\u7684\u5806\u5927\u5C0F\uFF08syscall 9\uFF09",
+  "rt.sbrkTooBig": "sbrk \u8BF7\u6C42\uFF08{n}\uFF09\u8D85\u8FC7\u53EF\u7528\u7684\u5806\uFF08syscall 9\uFF09",
+  "rt.stepLimit": "\u5DF2\u8FBE\u6B65\u6570\u4E0A\u9650\uFF08{n} \u6761\u6307\u4EE4\uFF09",
+  "rt.delaySlot": "\u4E0D\u652F\u6301\u5728\u5EF6\u8FDF\u69FD\u4E2D\u653E\u5206\u652F\u6216\u8DF3\u8F6C\uFF08\u5EF6\u8FDF\u5206\u652F\u5DF2\u5F00\u542F\uFF09",
+  "rt.noInstructions": "\u7A0B\u5E8F\u6CA1\u6709\u4EFB\u4F55\u6307\u4EE4",
+  "rt.leftProgram": "\u6267\u884C\u79BB\u5F00\u4E86\u7A0B\u5E8F\uFF0C\u5730\u5740 {addr}\uFF08\u7F3A\u5C11\u9000\u51FA syscall\uFF1F\uFF09",
+  "rt.needInput": "\u7A0B\u5E8F\u8BF7\u6C42\u8F93\u5165\uFF08syscall {service}\uFF09\uFF0C\u4F46\u5DF2\u6CA1\u6709\u66F4\u591A\u8F93\u5165\u884C\u3002\u8BF7\u4F7F\u7528 --input \u6216 --input-file\u3002",
+  "grade.settings": "\u8BBE\u7F6E\uFF1A\u8F6C\u53D1{state}\uFF0C\u5206\u652F\u51B3\u5B9A\u4E8E {branch}{limit}",
+  "grade.limit": "\uFF0C\u5468\u671F\u4E0A\u9650 {n}",
+  "grade.noFiles": "\u627E\u4E0D\u5230 .s \u6216 .asm \u6587\u4EF6\u3002",
+  "grade.file": "{file}\uFF1A{passed}/{total}\uFF08{pct}\uFF09",
+  "grade.summary": "{total} \u4EFD\u4F5C\u4E1A\u4E2D\u6709 {n} \u4EFD\u901A\u8FC7\u6240\u6709\u6D4B\u8BD5\u7528\u4F8B\u3002",
+  "grade.mdLine": "\u8F6C\u53D1{state}\uFF0C\u5206\u652F\u51B3\u5B9A\u4E8E {branch}{limit}\u3002\u7531\u95F9\u9B3C\u6D41\u6C34\u7EBF\u8BC4\u5206\u3002",
+  "grade.mdSubmission": "\u4F5C\u4E1A",
+  "grade.mdScore": "\u5206\u6570",
+  "grade.mdPassed": "\u901A\u8FC7",
+  "grade.mdCase": "\u7528\u4F8B",
+  "grade.mdResult": "\u7ED3\u679C",
+  "grade.mdCycles": "\u5468\u671F",
+  "grade.mdDetail": "\u8BF4\u660E",
+  "grade.mdPass": "\u901A\u8FC7",
+  "grade.mdFail": "\u5931\u8D25",
+  "grade.asmError": "\u6C47\u7F16\u9519\u8BEF\uFF0C\u7B2C {line} \u884C\u7B2C {column} \u5217\uFF1A{message}{more}",
+  "grade.more": "\uFF08\u53E6\u6709 {n} \u4E2A\uFF09",
+  "grade.needInput": "\u7A0B\u5E8F\u8BF7\u6C42\u7684\u8F93\u5165\u6BD4\u6D4B\u8BD5\u7528\u4F8B\u63D0\u4F9B\u7684\u8FD8\u591A\u3002",
+  "grade.stepLimit": "\u5DF2\u8FBE\u6B65\u6570\u4E0A\u9650\u3002",
+  "grade.runtime": "\u8FD0\u884C\u9519\u8BEF\uFF1A{message}",
+  "grade.unknown": "\u672A\u77E5",
+  "grade.wrong": "\u7B2C {line} \u884C\u8F93\u51FA\u9519\u8BEF\uFF1A\u9884\u671F {expected}\uFF0C\u5B9E\u9645 {actual}",
+  "grade.noLine": "\uFF08\u6CA1\u6709\u8FD9\u4E00\u884C\uFF09",
+  "grade.over": "\u8F93\u51FA\u6B63\u786E\uFF0C\u4F46 {cycles} \u4E2A\u5468\u671F\u8D85\u8FC7\u4E0A\u9650 {limit}",
+  "grade.ok": "\u8F93\u51FA\u6B63\u786E\uFF0C{cycles} \u4E2A\u5468\u671F",
+  "grade.okLimit": "\u8F93\u51FA\u6B63\u786E\uFF0C{cycles} \u4E2A\u5468\u671F\uFF08\u4E0A\u9650 {limit}\uFF09",
+  "cli.instructions": "\u6307\u4EE4\u6570\uFF1A{n}",
+  "cli.cycles": "\u5468\u671F\uFF08\u8F6C\u53D1{state}\uFF0C\u5206\u652F\u51B3\u5B9A\u4E8E {branch}{extra}\uFF09\uFF1A{n}",
+  "cli.delayed": "\uFF0C\u5EF6\u8FDF\u5206\u652F",
+  "cli.predictor": "\uFF0C{kind} \u9884\u6D4B\u5668 x{entries}",
+  "cli.fwdLine": "  \u8F6C\u53D1\u5F00\u542F\uFF1A{on}\uFF0C\u8F6C\u53D1\u5173\u95ED\uFF1A{off}",
+  "cli.stallLine": "  \u505C\u987F\u5468\u671F\uFF1A{stall}\uFF0C\u51B2\u5237\u5468\u671F\uFF1A{flush}",
+  "cli.ghosts": "\u5E7D\u7075\uFF1A{total} \u4E2A\uFF0C\u5206\u6210 {groups}"
 };
 var zhCN = {
   code: "zh-CN",
@@ -1779,7 +2172,130 @@ var messages3 = {
   "tour.fp.title": "\u6D6E\u52D5\u5C0F\u6570\u70B9",
   "tour.fp.caption": "l.d\u3001add.d\u3001syscall 3 \u306F MARS \u3068\u540C\u3058\u3088\u3046\u306B\u52D5\u304D\u307E\u3059\u3002$f \u30EC\u30B8\u30B9\u30BF\u306F 16 \u9032\u3001\u5358\u7CBE\u5EA6\u3001\u5076\u6570\uFF0F\u5947\u6570\u30DA\u30A2\u306E\u500D\u7CBE\u5EA6\u3092\u8868\u793A\u3057\u307E\u3059\u3002",
   "tour.cache.title": "\u30DB\u30FC\u30F3\u30C6\u30C3\u30C9\u30FB\u30AD\u30E3\u30C3\u30B7\u30E5",
-  "tour.cache.caption": "\u30C7\u30FC\u30BF\u30AD\u30E3\u30C3\u30B7\u30E5\u3092\u30AA\u30F3\u306B\u3059\u308B\u3068\u3001\u30DF\u30B9\u3054\u3068\u306B\u7406\u7531\uFF08\u5F37\u5236\u3001\u5BB9\u91CF\u3001\u7AF6\u5408\uFF09\u4ED8\u304D\u306E\u30B4\u30FC\u30B9\u30C8\u304C\u51FA\u3066\u3001\u30D2\u30C3\u30C8\u7387\u3068 AMAT \u3082\u5206\u304B\u308A\u307E\u3059\u3002"
+  "tour.cache.caption": "\u30C7\u30FC\u30BF\u30AD\u30E3\u30C3\u30B7\u30E5\u3092\u30AA\u30F3\u306B\u3059\u308B\u3068\u3001\u30DF\u30B9\u3054\u3068\u306B\u7406\u7531\uFF08\u5F37\u5236\u3001\u5BB9\u91CF\u3001\u7AF6\u5408\uFF09\u4ED8\u304D\u306E\u30B4\u30FC\u30B9\u30C8\u304C\u51FA\u3066\u3001\u30D2\u30C3\u30C8\u7387\u3068 AMAT \u3082\u5206\u304B\u308A\u307E\u3059\u3002",
+  // ---- v5: errors, teacher report and CLI text ----
+  "asm.dataTooLarge": "\u30C7\u30FC\u30BF\u30BB\u30B0\u30E1\u30F3\u30C8\u304C {max} \u30D0\u30A4\u30C8\u3092\u8D85\u3048\u3066\u3044\u307E\u3059",
+  "asm.directiveArgs.one": "{name} \u306B\u306F\u5F15\u6570\u304C {want} \u500B\u5FC5\u8981\u3067\u3059\u304C\u3001{found} \u500B\u3042\u308A\u307E\u3057\u305F",
+  "asm.directiveArgs.other": "{name} \u306B\u306F\u5F15\u6570\u304C {want} \u500B\u5FC5\u8981\u3067\u3059\u304C\u3001{found} \u500B\u3042\u308A\u307E\u3057\u305F",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "\u5C11\u306A\u304F\u3068\u3082 {n}",
+  "asm.want.range": "{min} \u304B\u3089 {max}",
+  "asm.numberValue": "{name} \u306E\u5024\u306F\u6570\u5024\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093\u304C\u3001{found} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.numberSize": ".space \u306E\u30B5\u30A4\u30BA\u306F\u6570\u5024\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093\u304C\u3001{found} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.numberAmount": ".align \u306E\u5024\u306F\u6570\u5024\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093\u304C\u3001{found} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.fits32": "\u5024 {text} \u306F 32 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093",
+  "asm.fits16": "\u5024 {text} \u306F 16 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093",
+  "asm.fitsByte": "\u5024 {text} \u306F 1 \u30D0\u30A4\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093",
+  "asm.expectsString": "{name} \u306B\u306F\u4E8C\u91CD\u5F15\u7528\u7B26\u3067\u56F2\u3093\u3060\u6587\u5B57\u5217\u304C\u5FC5\u8981\u3067\u3059\u304C\u3001{found} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.spaceSize": ".space \u306E\u30B5\u30A4\u30BA\u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093\u304C\u3001{text} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.alignAmount": ".align \u306E\u5024\u306F 0\u30011\u30012\u30013 \u306E\u3044\u305A\u308C\u304B\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093\u304C\u3001{text} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.unknownDirective": "\u4E0D\u660E\u306A\u30C7\u30A3\u30EC\u30AF\u30C6\u30A3\u30D6 {name}",
+  "asm.outsideText": "\u547D\u4EE4 {name} \u304C .text \u306E\u5916\u306B\u3042\u308A\u307E\u3059",
+  "asm.dataOnly": "{name} \u306F .data \u306E\u4E2D\u3067\u3057\u304B\u4F7F\u3048\u307E\u305B\u3093",
+  "asm.eqvTooFew": ".eqv \u306E\u30AA\u30DA\u30E9\u30F3\u30C9\u304C\u8DB3\u308A\u307E\u305B\u3093\uFF08.eqv \u540D\u524D \u5024 \u306E\u5F62\u3067\u66F8\u3044\u3066\u304F\u3060\u3055\u3044\uFF09",
+  "asm.eqvMalformed": ".eqv \u306E\u66F8\u5F0F\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\uFF1A{name} \u306F\u540D\u524D\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+  "asm.eqvSelf": ".eqv \u3067 {name} \u3092\u81EA\u5206\u81EA\u8EAB\u306B\u7F6E\u304D\u63DB\u3048\u308B\u3053\u3068\u306F\u3067\u304D\u307E\u305B\u3093",
+  "asm.eqvDefined": "{name} \u306F\u3059\u3067\u306B .eqv \u3067\u5B9A\u7FA9\u3055\u308C\u3066\u3044\u307E\u3059",
+  "asm.eqvTooMany": "\u3053\u306E\u884C\u306E .eqv \u306E\u7F6E\u63DB\u304C\u591A\u3059\u304E\u307E\u3059\uFF08{max} \u56DE\u3092\u8D85\u3048\u3066\u3044\u307E\u3059\uFF09",
+  "asm.unknownRegister": "\u4E0D\u660E\u306A\u30EC\u30B8\u30B9\u30BF {name}",
+  "asm.expectedRegAfterParen": '"(" \u306E\u5F8C\u306B\u306F\u30EC\u30B8\u30B9\u30BF\u304C\u5FC5\u8981\u3067\u3059',
+  "asm.expectedCloseParen": '{name} \u306E\u5F8C\u306B\u306F ")" \u304C\u5FC5\u8981\u3067\u3059',
+  "asm.unexpectedInOperands": "\u30AA\u30DA\u30E9\u30F3\u30C9\u306E\u4E2D\u306B\u4E88\u671F\u3057\u306A\u3044 {what} \u304C\u3042\u308A\u307E\u3059",
+  "asm.expectedOperand": '"," \u306E\u5F8C\u306B\u306F\u30AA\u30DA\u30E9\u30F3\u30C9\u304C\u5FC5\u8981\u3067\u3059',
+  "asm.unexpectedInDirective": "\u30C7\u30A3\u30EC\u30AF\u30C6\u30A3\u30D6\u306E\u5F15\u6570\u306B\u4E88\u671F\u3057\u306A\u3044 {what} \u304C\u3042\u308A\u307E\u3059",
+  "asm.expectedValue": '"," \u306E\u5F8C\u306B\u306F\u5024\u304C\u5FC5\u8981\u3067\u3059',
+  "asm.labelDot": '\u30E9\u30D9\u30EB\u540D\u306F "." \u3067\u59CB\u3081\u3089\u308C\u307E\u305B\u3093\uFF08{name}\uFF09',
+  "asm.invalidToken": "\u7121\u52B9\u306A\u30C8\u30FC\u30AF\u30F3",
+  "asm.expectedStatement": "\u30E9\u30D9\u30EB\u3001\u30C7\u30A3\u30EC\u30AF\u30C6\u30A3\u30D6\u3001\u547D\u4EE4\u306E\u3044\u305A\u308C\u304B\u304C\u5FC5\u8981\u3067\u3059\u304C\u3001{what} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.invalidLabel": "\u7121\u52B9\u306A\u30E9\u30D9\u30EB {name}",
+  "asm.internal": "\u30A2\u30BB\u30F3\u30D6\u30E9\u306E\u5185\u90E8\u30A8\u30E9\u30FC",
+  "asm.unknownEscape": '\u4E0D\u660E\u306A\u30A8\u30B9\u30B1\u30FC\u30D7\u30B7\u30FC\u30B1\u30F3\u30B9 "\\{ch}"',
+  "asm.unterminatedString": "\u6587\u5B57\u5217\u30EA\u30C6\u30E9\u30EB\u304C\u9589\u3058\u3089\u308C\u3066\u3044\u307E\u305B\u3093",
+  "asm.unterminatedChar": "\u6587\u5B57\u30EA\u30C6\u30E9\u30EB\u304C\u9589\u3058\u3089\u308C\u3066\u3044\u307E\u305B\u3093",
+  "asm.malformedChar": "\u6587\u5B57\u30EA\u30C6\u30E9\u30EB\u306E\u66F8\u5F0F\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093",
+  "asm.malformedNumber": '\u6570\u5024 "{text}" \u306E\u66F8\u5F0F\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093',
+  "asm.unexpectedChar": '\u4E88\u671F\u3057\u306A\u3044\u6587\u5B57 "{ch}"',
+  "asm.operandCount.one": "{mnemonic} \u306B\u306F\u30AA\u30DA\u30E9\u30F3\u30C9\u304C {n} \u500B\u5FC5\u8981\u3067\u3059\u304C\u3001{found} \u500B\u3042\u308A\u307E\u3057\u305F",
+  "asm.operandCount.other": "{mnemonic} \u306B\u306F\u30AA\u30DA\u30E9\u30F3\u30C9\u304C {n} \u500B\u5FC5\u8981\u3067\u3059\u304C\u3001{found} \u500B\u3042\u308A\u307E\u3057\u305F",
+  "asm.ord.first": "1 \u756A\u76EE",
+  "asm.ord.second": "2 \u756A\u76EE",
+  "asm.ord.third": "3 \u756A\u76EE",
+  "asm.ord.fourth": "4 \u756A\u76EE",
+  "asm.kind.reg": "\u30EC\u30B8\u30B9\u30BF",
+  "asm.kind.imm": "\u5373\u5024",
+  "asm.kind.label": "\u30E9\u30D9\u30EB",
+  "asm.kind.mem": "4($sp) \u306E\u3088\u3046\u306A\u30E1\u30E2\u30EA\u30A2\u30C9\u30EC\u30B9\u3001\u307E\u305F\u306F\u30E9\u30D9\u30EB",
+  "asm.kind.freg": "\u6D6E\u52D5\u5C0F\u6570\u70B9\u30EC\u30B8\u30B9\u30BF\uFF08$f0 \u304B\u3089 $f31\uFF09",
+  "asm.operandMust": "{mnemonic} \u306E{ordinal}\u306E\u30AA\u30DA\u30E9\u30F3\u30C9\u306F{want}\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093",
+  "asm.evenRegister": "{mnemonic} \u306E\u500D\u7CBE\u5EA6\u6F14\u7B97\u306B\u306F\u5076\u6570\u756A\u53F7\u306E\u30EC\u30B8\u30B9\u30BF\u304C\u5FC5\u8981\u3067\u3059\u304C\u3001{found} \u304C\u3042\u308A\u307E\u3057\u305F",
+  "asm.conditionCode": "\u6761\u4EF6\u30B3\u30FC\u30C9 {text} \u306F 0 \u304B\u3089 7 \u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093",
+  "asm.imm16s": "\u5373\u5024 {text} \u306F 16 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093\uFF08\u7B26\u53F7\u4ED8\u304D\u306E\u7BC4\u56F2\u306F -32768 \u304B\u3089 32767\uFF09",
+  "asm.imm16u": "\u5373\u5024 {text} \u306F 16 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093\uFF08\u7B26\u53F7\u306A\u3057\u306E\u7BC4\u56F2\u306F 0 \u304B\u3089 65535\uFF09",
+  "asm.shiftAmount": "\u30B7\u30D5\u30C8\u91CF {text} \u306F 0 \u304B\u3089 31 \u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093",
+  "asm.offset32": "\u30AA\u30D5\u30BB\u30C3\u30C8 {text} \u306F 32 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093",
+  "asm.address32": "\u30A2\u30C9\u30EC\u30B9 {text} \u306F 32 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093",
+  "asm.imm32": "\u5373\u5024 {text} \u306F 32 \u30D3\u30C3\u30C8\u306B\u53CE\u307E\u308A\u307E\u305B\u3093",
+  "asm.regOrImm": "{mnemonic} \u306E 2 \u756A\u76EE\u306E\u30AA\u30DA\u30E9\u30F3\u30C9\u306F\u30EC\u30B8\u30B9\u30BF\u307E\u305F\u306F\u5373\u5024\u3067\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093",
+  "asm.unknownInstruction": "\u4E0D\u660E\u306A\u547D\u4EE4 {name}",
+  "asm.duplicateLabel": "\u30E9\u30D9\u30EB {name} \u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059\uFF08\u6700\u521D\u306E\u5B9A\u7FA9\u306F {first} \u884C\u76EE\uFF09",
+  "asm.undefinedLabel": "\u672A\u5B9A\u7FA9\u306E\u30E9\u30D9\u30EB {name}",
+  "asm.branchAlign": "\u5206\u5C90\u5148 {name} \u304C\u30EF\u30FC\u30C9\u5883\u754C\u306B\u63C3\u3063\u3066\u3044\u307E\u305B\u3093",
+  "asm.branchFar": "\u5206\u5C90\u5148 {name} \u304C\u9060\u3059\u304E\u307E\u3059\uFF08{offset} \u547D\u4EE4\uFF09",
+  "asm.jumpAlign": "\u30B8\u30E3\u30F3\u30D7\u5148 {name} \u304C\u30EF\u30FC\u30C9\u5883\u754C\u306B\u63C3\u3063\u3066\u3044\u307E\u305B\u3093",
+  "asm.jumpRegion": "\u30B8\u30E3\u30F3\u30D7\u5148 {name} \u304C\u3001\u305D\u306E\u30B8\u30E3\u30F3\u30D7\u306E 256 MB \u306E\u7BC4\u56F2\u306E\u5916\u306B\u3042\u308A\u307E\u3059",
+  "rt.line": "{line} \u884C\u76EE\uFF1A{message}",
+  "rt.overflow": "{op} \u3067\u7B97\u8853\u30AA\u30FC\u30D0\u30FC\u30D5\u30ED\u30FC\u304C\u767A\u751F\u3057\u307E\u3057\u305F",
+  "rt.overflowAddS": "add.s \u3067\u7B97\u8853\u30AA\u30FC\u30D0\u30FC\u30D5\u30ED\u30FC\u304C\u767A\u751F\u3057\u307E\u3057\u305F\uFF08\u7D50\u679C\u304C\u7121\u9650\u5927\u3067\u3059\uFF09",
+  "rt.divzero": "\u30BC\u30ED\u9664\u7B97",
+  "rt.divzeroIn": '"{pseudo}" \u3067\u30BC\u30ED\u9664\u7B97',
+  "rt.break": "break \u547D\u4EE4\u304C\u5B9F\u884C\u3055\u308C\u307E\u3057\u305F",
+  "rt.alignWord": "\u30A2\u30C9\u30EC\u30B9 {addr} \u3078\u306E\u30EF\u30FC\u30C9\u30A2\u30AF\u30BB\u30B9\u304C\u6574\u5217\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
+  "rt.alignDouble": "\u30A2\u30C9\u30EC\u30B9 {addr} \u3078\u306E\u30C0\u30D6\u30EB\u30EF\u30FC\u30C9\u30A2\u30AF\u30BB\u30B9\u304C\u6574\u5217\u3055\u308C\u3066\u3044\u307E\u305B\u3093\uFF08ldc1/sdc1 \u306F 8 \u306E\u500D\u6570\u304C\u5FC5\u8981\u3067\u3059\uFF09",
+  "rt.syscallUnsupported": "\u672A\u5BFE\u5FDC\u306E syscall \u30B5\u30FC\u30D3\u30B9 {service}\uFF08\u5BFE\u5FDC\u3057\u3066\u3044\u308B\u3082\u306E\uFF1A{list}\uFF09",
+  "rt.inputChar": "\u6587\u5B57\u306E\u5165\u529B\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\uFF1A\u884C\u304C\u7A7A\u3067\u3059\uFF08syscall 12\uFF09",
+  "rt.inputInt": "\u6574\u6570\u306E\u5165\u529B {shown} \u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\uFF08syscall 5 \u306F\u6574\u6570\u3092\u8AAD\u307F\u307E\u3059\uFF09",
+  "rt.inputFloat": "\u5358\u7CBE\u5EA6\u306E\u5165\u529B {shown} \u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\uFF08syscall 6\uFF09",
+  "rt.inputDouble": "\u500D\u7CBE\u5EA6\u306E\u5165\u529B {shown} \u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\uFF08syscall 7\uFF09",
+  "rt.sbrkNegative": "sbrk \u306E\u8981\u6C42\uFF08{n}\uFF09\u306F\u30D2\u30FC\u30D7\u306E\u91CF\u304C\u8CA0\u3067\u3059\uFF08syscall 9\uFF09",
+  "rt.sbrkTooBig": "sbrk \u306E\u8981\u6C42\uFF08{n}\uFF09\u306F\u5229\u7528\u3067\u304D\u308B\u30D2\u30FC\u30D7\u3092\u8D85\u3048\u3066\u3044\u307E\u3059\uFF08syscall 9\uFF09",
+  "rt.stepLimit": "\u30B9\u30C6\u30C3\u30D7\u6570\u306E\u4E0A\u9650\u306B\u9054\u3057\u307E\u3057\u305F\uFF08{n} \u547D\u4EE4\uFF09",
+  "rt.delaySlot": "\u9045\u5EF6\u30B9\u30ED\u30C3\u30C8\u306B\u3042\u308B\u5206\u5C90\u307E\u305F\u306F\u30B8\u30E3\u30F3\u30D7\u306B\u306F\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u305B\u3093\uFF08\u9045\u5EF6\u5206\u5C90\u304C\u30AA\u30F3\u3067\u3059\uFF09",
+  "rt.noInstructions": "\u30D7\u30ED\u30B0\u30E9\u30E0\u306B\u547D\u4EE4\u304C\u3042\u308A\u307E\u305B\u3093",
+  "rt.leftProgram": "\u5B9F\u884C\u304C\u30D7\u30ED\u30B0\u30E9\u30E0\u306E\u5916\u306B\u51FA\u307E\u3057\u305F\uFF08\u30A2\u30C9\u30EC\u30B9 {addr}\u3002\u7D42\u4E86\u306E syscall \u304C\u3042\u308A\u307E\u305B\u3093\u304B\uFF1F\uFF09",
+  "rt.needInput": "\u30D7\u30ED\u30B0\u30E9\u30E0\u304C\u5165\u529B\uFF08syscall {service}\uFF09\u3092\u6C42\u3081\u307E\u3057\u305F\u304C\u3001\u5165\u529B\u884C\u304C\u6B8B\u3063\u3066\u3044\u307E\u305B\u3093\u3002--input \u307E\u305F\u306F --input-file \u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002",
+  "grade.settings": "\u8A2D\u5B9A\uFF1A\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0{state}\u3001\u5206\u5C90\u306F {branch} \u3067\u6C7A\u5B9A{limit}",
+  "grade.limit": "\u3001\u30B5\u30A4\u30AF\u30EB\u4E0A\u9650 {n}",
+  "grade.noFiles": ".s \u307E\u305F\u306F .asm \u30D5\u30A1\u30A4\u30EB\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002",
+  "grade.file": "{file}\uFF1A{passed}/{total}\uFF08{pct}\uFF09",
+  "grade.summary": "{total} \u4EF6\u306E\u63D0\u51FA\u306E\u3046\u3061 {n} \u4EF6\u304C\u3059\u3079\u3066\u306E\u30B1\u30FC\u30B9\u306B\u5408\u683C\u3057\u307E\u3057\u305F\u3002",
+  "grade.mdLine": "\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0{state}\u3001\u5206\u5C90\u306F {branch} \u3067\u6C7A\u5B9A{limit}\u3002\u30DB\u30FC\u30F3\u30C6\u30C3\u30C9\u30FB\u30D1\u30A4\u30D7\u30E9\u30A4\u30F3\u3067\u63A1\u70B9\u3002",
+  "grade.mdSubmission": "\u63D0\u51FA",
+  "grade.mdScore": "\u5F97\u70B9",
+  "grade.mdPassed": "\u5408\u683C",
+  "grade.mdCase": "\u30B1\u30FC\u30B9",
+  "grade.mdResult": "\u7D50\u679C",
+  "grade.mdCycles": "\u30B5\u30A4\u30AF\u30EB",
+  "grade.mdDetail": "\u8A73\u7D30",
+  "grade.mdPass": "\u5408\u683C",
+  "grade.mdFail": "\u4E0D\u5408\u683C",
+  "grade.asmError": "\u30A2\u30BB\u30F3\u30D6\u30EB\u30A8\u30E9\u30FC\uFF08{line} \u884C\u76EE\u3001{column} \u5217\u76EE\uFF09\uFF1A{message}{more}",
+  "grade.more": "\uFF08\u307B\u304B {n} \u4EF6\uFF09",
+  "grade.needInput": "\u30D7\u30ED\u30B0\u30E9\u30E0\u304C\u3001\u30B1\u30FC\u30B9\u306E\u4E0E\u3048\u308B\u5165\u529B\u3088\u308A\u591A\u304F\u306E\u5165\u529B\u3092\u6C42\u3081\u307E\u3057\u305F\u3002",
+  "grade.stepLimit": "\u30B9\u30C6\u30C3\u30D7\u6570\u306E\u4E0A\u9650\u306B\u9054\u3057\u307E\u3057\u305F\u3002",
+  "grade.runtime": "\u5B9F\u884C\u6642\u30A8\u30E9\u30FC\uFF1A{message}",
+  "grade.unknown": "\u4E0D\u660E",
+  "grade.wrong": "{line} \u884C\u76EE\u306E\u51FA\u529B\u304C\u9055\u3044\u307E\u3059\uFF1A\u671F\u5F85 {expected}\u3001\u5B9F\u969B {actual}",
+  "grade.noLine": "\uFF08\u305D\u306E\u884C\u306F\u3042\u308A\u307E\u305B\u3093\uFF09",
+  "grade.over": "\u51FA\u529B\u306F\u6B63\u3057\u3044\u3067\u3059\u304C\u3001{cycles} \u30B5\u30A4\u30AF\u30EB\u306F\u4E0A\u9650\u306E {limit} \u3092\u8D85\u3048\u3066\u3044\u307E\u3059",
+  "grade.ok": "\u51FA\u529B\u306F\u6B63\u3057\u304F\u3001{cycles} \u30B5\u30A4\u30AF\u30EB",
+  "grade.okLimit": "\u51FA\u529B\u306F\u6B63\u3057\u304F\u3001{cycles} \u30B5\u30A4\u30AF\u30EB\uFF08\u4E0A\u9650 {limit}\uFF09",
+  "cli.instructions": "\u547D\u4EE4\u6570\uFF1A{n}",
+  "cli.cycles": "\u30B5\u30A4\u30AF\u30EB\u6570\uFF08\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0{state}\u3001\u5206\u5C90\u306F {branch} \u3067\u6C7A\u5B9A{extra}\uFF09\uFF1A{n}",
+  "cli.delayed": "\u3001\u9045\u5EF6\u5206\u5C90",
+  "cli.predictor": "\u3001{kind} \u4E88\u6E2C\u5668 x{entries}",
+  "cli.fwdLine": "  \u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u30AA\u30F3\uFF1A{on}\u3001\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u30AA\u30D5\uFF1A{off}",
+  "cli.stallLine": "  \u30B9\u30C8\u30FC\u30EB\u306E\u30B5\u30A4\u30AF\u30EB\uFF1A{stall}\u3001\u30D5\u30E9\u30C3\u30B7\u30E5\u306E\u30B5\u30A4\u30AF\u30EB\uFF1A{flush}",
+  "cli.ghosts": "\u30B4\u30FC\u30B9\u30C8\uFF1A{total}\uFF08{groups}\uFF09"
 };
 var ja = {
   code: "ja",
@@ -2225,7 +2741,130 @@ var messages4 = {
   "tour.fp.title": "\uBD80\uB3D9\uC18C\uC218\uC810",
   "tour.fp.caption": "l.d, add.d, syscall 3 \uC740 MARS\uC640 \uB611\uAC19\uC774 \uB3D9\uC791\uD569\uB2C8\uB2E4. $f \uB808\uC9C0\uC2A4\uD130\uB294 16\uC9C4\uC218, \uB2E8\uC815\uBC00\uB3C4, \uC9DD\uC218/\uD640\uC218 \uC30D\uC758 \uBC30\uC815\uBC00\uB3C4\uB97C \uBCF4\uC5EC \uC90D\uB2C8\uB2E4.",
   "tour.cache.title": "\uADC0\uC2E0 \uB4E4\uB9B0 \uCE90\uC2DC",
-  "tour.cache.caption": "\uB370\uC774\uD130 \uCE90\uC2DC\uB97C \uCF1C\uBA74 \uBBF8\uC2A4\uB9C8\uB2E4 \uC774\uC720(\uAC15\uC81C, \uC6A9\uB7C9, \uCDA9\uB3CC)\uAC00 \uBD99\uC740 \uC720\uB839\uC774 \uB098\uD0C0\uB098\uACE0, \uD788\uD2B8\uC728\uACFC AMAT\uB3C4 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+  "tour.cache.caption": "\uB370\uC774\uD130 \uCE90\uC2DC\uB97C \uCF1C\uBA74 \uBBF8\uC2A4\uB9C8\uB2E4 \uC774\uC720(\uAC15\uC81C, \uC6A9\uB7C9, \uCDA9\uB3CC)\uAC00 \uBD99\uC740 \uC720\uB839\uC774 \uB098\uD0C0\uB098\uACE0, \uD788\uD2B8\uC728\uACFC AMAT\uB3C4 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+  // ---- v5: errors, teacher report and CLI text ----
+  "asm.dataTooLarge": "\uB370\uC774\uD130 \uC138\uADF8\uBA3C\uD2B8\uAC00 {max}\uBC14\uC774\uD2B8\uBCF4\uB2E4 \uD07D\uB2C8\uB2E4",
+  "asm.directiveArgs.one": "{name}\uC5D0\uB294 \uC778\uC218\uAC00 {want}\uAC1C \uD544\uC694\uD558\uC9C0\uB9CC {found}\uAC1C\uAC00 \uC788\uC2B5\uB2C8\uB2E4",
+  "asm.directiveArgs.other": "{name}\uC5D0\uB294 \uC778\uC218\uAC00 {want}\uAC1C \uD544\uC694\uD558\uC9C0\uB9CC {found}\uAC1C\uAC00 \uC788\uC2B5\uB2C8\uB2E4",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "\uCD5C\uC18C {n}",
+  "asm.want.range": "{min}~{max}",
+  "asm.numberValue": "{name}\uC758 \uAC12\uC740 \uC22B\uC790\uC5EC\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {found})",
+  "asm.numberSize": ".space\uC758 \uD06C\uAE30\uB294 \uC22B\uC790\uC5EC\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {found})",
+  "asm.numberAmount": ".align\uC758 \uAC12\uC740 \uC22B\uC790\uC5EC\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {found})",
+  "asm.fits32": "\uAC12 {text}: 32\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "asm.fits16": "\uAC12 {text}: 16\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "asm.fitsByte": "\uAC12 {text}: 1\uBC14\uC774\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "asm.expectsString": "{name}\uC5D0\uB294 \uD070\uB530\uC634\uD45C\uB85C \uBB36\uC740 \uBB38\uC790\uC5F4\uC774 \uD544\uC694\uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {found})",
+  "asm.spaceSize": ".space\uC758 \uD06C\uAE30\uB294 0 \uC774\uC0C1\uC758 \uC815\uC218\uC5EC\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {text})",
+  "asm.alignAmount": ".align\uC758 \uAC12\uC740 0, 1, 2, 3 \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {text})",
+  "asm.unknownDirective": "\uC54C \uC218 \uC5C6\uB294 \uC9C0\uC2DC\uC5B4: {name}",
+  "asm.outsideText": ".text \uBC16\uC5D0 \uC788\uB294 \uBA85\uB839\uC5B4: {name}",
+  "asm.dataOnly": ".data \uC548\uC5D0\uC11C\uB9CC \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4: {name}",
+  "asm.eqvTooFew": ".eqv\uC758 \uD53C\uC5F0\uC0B0\uC790\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4(.eqv \uC774\uB984 \uAC12 \uD615\uC2DD\uC73C\uB85C \uC4F0\uC138\uC694)",
+  "asm.eqvMalformed": ".eqv \uD615\uC2DD\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC774\uB984\uC774 \uC544\uB2D9\uB2C8\uB2E4: {name}",
+  "asm.eqvSelf": ".eqv\uC5D0\uC11C \uC774\uB984\uC744 \uC790\uAE30 \uC790\uC2E0\uC73C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: {name}",
+  "asm.eqvDefined": ".eqv\uB85C \uC774\uBBF8 \uC815\uC758\uB41C \uC774\uB984\uC785\uB2C8\uB2E4: {name}",
+  "asm.eqvTooMany": "\uC774 \uC904\uC758 .eqv \uCE58\uD658\uC774 \uB108\uBB34 \uB9CE\uC2B5\uB2C8\uB2E4({max}\uBC88 \uCD08\uACFC)",
+  "asm.unknownRegister": "\uC54C \uC218 \uC5C6\uB294 \uB808\uC9C0\uC2A4\uD130: {name}",
+  "asm.expectedRegAfterParen": '"(" \uB4A4\uC5D0\uB294 \uB808\uC9C0\uC2A4\uD130\uAC00 \uC640\uC57C \uD569\uB2C8\uB2E4',
+  "asm.expectedCloseParen": '{name} \uB4A4\uC5D0\uB294 ")"\uAC00 \uC640\uC57C \uD569\uB2C8\uB2E4',
+  "asm.unexpectedInOperands": "\uD53C\uC5F0\uC0B0\uC790\uC5D0 \uC608\uC0C1\uCE58 \uBABB\uD55C \uD56D\uBAA9\uC774 \uC788\uC2B5\uB2C8\uB2E4: {what}",
+  "asm.expectedOperand": '"," \uB4A4\uC5D0\uB294 \uD53C\uC5F0\uC0B0\uC790\uAC00 \uC640\uC57C \uD569\uB2C8\uB2E4',
+  "asm.unexpectedInDirective": "\uC9C0\uC2DC\uC5B4 \uC778\uC218\uC5D0 \uC608\uC0C1\uCE58 \uBABB\uD55C \uD56D\uBAA9\uC774 \uC788\uC2B5\uB2C8\uB2E4: {what}",
+  "asm.expectedValue": '"," \uB4A4\uC5D0\uB294 \uAC12\uC774 \uC640\uC57C \uD569\uB2C8\uB2E4',
+  "asm.labelDot": '\uB808\uC774\uBE14 \uC774\uB984\uC740 "."\uB85C \uC2DC\uC791\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4({name})',
+  "asm.invalidToken": "\uC798\uBABB\uB41C \uD1A0\uD070\uC785\uB2C8\uB2E4",
+  "asm.expectedStatement": "\uB808\uC774\uBE14, \uC9C0\uC2DC\uC5B4, \uBA85\uB839\uC5B4 \uC911 \uD558\uB098\uAC00 \uC640\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {what})",
+  "asm.invalidLabel": "\uC798\uBABB\uB41C \uB808\uC774\uBE14: {name}",
+  "asm.internal": "\uC5B4\uC148\uBE14\uB7EC \uB0B4\uBD80 \uC624\uB958",
+  "asm.unknownEscape": '\uC54C \uC218 \uC5C6\uB294 \uC774\uC2A4\uCF00\uC774\uD504 \uC2DC\uD000\uC2A4 "\\{ch}"',
+  "asm.unterminatedString": "\uBB38\uC790\uC5F4 \uB9AC\uD130\uB7F4\uC774 \uB2EB\uD788\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+  "asm.unterminatedChar": "\uBB38\uC790 \uB9AC\uD130\uB7F4\uC774 \uB2EB\uD788\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+  "asm.malformedChar": "\uBB38\uC790 \uB9AC\uD130\uB7F4 \uD615\uC2DD\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+  "asm.malformedNumber": '\uC22B\uC790 \uD615\uC2DD\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4: "{text}"',
+  "asm.unexpectedChar": '\uC608\uC0C1\uCE58 \uBABB\uD55C \uBB38\uC790: "{ch}"',
+  "asm.operandCount.one": "{mnemonic}\uC5D0\uB294 \uD53C\uC5F0\uC0B0\uC790\uAC00 {n}\uAC1C \uD544\uC694\uD558\uC9C0\uB9CC {found}\uAC1C\uAC00 \uC788\uC2B5\uB2C8\uB2E4",
+  "asm.operandCount.other": "{mnemonic}\uC5D0\uB294 \uD53C\uC5F0\uC0B0\uC790\uAC00 {n}\uAC1C \uD544\uC694\uD558\uC9C0\uB9CC {found}\uAC1C\uAC00 \uC788\uC2B5\uB2C8\uB2E4",
+  "asm.ord.first": "\uCCAB \uBC88\uC9F8",
+  "asm.ord.second": "\uB450 \uBC88\uC9F8",
+  "asm.ord.third": "\uC138 \uBC88\uC9F8",
+  "asm.ord.fourth": "\uB124 \uBC88\uC9F8",
+  "asm.kind.reg": "\uB808\uC9C0\uC2A4\uD130",
+  "asm.kind.imm": "\uC989\uC2DC\uAC12",
+  "asm.kind.label": "\uB808\uC774\uBE14",
+  "asm.kind.mem": "4($sp) \uAC19\uC740 \uBA54\uBAA8\uB9AC \uC8FC\uC18C \uB610\uB294 \uB808\uC774\uBE14",
+  "asm.kind.freg": "\uBD80\uB3D9\uC18C\uC218\uC810 \uB808\uC9C0\uC2A4\uD130($f0~$f31)",
+  "asm.operandMust": "{mnemonic}\uC758 {ordinal} \uD53C\uC5F0\uC0B0\uC790\uC5D0\uB294 \uB2E4\uC74C\uC774 \uD544\uC694\uD569\uB2C8\uB2E4: {want}",
+  "asm.evenRegister": "{mnemonic}\uC758 \uBC30\uC815\uBC00\uB3C4 \uC5F0\uC0B0\uC5D0\uB294 \uC9DD\uC218 \uBC88\uD638 \uB808\uC9C0\uC2A4\uD130\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {found})",
+  "asm.conditionCode": "\uC870\uAC74 \uCF54\uB4DC\uB294 0~7\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {text})",
+  "asm.imm16s": "\uC989\uC2DC\uAC12 {text}: 16\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4(\uBD80\uD638 \uC788\uB294 \uBC94\uC704 -32768~32767)",
+  "asm.imm16u": "\uC989\uC2DC\uAC12 {text}: 16\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4(\uBD80\uD638 \uC5C6\uB294 \uBC94\uC704 0~65535)",
+  "asm.shiftAmount": "\uC2DC\uD504\uD2B8 \uC591\uC740 0~31\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4(\uCC3E\uC740 \uAC12: {text})",
+  "asm.offset32": "\uC624\uD504\uC14B {text}: 32\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "asm.address32": "\uC8FC\uC18C {text}: 32\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "asm.imm32": "\uC989\uC2DC\uAC12 {text}: 32\uBE44\uD2B8\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  "asm.regOrImm": "{mnemonic}\uC758 \uB450 \uBC88\uC9F8 \uD53C\uC5F0\uC0B0\uC790\uB294 \uB808\uC9C0\uC2A4\uD130 \uB610\uB294 \uC989\uC2DC\uAC12\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4",
+  "asm.unknownInstruction": "\uC54C \uC218 \uC5C6\uB294 \uBA85\uB839\uC5B4: {name}",
+  "asm.duplicateLabel": "\uB808\uC774\uBE14\uC774 \uC911\uBCF5\uB418\uC5C8\uC2B5\uB2C8\uB2E4: {name}(\uCC98\uC74C \uC815\uC758\uB41C \uACF3\uC740 {first}\uBC88\uC9F8 \uC904)",
+  "asm.undefinedLabel": "\uC815\uC758\uB418\uC9C0 \uC54A\uC740 \uB808\uC774\uBE14: {name}",
+  "asm.branchAlign": "\uBD84\uAE30 \uB300\uC0C1\uC774 \uC6CC\uB4DC \uACBD\uACC4\uC5D0 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4: {name}",
+  "asm.branchFar": "\uBD84\uAE30 \uB300\uC0C1\uC774 \uB108\uBB34 \uBA49\uB2C8\uB2E4: {name}(\uBA85\uB839\uC5B4 {offset}\uAC1C)",
+  "asm.jumpAlign": "\uC810\uD504 \uB300\uC0C1\uC774 \uC6CC\uB4DC \uACBD\uACC4\uC5D0 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4: {name}",
+  "asm.jumpRegion": "\uC810\uD504 \uB300\uC0C1\uC774 \uC810\uD504 \uBA85\uB839\uC758 256 MB \uBC94\uC704\uB97C \uBC97\uC5B4\uB0AC\uC2B5\uB2C8\uB2E4: {name}",
+  "rt.line": "{line}\uBC88\uC9F8 \uC904: {message}",
+  "rt.overflow": "{op}\uC5D0\uC11C \uC0B0\uC220 \uC624\uBC84\uD50C\uB85C\uAC00 \uBC1C\uC0DD\uD588\uC2B5\uB2C8\uB2E4",
+  "rt.overflowAddS": "add.s\uC5D0\uC11C \uC0B0\uC220 \uC624\uBC84\uD50C\uB85C\uAC00 \uBC1C\uC0DD\uD588\uC2B5\uB2C8\uB2E4(\uACB0\uACFC\uAC00 \uBB34\uD55C\uB300\uC785\uB2C8\uB2E4)",
+  "rt.divzero": "0\uC73C\uB85C \uB098\uB234\uC2B5\uB2C8\uB2E4",
+  "rt.divzeroIn": '"{pseudo}"\uC5D0\uC11C 0\uC73C\uB85C \uB098\uB234\uC2B5\uB2C8\uB2E4',
+  "rt.break": "break \uBA85\uB839\uC5B4\uAC00 \uC2E4\uD589\uB418\uC5C8\uC2B5\uB2C8\uB2E4",
+  "rt.alignWord": "\uC8FC\uC18C {addr}\uC758 \uC6CC\uB4DC \uC811\uADFC\uC774 \uC815\uB82C\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4",
+  "rt.alignDouble": "\uC8FC\uC18C {addr}\uC758 \uB354\uBE14\uC6CC\uB4DC \uC811\uADFC\uC774 \uC815\uB82C\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4(ldc1/sdc1\uC740 8\uC758 \uBC30\uC218\uC5EC\uC57C \uD569\uB2C8\uB2E4)",
+  "rt.syscallUnsupported": "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 syscall \uC11C\uBE44\uC2A4\uC785\uB2C8\uB2E4: {service}(\uC9C0\uC6D0 \uBAA9\uB85D: {list})",
+  "rt.inputChar": "\uBB38\uC790 \uC785\uB825\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4: \uC904\uC774 \uBE44\uC5B4 \uC788\uC2B5\uB2C8\uB2E4(syscall 12)",
+  "rt.inputInt": "\uC815\uC218 \uC785\uB825\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4: {shown}(syscall 5\uB294 \uC815\uC218\uB97C \uC77D\uC2B5\uB2C8\uB2E4)",
+  "rt.inputFloat": "\uB2E8\uC815\uBC00\uB3C4 \uC785\uB825\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4: {shown}(syscall 6)",
+  "rt.inputDouble": "\uBC30\uC815\uBC00\uB3C4 \uC785\uB825\uC774 \uC798\uBABB\uB418\uC5C8\uC2B5\uB2C8\uB2E4: {shown}(syscall 7)",
+  "rt.sbrkNegative": "sbrk \uC694\uCCAD({n})\uC774 \uC74C\uC218 \uD799 \uD06C\uAE30\uC785\uB2C8\uB2E4(syscall 9)",
+  "rt.sbrkTooBig": "sbrk \uC694\uCCAD({n})\uC774 \uC0AC\uC6A9\uD560 \uC218 \uC788\uB294 \uD799\uC744 \uB118\uC2B5\uB2C8\uB2E4(syscall 9)",
+  "rt.stepLimit": "\uC2E4\uD589 \uB2E8\uACC4 \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC2B5\uB2C8\uB2E4(\uBA85\uB839\uC5B4 {n}\uAC1C)",
+  "rt.delaySlot": "\uC9C0\uC5F0 \uC2AC\uB86F \uC548\uC758 \uBD84\uAE30\uB098 \uC810\uD504\uB294 \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4(\uC9C0\uC5F0 \uBD84\uAE30\uAC00 \uCF1C\uC838 \uC788\uC2B5\uB2C8\uB2E4)",
+  "rt.noInstructions": "\uD504\uB85C\uADF8\uB7A8\uC5D0 \uBA85\uB839\uC5B4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
+  "rt.leftProgram": "\uC2E4\uD589\uC774 \uD504\uB85C\uADF8\uB7A8\uC744 \uBC97\uC5B4\uB0AC\uC2B5\uB2C8\uB2E4(\uC8FC\uC18C {addr}, \uC885\uB8CC syscall\uC774 \uC5C6\uB098\uC694?)",
+  "rt.needInput": "\uD504\uB85C\uADF8\uB7A8\uC774 \uC785\uB825(syscall {service})\uC744 \uC694\uAD6C\uD588\uC9C0\uB9CC \uB0A8\uC740 \uC785\uB825 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. --input \uB610\uB294 --input-file\uC744 \uC0AC\uC6A9\uD558\uC138\uC694.",
+  "grade.settings": "\uC124\uC815: \uD3EC\uC6CC\uB529 {state}, \uBD84\uAE30\uB294 {branch}\uC5D0\uC11C \uACB0\uC815{limit}",
+  "grade.limit": ", \uC0AC\uC774\uD074 \uD55C\uB3C4 {n}",
+  "grade.noFiles": ".s \uB610\uB294 .asm \uD30C\uC77C\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
+  "grade.file": "{file}: {passed}/{total}({pct})",
+  "grade.summary": "\uC81C\uCD9C\uBB3C {total}\uAC1C \uC911 {n}\uAC1C\uAC00 \uBAA8\uB4E0 \uCF00\uC774\uC2A4\uB97C \uD1B5\uACFC\uD588\uC2B5\uB2C8\uB2E4.",
+  "grade.mdLine": "\uD3EC\uC6CC\uB529 {state}, \uBD84\uAE30\uB294 {branch}\uC5D0\uC11C \uACB0\uC815{limit}. \uADC0\uC2E0 \uB4E4\uB9B0 \uD30C\uC774\uD504\uB77C\uC778\uC73C\uB85C \uCC44\uC810\uD588\uC2B5\uB2C8\uB2E4.",
+  "grade.mdSubmission": "\uC81C\uCD9C\uBB3C",
+  "grade.mdScore": "\uC810\uC218",
+  "grade.mdPassed": "\uD1B5\uACFC",
+  "grade.mdCase": "\uCF00\uC774\uC2A4",
+  "grade.mdResult": "\uACB0\uACFC",
+  "grade.mdCycles": "\uC0AC\uC774\uD074",
+  "grade.mdDetail": "\uC0C1\uC138",
+  "grade.mdPass": "\uD1B5\uACFC",
+  "grade.mdFail": "\uC2E4\uD328",
+  "grade.asmError": "\uC5B4\uC148\uBE14 \uC624\uB958, {line}\uBC88\uC9F8 \uC904 {column}\uBC88\uC9F8 \uC5F4: {message}{more}",
+  "grade.more": "(\uC678 {n}\uAC1C)",
+  "grade.needInput": "\uD504\uB85C\uADF8\uB7A8\uC774 \uCF00\uC774\uC2A4\uAC00 \uC8FC\uB294 \uAC83\uBCF4\uB2E4 \uB354 \uB9CE\uC740 \uC785\uB825\uC744 \uC694\uAD6C\uD588\uC2B5\uB2C8\uB2E4.",
+  "grade.stepLimit": "\uC2E4\uD589 \uB2E8\uACC4 \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC2B5\uB2C8\uB2E4.",
+  "grade.runtime": "\uC2E4\uD589 \uC624\uB958: {message}",
+  "grade.unknown": "\uC54C \uC218 \uC5C6\uC74C",
+  "grade.wrong": "{line}\uBC88\uC9F8 \uC904\uC758 \uCD9C\uB825\uC774 \uD2C0\uB838\uC2B5\uB2C8\uB2E4: \uAE30\uB300\uAC12 {expected}, \uC2E4\uC81C {actual}",
+  "grade.noLine": "(\uD574\uB2F9 \uC904 \uC5C6\uC74C)",
+  "grade.over": "\uCD9C\uB825\uC740 \uB9DE\uC9C0\uB9CC {cycles}\uC0AC\uC774\uD074\uC740 \uD55C\uB3C4 {limit}\uC0AC\uC774\uD074\uC744 \uB118\uC2B5\uB2C8\uB2E4",
+  "grade.ok": "\uCD9C\uB825\uC774 \uB9DE\uC2B5\uB2C8\uB2E4. {cycles}\uC0AC\uC774\uD074",
+  "grade.okLimit": "\uCD9C\uB825\uC774 \uB9DE\uC2B5\uB2C8\uB2E4. {cycles}\uC0AC\uC774\uD074(\uD55C\uB3C4 {limit}\uC0AC\uC774\uD074)",
+  "cli.instructions": "\uBA85\uB839\uC5B4 \uC218: {n}",
+  "cli.cycles": "\uC0AC\uC774\uD074(\uD3EC\uC6CC\uB529 {state}, \uBD84\uAE30\uB294 {branch}\uC5D0\uC11C \uACB0\uC815{extra}): {n}",
+  "cli.delayed": ", \uC9C0\uC5F0 \uBD84\uAE30",
+  "cli.predictor": ", {kind} \uC608\uCE21\uAE30 x{entries}",
+  "cli.fwdLine": "  \uD3EC\uC6CC\uB529 \uCF1C\uC9D0: {on}, \uD3EC\uC6CC\uB529 \uAEBC\uC9D0: {off}",
+  "cli.stallLine": "  \uC2A4\uD1A8 \uC0AC\uC774\uD074: {stall}, \uD50C\uB7EC\uC2DC \uC0AC\uC774\uD074: {flush}",
+  "cli.ghosts": "\uC720\uB839: {total}({groups})"
 };
 var ko = {
   code: "ko",
@@ -2671,7 +3310,130 @@ var messages5 = {
   "tour.fp.title": "Coma flotante",
   "tour.fp.caption": "l.d, add.d y la syscall 3 funcionan como en MARS. Los registros $f muestran el hex, el float y el par par/impar como double.",
   "tour.cache.title": "Cach\xE9 Embrujada",
-  "tour.cache.caption": "Activa la cach\xE9 de datos: cada fallo es un fantasma con su motivo (forzoso, de capacidad, de conflicto), adem\xE1s de la tasa de aciertos y el AMAT."
+  "tour.cache.caption": "Activa la cach\xE9 de datos: cada fallo es un fantasma con su motivo (forzoso, de capacidad, de conflicto), adem\xE1s de la tasa de aciertos y el AMAT.",
+  // ---- v5: errors, teacher report and CLI text ----
+  "asm.dataTooLarge": "El segmento de datos es mayor que {max} bytes",
+  "asm.directiveArgs.one": "{name} espera {want} argumento, pero se encontraron {found}",
+  "asm.directiveArgs.other": "{name} espera {want} argumentos, pero se encontraron {found}",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "al menos {n}",
+  "asm.want.range": "{min} a {max}",
+  "asm.numberValue": "El valor de {name} debe ser un n\xFAmero, pero se encontr\xF3 {found}",
+  "asm.numberSize": "El tama\xF1o de .space debe ser un n\xFAmero, pero se encontr\xF3 {found}",
+  "asm.numberAmount": "El valor de .align debe ser un n\xFAmero, pero se encontr\xF3 {found}",
+  "asm.fits32": "El valor {text} no cabe en 32 bits",
+  "asm.fits16": "El valor {text} no cabe en 16 bits",
+  "asm.fitsByte": "El valor {text} no cabe en un byte",
+  "asm.expectsString": "{name} espera una cadena entre comillas dobles, pero se encontr\xF3 {found}",
+  "asm.spaceSize": "El tama\xF1o de .space debe ser un entero no negativo, pero se encontr\xF3 {text}",
+  "asm.alignAmount": "El valor de .align debe ser 0, 1, 2 o 3, pero se encontr\xF3 {text}",
+  "asm.unknownDirective": "Directiva desconocida {name}",
+  "asm.outsideText": "La instrucci\xF3n {name} est\xE1 fuera de .text",
+  "asm.dataOnly": "{name} solo se permite en .data",
+  "asm.eqvTooFew": "Faltan operandos en .eqv (escribe .eqv NOMBRE valor)",
+  "asm.eqvMalformed": ".eqv mal formado: {name} no es un nombre",
+  "asm.eqvSelf": "No se puede sustituir {name} por s\xED mismo en .eqv",
+  "asm.eqvDefined": "{name} ya est\xE1 definido por .eqv",
+  "asm.eqvTooMany": "Demasiadas sustituciones de .eqv en esta l\xEDnea (m\xE1s de {max})",
+  "asm.unknownRegister": "Registro desconocido {name}",
+  "asm.expectedRegAfterParen": 'Se esperaba un registro despu\xE9s de "("',
+  "asm.expectedCloseParen": 'Se esperaba ")" despu\xE9s de {name}',
+  "asm.unexpectedInOperands": "Se encontr\xF3 {what} inesperado en los operandos",
+  "asm.expectedOperand": 'Se esperaba un operando despu\xE9s de ","',
+  "asm.unexpectedInDirective": "Se encontr\xF3 {what} inesperado en los argumentos de la directiva",
+  "asm.expectedValue": 'Se esperaba un valor despu\xE9s de ","',
+  "asm.labelDot": 'Los nombres de etiqueta no pueden empezar por "." ({name})',
+  "asm.invalidToken": "S\xEDmbolo no v\xE1lido",
+  "asm.expectedStatement": "Se esperaba una etiqueta, una directiva o una instrucci\xF3n, pero se encontr\xF3 {what}",
+  "asm.invalidLabel": "Etiqueta no v\xE1lida {name}",
+  "asm.internal": "Error interno del ensamblador",
+  "asm.unknownEscape": 'Secuencia de escape desconocida "\\{ch}"',
+  "asm.unterminatedString": "Cadena sin terminar",
+  "asm.unterminatedChar": "Car\xE1cter sin terminar",
+  "asm.malformedChar": "Literal de car\xE1cter mal formado",
+  "asm.malformedNumber": 'N\xFAmero mal formado "{text}"',
+  "asm.unexpectedChar": 'Car\xE1cter inesperado "{ch}"',
+  "asm.operandCount.one": "{mnemonic} espera {n} operando, pero se encontraron {found}",
+  "asm.operandCount.other": "{mnemonic} espera {n} operandos, pero se encontraron {found}",
+  "asm.ord.first": "primer",
+  "asm.ord.second": "segundo",
+  "asm.ord.third": "tercer",
+  "asm.ord.fourth": "cuarto",
+  "asm.kind.reg": "un registro",
+  "asm.kind.imm": "un valor inmediato",
+  "asm.kind.label": "una etiqueta",
+  "asm.kind.mem": "una direcci\xF3n de memoria como 4($sp) o una etiqueta",
+  "asm.kind.freg": "un registro de coma flotante ($f0 a $f31)",
+  "asm.operandMust": "El {ordinal} operando de {mnemonic} debe ser {want}",
+  "asm.evenRegister": "{mnemonic} necesita un registro de n\xFAmero par para un double, pero se encontr\xF3 {found}",
+  "asm.conditionCode": "El c\xF3digo de condici\xF3n {text} debe estar entre 0 y 7",
+  "asm.imm16s": "El inmediato {text} no cabe en 16 bits (rango con signo de -32768 a 32767)",
+  "asm.imm16u": "El inmediato {text} no cabe en 16 bits (rango sin signo de 0 a 65535)",
+  "asm.shiftAmount": "El desplazamiento de bits {text} debe estar entre 0 y 31",
+  "asm.offset32": "El desplazamiento {text} no cabe en 32 bits",
+  "asm.address32": "La direcci\xF3n {text} no cabe en 32 bits",
+  "asm.imm32": "El inmediato {text} no cabe en 32 bits",
+  "asm.regOrImm": "El segundo operando de {mnemonic} debe ser un registro o un valor inmediato",
+  "asm.unknownInstruction": "Instrucci\xF3n desconocida {name}",
+  "asm.duplicateLabel": "Etiqueta duplicada {name} (definida por primera vez en la l\xEDnea {first})",
+  "asm.undefinedLabel": "Etiqueta no definida {name}",
+  "asm.branchAlign": "El destino del salto {name} no est\xE1 alineado a palabra",
+  "asm.branchFar": "El destino del salto {name} est\xE1 demasiado lejos ({offset} instrucciones)",
+  "asm.jumpAlign": "El destino del salto incondicional {name} no est\xE1 alineado a palabra",
+  "asm.jumpRegion": "El destino del salto incondicional {name} queda fuera de la regi\xF3n de 256 MB del salto",
+  "rt.line": "L\xEDnea {line}: {message}",
+  "rt.overflow": "Desbordamiento aritm\xE9tico en {op}",
+  "rt.overflowAddS": "Desbordamiento aritm\xE9tico en add.s (el resultado es infinito)",
+  "rt.divzero": "Divisi\xF3n por cero",
+  "rt.divzeroIn": 'Divisi\xF3n por cero en "{pseudo}"',
+  "rt.break": "Se ejecut\xF3 la instrucci\xF3n break",
+  "rt.alignWord": "Acceso a palabra no alineado en la direcci\xF3n {addr}",
+  "rt.alignDouble": "Acceso a doble palabra no alineado en la direcci\xF3n {addr} (ldc1/sdc1 necesitan un m\xFAltiplo de 8)",
+  "rt.syscallUnsupported": "Servicio de syscall no admitido {service} (admitidos: {list})",
+  "rt.inputChar": "Entrada de car\xE1cter no v\xE1lida: la l\xEDnea est\xE1 vac\xEDa (syscall 12)",
+  "rt.inputInt": "Entrada de entero no v\xE1lida {shown} (la syscall 5 lee un entero)",
+  "rt.inputFloat": "Entrada de float no v\xE1lida {shown} (syscall 6)",
+  "rt.inputDouble": "Entrada de double no v\xE1lida {shown} (syscall 7)",
+  "rt.sbrkNegative": "La petici\xF3n de sbrk ({n}) es una cantidad de heap negativa (syscall 9)",
+  "rt.sbrkTooBig": "La petici\xF3n de sbrk ({n}) supera el heap disponible (syscall 9)",
+  "rt.stepLimit": "Se alcanz\xF3 el l\xEDmite de pasos ({n} instrucciones)",
+  "rt.delaySlot": "No se admite un salto en una ranura de retardo (los saltos retardados est\xE1n activados)",
+  "rt.noInstructions": "El programa no tiene instrucciones",
+  "rt.leftProgram": "La ejecuci\xF3n sali\xF3 del programa en la direcci\xF3n {addr} (\xBFfalta la syscall de salida?)",
+  "rt.needInput": "El programa pidi\xF3 una entrada (syscall {service}), pero no quedan m\xE1s l\xEDneas de entrada. Usa --input o --input-file.",
+  "grade.settings": "Ajustes: adelantamiento {state}, saltos decididos en {branch}{limit}",
+  "grade.limit": ", l\xEDmite de ciclos {n}",
+  "grade.noFiles": "No se encontraron archivos .s ni .asm.",
+  "grade.file": "{file}: {passed}/{total} ({pct})",
+  "grade.summary": "{n} de {total} entregas pasaron todos los casos.",
+  "grade.mdLine": "Adelantamiento {state}, saltos decididos en {branch}{limit}. Calificado con Pipeline Embrujado.",
+  "grade.mdSubmission": "Entrega",
+  "grade.mdScore": "Puntuaci\xF3n",
+  "grade.mdPassed": "Aprobados",
+  "grade.mdCase": "Caso",
+  "grade.mdResult": "Resultado",
+  "grade.mdCycles": "Ciclos",
+  "grade.mdDetail": "Detalle",
+  "grade.mdPass": "correcto",
+  "grade.mdFail": "fallo",
+  "grade.asmError": "Error de ensamblado en la l\xEDnea {line}, columna {column}: {message}{more}",
+  "grade.more": " (y {n} m\xE1s)",
+  "grade.needInput": "El programa pidi\xF3 m\xE1s entradas de las que da el caso.",
+  "grade.stepLimit": "Se alcanz\xF3 el l\xEDmite de pasos.",
+  "grade.runtime": "Error de ejecuci\xF3n: {message}",
+  "grade.unknown": "desconocido",
+  "grade.wrong": "Salida incorrecta en la l\xEDnea {line}: se esperaba {expected} y se obtuvo {actual}",
+  "grade.noLine": "(sin l\xEDnea)",
+  "grade.over": "La salida es correcta, pero {cycles} ciclos superan el l\xEDmite de {limit}",
+  "grade.ok": "Salida correcta, {cycles} ciclos",
+  "grade.okLimit": "Salida correcta, {cycles} ciclos (l\xEDmite {limit})",
+  "cli.instructions": "Instrucciones: {n}",
+  "cli.cycles": "Ciclos (adelantamiento {state}, saltos decididos en {branch}{extra}): {n}",
+  "cli.delayed": ", saltos retardados",
+  "cli.predictor": ", predictor {kind} x{entries}",
+  "cli.fwdLine": "  adelantamiento activado: {on}, desactivado: {off}",
+  "cli.stallLine": "  ciclos de parada: {stall}, ciclos de vaciado: {flush}",
+  "cli.ghosts": "Fantasmas: {total} en {groups}"
 };
 var es = {
   code: "es",
@@ -3117,7 +3879,130 @@ var messages6 = {
   "tour.fp.title": "D\u1EA5u ph\u1EA9y \u0111\u1ED9ng",
   "tour.fp.caption": "l.d, add.d v\xE0 syscall 3 ho\u1EA1t \u0111\u1ED9ng nh\u01B0 trong MARS. C\xE1c thanh ghi $f hi\u1EC3n th\u1ECB hex, float v\xE0 c\u1EB7p ch\u1EB5n/l\u1EBB d\u01B0\u1EDBi d\u1EA1ng double.",
   "tour.cache.title": "Cache B\u1ECB \xC1m",
-  "tour.cache.caption": "B\u1EADt cache d\u1EEF li\u1EC7u: m\u1ED7i l\u1EA7n tr\u01B0\u1EE3t l\xE0 m\u1ED9t b\xF3ng ma k\xE8m l\xFD do (b\u1EAFt bu\u1ED9c, dung l\u01B0\u1EE3ng, xung \u0111\u1ED9t), c\xF9ng t\u1EF7 l\u1EC7 tr\xFAng v\xE0 AMAT."
+  "tour.cache.caption": "B\u1EADt cache d\u1EEF li\u1EC7u: m\u1ED7i l\u1EA7n tr\u01B0\u1EE3t l\xE0 m\u1ED9t b\xF3ng ma k\xE8m l\xFD do (b\u1EAFt bu\u1ED9c, dung l\u01B0\u1EE3ng, xung \u0111\u1ED9t), c\xF9ng t\u1EF7 l\u1EC7 tr\xFAng v\xE0 AMAT.",
+  // ---- v5: errors, teacher report and CLI text ----
+  "asm.dataTooLarge": "\u0110o\u1EA1n d\u1EEF li\u1EC7u l\u1EDBn h\u01A1n {max} byte",
+  "asm.directiveArgs.one": "{name} c\u1EA7n {want} \u0111\u1ED1i s\u1ED1, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.directiveArgs.other": "{name} c\u1EA7n {want} \u0111\u1ED1i s\u1ED1, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.want.exactly": "{n}",
+  "asm.want.atLeast": "\xEDt nh\u1EA5t {n}",
+  "asm.want.range": "{min} \u0111\u1EBFn {max}",
+  "asm.numberValue": "Gi\xE1 tr\u1ECB c\u1EE7a {name} ph\u1EA3i l\xE0 m\u1ED9t s\u1ED1, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.numberSize": "K\xEDch th\u01B0\u1EDBc c\u1EE7a .space ph\u1EA3i l\xE0 m\u1ED9t s\u1ED1, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.numberAmount": "Gi\xE1 tr\u1ECB c\u1EE7a .align ph\u1EA3i l\xE0 m\u1ED9t s\u1ED1, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.fits32": "Gi\xE1 tr\u1ECB {text} kh\xF4ng v\u1EEBa trong 32 bit",
+  "asm.fits16": "Gi\xE1 tr\u1ECB {text} kh\xF4ng v\u1EEBa trong 16 bit",
+  "asm.fitsByte": "Gi\xE1 tr\u1ECB {text} kh\xF4ng v\u1EEBa trong m\u1ED9t byte",
+  "asm.expectsString": "{name} c\u1EA7n m\u1ED9t chu\u1ED7i trong d\u1EA5u ngo\u1EB7c k\xE9p, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.spaceSize": "K\xEDch th\u01B0\u1EDBc c\u1EE7a .space ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn kh\xF4ng \xE2m, nh\u01B0ng t\xECm th\u1EA5y {text}",
+  "asm.alignAmount": "Gi\xE1 tr\u1ECB c\u1EE7a .align ph\u1EA3i l\xE0 0, 1, 2 ho\u1EB7c 3, nh\u01B0ng t\xECm th\u1EA5y {text}",
+  "asm.unknownDirective": "Ch\u1EC9 th\u1ECB kh\xF4ng r\xF5 {name}",
+  "asm.outsideText": "L\u1EC7nh {name} n\u1EB1m ngo\xE0i .text",
+  "asm.dataOnly": "{name} ch\u1EC9 \u0111\u01B0\u1EE3c d\xF9ng trong .data",
+  "asm.eqvTooFew": "Thi\u1EBFu to\xE1n h\u1EA1ng cho .eqv (h\xE3y vi\u1EBFt .eqv T\xCAN gi\xE1_tr\u1ECB)",
+  "asm.eqvMalformed": ".eqv sai \u0111\u1ECBnh d\u1EA1ng: {name} kh\xF4ng ph\u1EA3i l\xE0 m\u1ED9t t\xEAn",
+  "asm.eqvSelf": "Kh\xF4ng th\u1EC3 thay {name} b\u1EB1ng ch\xEDnh n\xF3 trong .eqv",
+  "asm.eqvDefined": "{name} \u0111\xE3 \u0111\u01B0\u1EE3c .eqv \u0111\u1ECBnh ngh\u0129a",
+  "asm.eqvTooMany": "C\xF3 qu\xE1 nhi\u1EC1u ph\xE9p thay .eqv tr\xEAn d\xF2ng n\xE0y (h\u01A1n {max})",
+  "asm.unknownRegister": "Thanh ghi kh\xF4ng r\xF5 {name}",
+  "asm.expectedRegAfterParen": 'C\u1EA7n m\u1ED9t thanh ghi sau "("',
+  "asm.expectedCloseParen": 'C\u1EA7n ")" sau {name}',
+  "asm.unexpectedInOperands": "C\xF3 {what} kh\xF4ng mong \u0111\u1EE3i trong c\xE1c to\xE1n h\u1EA1ng",
+  "asm.expectedOperand": 'C\u1EA7n m\u1ED9t to\xE1n h\u1EA1ng sau ","',
+  "asm.unexpectedInDirective": "C\xF3 {what} kh\xF4ng mong \u0111\u1EE3i trong \u0111\u1ED1i s\u1ED1 c\u1EE7a ch\u1EC9 th\u1ECB",
+  "asm.expectedValue": 'C\u1EA7n m\u1ED9t gi\xE1 tr\u1ECB sau ","',
+  "asm.labelDot": 'T\xEAn nh\xE3n kh\xF4ng \u0111\u01B0\u1EE3c b\u1EAFt \u0111\u1EA7u b\u1EB1ng "." ({name})',
+  "asm.invalidToken": "K\xFD hi\u1EC7u kh\xF4ng h\u1EE3p l\u1EC7",
+  "asm.expectedStatement": "C\u1EA7n m\u1ED9t nh\xE3n, ch\u1EC9 th\u1ECB ho\u1EB7c l\u1EC7nh, nh\u01B0ng t\xECm th\u1EA5y {what}",
+  "asm.invalidLabel": "Nh\xE3n kh\xF4ng h\u1EE3p l\u1EC7 {name}",
+  "asm.internal": "L\u1ED7i n\u1ED9i b\u1ED9 c\u1EE7a tr\xECnh h\u1EE3p d\u1ECBch",
+  "asm.unknownEscape": 'Chu\u1ED7i tho\xE1t kh\xF4ng r\xF5 "\\{ch}"',
+  "asm.unterminatedString": "Chu\u1ED7i k\xFD t\u1EF1 ch\u01B0a \u0111\u01B0\u1EE3c \u0111\xF3ng",
+  "asm.unterminatedChar": "H\u1EB1ng k\xFD t\u1EF1 ch\u01B0a \u0111\u01B0\u1EE3c \u0111\xF3ng",
+  "asm.malformedChar": "H\u1EB1ng k\xFD t\u1EF1 sai \u0111\u1ECBnh d\u1EA1ng",
+  "asm.malformedNumber": 'S\u1ED1 sai \u0111\u1ECBnh d\u1EA1ng "{text}"',
+  "asm.unexpectedChar": 'K\xFD t\u1EF1 kh\xF4ng mong \u0111\u1EE3i "{ch}"',
+  "asm.operandCount.one": "{mnemonic} c\u1EA7n {n} to\xE1n h\u1EA1ng, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.operandCount.other": "{mnemonic} c\u1EA7n {n} to\xE1n h\u1EA1ng, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.ord.first": "th\u1EE9 nh\u1EA5t",
+  "asm.ord.second": "th\u1EE9 hai",
+  "asm.ord.third": "th\u1EE9 ba",
+  "asm.ord.fourth": "th\u1EE9 t\u01B0",
+  "asm.kind.reg": "m\u1ED9t thanh ghi",
+  "asm.kind.imm": "m\u1ED9t gi\xE1 tr\u1ECB t\u1EE9c th\u1EDDi",
+  "asm.kind.label": "m\u1ED9t nh\xE3n",
+  "asm.kind.mem": "m\u1ED9t \u0111\u1ECBa ch\u1EC9 b\u1ED9 nh\u1EDB nh\u01B0 4($sp) ho\u1EB7c m\u1ED9t nh\xE3n",
+  "asm.kind.freg": "m\u1ED9t thanh ghi d\u1EA5u ph\u1EA9y \u0111\u1ED9ng ($f0 \u0111\u1EBFn $f31)",
+  "asm.operandMust": "To\xE1n h\u1EA1ng {ordinal} c\u1EE7a {mnemonic} ph\u1EA3i l\xE0 {want}",
+  "asm.evenRegister": "{mnemonic} c\u1EA7n thanh ghi c\xF3 s\u1ED1 ch\u1EB5n cho double, nh\u01B0ng t\xECm th\u1EA5y {found}",
+  "asm.conditionCode": "M\xE3 \u0111i\u1EC1u ki\u1EC7n {text} ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 7",
+  "asm.imm16s": "Gi\xE1 tr\u1ECB t\u1EE9c th\u1EDDi {text} kh\xF4ng v\u1EEBa trong 16 bit (kho\u1EA3ng c\xF3 d\u1EA5u t\u1EEB -32768 \u0111\u1EBFn 32767)",
+  "asm.imm16u": "Gi\xE1 tr\u1ECB t\u1EE9c th\u1EDDi {text} kh\xF4ng v\u1EEBa trong 16 bit (kho\u1EA3ng kh\xF4ng d\u1EA5u t\u1EEB 0 \u0111\u1EBFn 65535)",
+  "asm.shiftAmount": "S\u1ED1 bit d\u1ECBch {text} ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 31",
+  "asm.offset32": "\u0110\u1ED9 l\u1EC7ch {text} kh\xF4ng v\u1EEBa trong 32 bit",
+  "asm.address32": "\u0110\u1ECBa ch\u1EC9 {text} kh\xF4ng v\u1EEBa trong 32 bit",
+  "asm.imm32": "Gi\xE1 tr\u1ECB t\u1EE9c th\u1EDDi {text} kh\xF4ng v\u1EEBa trong 32 bit",
+  "asm.regOrImm": "To\xE1n h\u1EA1ng th\u1EE9 hai c\u1EE7a {mnemonic} ph\u1EA3i l\xE0 m\u1ED9t thanh ghi ho\u1EB7c m\u1ED9t gi\xE1 tr\u1ECB t\u1EE9c th\u1EDDi",
+  "asm.unknownInstruction": "L\u1EC7nh kh\xF4ng r\xF5 {name}",
+  "asm.duplicateLabel": "Nh\xE3n b\u1ECB tr\xF9ng {name} (\u0111\u01B0\u1EE3c \u0111\u1ECBnh ngh\u0129a l\u1EA7n \u0111\u1EA7u \u1EDF d\xF2ng {first})",
+  "asm.undefinedLabel": "Nh\xE3n ch\u01B0a \u0111\u01B0\u1EE3c \u0111\u1ECBnh ngh\u0129a {name}",
+  "asm.branchAlign": "\u0110\xEDch c\u1EE7a nh\xE1nh {name} kh\xF4ng c\u0103n theo t\u1EEB",
+  "asm.branchFar": "\u0110\xEDch c\u1EE7a nh\xE1nh {name} qu\xE1 xa ({offset} l\u1EC7nh)",
+  "asm.jumpAlign": "\u0110\xEDch c\u1EE7a l\u1EC7nh nh\u1EA3y {name} kh\xF4ng c\u0103n theo t\u1EEB",
+  "asm.jumpRegion": "\u0110\xEDch c\u1EE7a l\u1EC7nh nh\u1EA3y {name} n\u1EB1m ngo\xE0i v\xF9ng 256 MB c\u1EE7a l\u1EC7nh nh\u1EA3y",
+  "rt.line": "D\xF2ng {line}: {message}",
+  "rt.overflow": "Tr\xE0n s\u1ED1 h\u1ECDc trong {op}",
+  "rt.overflowAddS": "Tr\xE0n s\u1ED1 h\u1ECDc trong add.s (k\u1EBFt qu\u1EA3 l\xE0 v\xF4 c\u1EF1c)",
+  "rt.divzero": "Chia cho 0",
+  "rt.divzeroIn": 'Chia cho 0 trong "{pseudo}"',
+  "rt.break": "L\u1EC7nh break \u0111\xE3 \u0111\u01B0\u1EE3c th\u1EF1c hi\u1EC7n",
+  "rt.alignWord": "Truy c\u1EADp t\u1EEB kh\xF4ng c\u0103n ch\u1EC9nh t\u1EA1i \u0111\u1ECBa ch\u1EC9 {addr}",
+  "rt.alignDouble": "Truy c\u1EADp t\u1EEB k\xE9p kh\xF4ng c\u0103n ch\u1EC9nh t\u1EA1i \u0111\u1ECBa ch\u1EC9 {addr} (ldc1/sdc1 c\u1EA7n b\u1ED9i s\u1ED1 c\u1EE7a 8)",
+  "rt.syscallUnsupported": "D\u1ECBch v\u1EE5 syscall kh\xF4ng \u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3 {service} (\u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3: {list})",
+  "rt.inputChar": "D\u1EEF li\u1EC7u nh\u1EADp k\xFD t\u1EF1 kh\xF4ng h\u1EE3p l\u1EC7: d\xF2ng tr\u1ED1ng (syscall 12)",
+  "rt.inputInt": "D\u1EEF li\u1EC7u nh\u1EADp s\u1ED1 nguy\xEAn kh\xF4ng h\u1EE3p l\u1EC7 {shown} (syscall 5 \u0111\u1ECDc m\u1ED9t s\u1ED1 nguy\xEAn)",
+  "rt.inputFloat": "D\u1EEF li\u1EC7u nh\u1EADp float kh\xF4ng h\u1EE3p l\u1EC7 {shown} (syscall 6)",
+  "rt.inputDouble": "D\u1EEF li\u1EC7u nh\u1EADp double kh\xF4ng h\u1EE3p l\u1EC7 {shown} (syscall 7)",
+  "rt.sbrkNegative": "Y\xEAu c\u1EA7u sbrk ({n}) l\xE0 l\u01B0\u1EE3ng heap \xE2m (syscall 9)",
+  "rt.sbrkTooBig": "Y\xEAu c\u1EA7u sbrk ({n}) v\u01B0\u1EE3t qu\xE1 heap hi\u1EC7n c\xF3 (syscall 9)",
+  "rt.stepLimit": "\u0110\xE3 \u0111\u1EA1t gi\u1EDBi h\u1EA1n s\u1ED1 b\u01B0\u1EDBc ({n} l\u1EC7nh)",
+  "rt.delaySlot": "Kh\xF4ng h\u1ED7 tr\u1EE3 nh\xE1nh ho\u1EB7c l\u1EC7nh nh\u1EA3y trong khe tr\u1EC5 (nh\xE1nh tr\u1EC5 \u0111ang b\u1EADt)",
+  "rt.noInstructions": "Ch\u01B0\u01A1ng tr\xECnh kh\xF4ng c\xF3 l\u1EC7nh n\xE0o",
+  "rt.leftProgram": "Vi\u1EC7c th\u1EF1c thi \u0111\xE3 ra kh\u1ECFi ch\u01B0\u01A1ng tr\xECnh t\u1EA1i \u0111\u1ECBa ch\u1EC9 {addr} (thi\u1EBFu syscall tho\xE1t?)",
+  "rt.needInput": "Ch\u01B0\u01A1ng tr\xECnh y\xEAu c\u1EA7u d\u1EEF li\u1EC7u nh\u1EADp (syscall {service}) nh\u01B0ng kh\xF4ng c\xF2n d\xF2ng nh\u1EADp n\xE0o. H\xE3y d\xF9ng --input ho\u1EB7c --input-file.",
+  "grade.settings": "C\xE0i \u0111\u1EB7t: forwarding {state}, nh\xE1nh \u0111\u01B0\u1EE3c quy\u1EBFt \u0111\u1ECBnh \u1EDF {branch}{limit}",
+  "grade.limit": ", gi\u1EDBi h\u1EA1n chu k\u1EF3 {n}",
+  "grade.noFiles": "Kh\xF4ng t\xECm th\u1EA5y t\u1EC7p .s ho\u1EB7c .asm n\xE0o.",
+  "grade.file": "{file}: {passed}/{total} ({pct})",
+  "grade.summary": "{n} tr\xEAn {total} b\xE0i n\u1ED9p qua \u0111\u01B0\u1EE3c m\u1ECDi tr\u01B0\u1EDDng h\u1EE3p.",
+  "grade.mdLine": "Forwarding {state}, nh\xE1nh \u0111\u01B0\u1EE3c quy\u1EBFt \u0111\u1ECBnh \u1EDF {branch}{limit}. \u0110\u01B0\u1EE3c ch\u1EA5m b\u1EDFi Pipeline B\u1ECB \xC1m.",
+  "grade.mdSubmission": "B\xE0i n\u1ED9p",
+  "grade.mdScore": "\u0110i\u1EC3m",
+  "grade.mdPassed": "\u0110\u1EA1t",
+  "grade.mdCase": "Tr\u01B0\u1EDDng h\u1EE3p",
+  "grade.mdResult": "K\u1EBFt qu\u1EA3",
+  "grade.mdCycles": "Chu k\u1EF3",
+  "grade.mdDetail": "Chi ti\u1EBFt",
+  "grade.mdPass": "\u0111\u1EA1t",
+  "grade.mdFail": "kh\xF4ng \u0111\u1EA1t",
+  "grade.asmError": "L\u1ED7i h\u1EE3p d\u1ECBch \u1EDF d\xF2ng {line}, c\u1ED9t {column}: {message}{more}",
+  "grade.more": " (v\xE0 {n} l\u1ED7i n\u1EEFa)",
+  "grade.needInput": "Ch\u01B0\u01A1ng tr\xECnh y\xEAu c\u1EA7u nhi\u1EC1u d\u1EEF li\u1EC7u nh\u1EADp h\u01A1n m\u1EE9c tr\u01B0\u1EDDng h\u1EE3p n\xE0y cung c\u1EA5p.",
+  "grade.stepLimit": "\u0110\xE3 \u0111\u1EA1t gi\u1EDBi h\u1EA1n s\u1ED1 b\u01B0\u1EDBc.",
+  "grade.runtime": "L\u1ED7i khi ch\u1EA1y: {message}",
+  "grade.unknown": "kh\xF4ng r\xF5",
+  "grade.wrong": "K\u1EBFt qu\u1EA3 sai \u1EDF d\xF2ng {line}: mong \u0111\u1EE3i {expected}, nh\u1EADn \u0111\u01B0\u1EE3c {actual}",
+  "grade.noLine": "(kh\xF4ng c\xF3 d\xF2ng)",
+  "grade.over": "K\u1EBFt qu\u1EA3 \u0111\xFAng, nh\u01B0ng {cycles} chu k\u1EF3 v\u01B0\u1EE3t gi\u1EDBi h\u1EA1n {limit}",
+  "grade.ok": "K\u1EBFt qu\u1EA3 \u0111\xFAng, {cycles} chu k\u1EF3",
+  "grade.okLimit": "K\u1EBFt qu\u1EA3 \u0111\xFAng, {cycles} chu k\u1EF3 (gi\u1EDBi h\u1EA1n {limit})",
+  "cli.instructions": "S\u1ED1 l\u1EC7nh: {n}",
+  "cli.cycles": "Chu k\u1EF3 (forwarding {state}, nh\xE1nh \u0111\u01B0\u1EE3c quy\u1EBFt \u0111\u1ECBnh \u1EDF {branch}{extra}): {n}",
+  "cli.delayed": ", nh\xE1nh tr\u1EC5",
+  "cli.predictor": ", b\u1ED9 d\u1EF1 \u0111o\xE1n {kind} x{entries}",
+  "cli.fwdLine": "  forwarding b\u1EADt: {on}, forwarding t\u1EAFt: {off}",
+  "cli.stallLine": "  chu k\u1EF3 stall: {stall}, chu k\u1EF3 flush: {flush}",
+  "cli.ghosts": "B\xF3ng ma: {total} trong {groups}"
 };
 var vi = {
   code: "vi",
@@ -3601,7 +4486,8 @@ function signExtend16(v) {
 // src/core/assembler/errors.ts
 var MAX_ERRORS = 50;
 function asmError(line, column, message) {
-  return { line, column: Math.max(1, column), message };
+  if (typeof message === "string") return { line, column: Math.max(1, column), message };
+  return { line, column: Math.max(1, column), message: message.message, code: message.code, args: message.args };
 }
 function finalizeErrors(errors) {
   return [...errors].sort((a, b) => a.line - b.line || a.column - b.column).slice(0, MAX_ERRORS);
@@ -3628,7 +4514,7 @@ var DataImage = class {
   size = 0;
   ensure(extra, at) {
     const need = this.size + extra;
-    if (need > MAX_DATA_BYTES) err(at, `Data segment is larger than ${MAX_DATA_BYTES} bytes`);
+    if (need > MAX_DATA_BYTES) err(at, coded("asm.dataTooLarge", { max: String(MAX_DATA_BYTES) }));
     if (need <= this.buf.length) return;
     let cap2 = this.buf.length;
     while (cap2 < need) cap2 *= 2;
@@ -3665,13 +4551,15 @@ var DataImage = class {
 function requireArgs(d, min, max) {
   const n = d.args.length;
   if (n < min || n > max) {
-    const want = min === max ? `${min}` : max === Infinity ? `at least ${min}` : `${min} to ${max}`;
+    const want = min === max ? "@asm.want.exactly" : max === Infinity ? "@asm.want.atLeast" : "@asm.want.range";
     const largest = max === Infinity ? min : max;
-    err(d.args[max] ?? d, `${d.name} expects ${want} argument${largest === 1 ? "" : "s"}, found ${n}`);
+    err(d.args[max] ?? d, coded(largest === 1 ? "asm.directiveArgs.one" : "asm.directiveArgs.other", { name: d.name, want, n: min, min, max: max === Infinity ? 0 : max, found: n }));
   }
 }
 function numberArg(t2, what) {
-  if (t2.kind !== "number") err(t2, `${what} must be a number, found ${quote(t2.text)}`);
+  if (t2.kind !== "number") {
+    err(t2, what === ".space size" ? coded("asm.numberSize", { found: quote(t2.text) }) : what === ".align amount" ? coded("asm.numberAmount", { found: quote(t2.text) }) : coded("asm.numberValue", { name: what.replace(/ value$/, ""), found: quote(t2.text) }));
+  }
   return t2.value;
 }
 function layout2(statements) {
@@ -3700,7 +4588,7 @@ function layout2(statements) {
             data.pushWord(0, a);
           } else {
             const v = numberArg(a, ".word value");
-            if (!fits32(v)) err(a, `Value ${a.text} does not fit in 32 bits`);
+            if (!fits32(v)) err(a, coded("asm.fits32", { text: a.text }));
             data.pushWord(v, a);
           }
         }
@@ -3730,7 +4618,7 @@ function layout2(statements) {
         placePending();
         for (const a of d.args) {
           const v = numberArg(a, ".half value");
-          if (!Number.isInteger(v) || v < -32768 || v > 65535) err(a, `Value ${a.text} does not fit in 16 bits`);
+          if (!Number.isInteger(v) || v < -32768 || v > 65535) err(a, coded("asm.fits16", { text: a.text }));
           data.pushByte(v & 255, a);
           data.pushByte(v >> 8 & 255, a);
         }
@@ -3741,7 +4629,7 @@ function layout2(statements) {
         placePending();
         for (const a of d.args) {
           const v = numberArg(a, ".byte value");
-          if (!Number.isInteger(v) || v < -128 || v > 255) err(a, `Value ${a.text} does not fit in a byte`);
+          if (!Number.isInteger(v) || v < -128 || v > 255) err(a, coded("asm.fitsByte", { text: a.text }));
           data.pushByte(v, a);
         }
         break;
@@ -3752,7 +4640,7 @@ function layout2(statements) {
         placePending();
         const encoder = new TextEncoder();
         for (const a of d.args) {
-          if (a.kind !== "string") err(a, `${d.name} expects a string in double quotes, found ${quote(a.text)}`);
+          if (a.kind !== "string") err(a, coded("asm.expectsString", { name: d.name, found: quote(a.text) }));
           for (const b of encoder.encode(a.str)) data.pushByte(b, a);
           if (d.name === ".asciiz") data.pushByte(0, a);
         }
@@ -3762,7 +4650,7 @@ function layout2(statements) {
         requireArgs(d, 1, 1);
         const a = d.args[0];
         const n = numberArg(a, ".space size");
-        if (!Number.isInteger(n) || n < 0) err(a, `.space size must be a non-negative integer, found ${a.text}`);
+        if (!Number.isInteger(n) || n < 0) err(a, coded("asm.spaceSize", { text: a.text }));
         placePending();
         data.zeros(n, a);
         break;
@@ -3771,7 +4659,7 @@ function layout2(statements) {
         requireArgs(d, 1, 1);
         const a = d.args[0];
         const n = numberArg(a, ".align amount");
-        if (!Number.isInteger(n) || n < 0 || n > 3) err(a, `.align amount must be 0, 1, 2 or 3, found ${a.text}`);
+        if (!Number.isInteger(n) || n < 0 || n > 3) err(a, coded("asm.alignAmount", { text: a.text }));
         if (n === 0) {
           autoAlign = false;
           return;
@@ -3781,7 +4669,7 @@ function layout2(statements) {
         break;
       }
       default:
-        err(d, `Unknown directive ${quote(d.name)}`);
+        err(d, coded("asm.unknownDirective", { name: quote(d.name) }));
     }
   };
   for (const s of statements) {
@@ -3793,7 +4681,7 @@ function layout2(statements) {
         continue;
       }
       if (s.kind === "instr") {
-        if (section !== "text") err(s, `Instruction ${quote(s.mnemonic)} is outside .text`);
+        if (section !== "text") err(s, coded("asm.outsideText", { name: quote(s.mnemonic) }));
         textItems.push(s);
         continue;
       }
@@ -3810,7 +4698,7 @@ function layout2(statements) {
       }
       if (section === "text") {
         const known = [".word", ".half", ".byte", ".float", ".double", ".ascii", ".asciiz", ".space", ".align"].includes(s.name);
-        err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
+        err(s, known ? coded("asm.dataOnly", { name: s.name }) : coded("asm.unknownDirective", { name: quote(s.name) }));
       }
       dataDirective(s);
     } catch (e) {
@@ -3867,7 +4755,7 @@ function readQuoted(text, start, quote2) {
       if (decoded === void 0) {
         let j = i + 2;
         while (j < text.length && text[j] !== quote2) j += text[j] === "\\" ? 2 : 1;
-        return { ok: false, message: `Unknown escape sequence "\\${next}"`, end: Math.min(j + 1, text.length) };
+        return { ok: false, coded: coded("asm.unknownEscape", { ch: next }), end: Math.min(j + 1, text.length) };
       }
       out += decoded;
       i += 2;
@@ -3878,7 +4766,7 @@ function readQuoted(text, start, quote2) {
   }
   return {
     ok: false,
-    message: quote2 === '"' ? "Unterminated string literal" : "Unterminated character literal",
+    coded: coded(quote2 === '"' ? "asm.unterminatedString" : "asm.unterminatedChar"),
     end: text.length
   };
 }
@@ -3886,7 +4774,7 @@ function lexLine(text, line) {
   const tokens = [];
   let i = 0;
   const push = (kind, start, end, extra = {}) => {
-    tokens.push({ kind, text: text.slice(start, end), line, column: start + 1, ...extra });
+    tokens.push({ kind, text: text.slice(start, end), line, column: start + 1, ...extra, ...extra.coded === void 0 ? {} : { message: extra.coded.message } });
   };
   while (i < text.length) {
     const c = text[i];
@@ -3918,7 +4806,7 @@ function lexLine(text, line) {
     if (c === '"') {
       const r = readQuoted(text, i + 1, '"');
       if (r.ok) push("string", i, r.end, { str: r.value });
-      else push("error", i, r.end, { message: r.message });
+      else push("error", i, r.end, { coded: r.coded });
       i = r.end;
       continue;
     }
@@ -3927,7 +4815,7 @@ function lexLine(text, line) {
       if (r.ok && [...r.value].length === 1) {
         push("number", i, r.end, { value: r.value.codePointAt(0) });
       } else {
-        push("error", i, r.end, { message: r.ok ? "Malformed character literal" : r.message });
+        push("error", i, r.end, { coded: r.ok ? coded("asm.malformedChar") : r.coded });
       }
       i = r.end;
       continue;
@@ -3952,7 +4840,7 @@ function lexLine(text, line) {
       const raw = text.slice(i, j);
       const exact2 = NUMBER.exec(raw);
       if (exact2 === null || exact2[0].length !== raw.length) {
-        push("error", i, j, { message: `Malformed number "${raw.length > 40 ? raw.slice(0, 40) + "..." : raw}"` });
+        push("error", i, j, { coded: coded("asm.malformedNumber", { text: raw.length > 40 ? raw.slice(0, 40) + "..." : raw }) });
       } else {
         push("number", i, j, { value: parseNumber(raw) });
       }
@@ -3969,7 +4857,7 @@ function lexLine(text, line) {
     const cp = text.codePointAt(i);
     const len = cp > 65535 ? 2 : 1;
     const shown2 = cp < 32 || cp === 127 ? `U+${cp.toString(16).toUpperCase().padStart(4, "0")}` : String.fromCodePoint(cp);
-    push("error", i, i + len, { message: `Unexpected character "${shown2}"` });
+    push("error", i, i + len, { coded: coded("asm.unexpectedChar", { ch: shown2 }) });
     i += len;
   }
   return tokens;
@@ -3990,23 +4878,23 @@ var EqvTable = class {
       const dir = tokens[dirPos];
       const name = tokens[dirPos + 1];
       if (name === void 0 || tokens.length < dirPos + 3) {
-        errors.push(asmError(lineNo, dir.column, "Too few operands for .eqv (write .eqv NAME value)"));
+        errors.push(asmError(lineNo, dir.column, coded("asm.eqvTooFew")));
         return null;
       }
       if (name.kind !== "ident" || name.text.startsWith(".")) {
-        errors.push(asmError(lineNo, name.column, `Malformed .eqv: ${quote(name.text)} is not a name`));
+        errors.push(asmError(lineNo, name.column, coded("asm.eqvMalformed", { name: quote(name.text) })));
         return null;
       }
       const rest = tokens.slice(dirPos + 2);
       if (rest.some((t2) => t2.text === name.text)) {
-        errors.push(asmError(lineNo, dir.column, `Cannot substitute ${name.text} for itself in .eqv`));
+        errors.push(asmError(lineNo, dir.column, coded("asm.eqvSelf", { name: name.text })));
         return null;
       }
       const last = rest[rest.length - 1];
       const expression = text.slice(rest[0].column - 1, last.column - 1 + last.text.length);
       const old = this.map.get(name.text);
       if (old !== void 0 && old !== expression) {
-        errors.push(asmError(lineNo, name.column, `${quote(name.text)} is already defined by .eqv`));
+        errors.push(asmError(lineNo, name.column, coded("asm.eqvDefined", { name: quote(name.text) })));
         return null;
       }
       this.map.set(name.text, expression);
@@ -4019,7 +4907,7 @@ var EqvTable = class {
       if (hit === void 0) return line;
       line = line.slice(0, hit.column - 1) + this.map.get(hit.text) + line.slice(hit.column - 1 + hit.text.length);
     }
-    errors.push(asmError(lineNo, 1, `Too many .eqv substitutions on this line (more than ${MAX_SUBSTITUTIONS})`));
+    errors.push(asmError(lineNo, 1, coded("asm.eqvTooMany", { max: String(MAX_SUBSTITUTIONS) })));
     return text;
   }
 };
@@ -4042,19 +4930,19 @@ function endColumn(tokens) {
 }
 function parseRegisterToken(t2) {
   const r = parseRegister(t2.text);
-  if (r === void 0) fail(t2, t2.line, t2.column, `Unknown register ${quote(t2.text)}`);
+  if (r === void 0) fail(t2, t2.line, t2.column, coded("asm.unknownRegister", { name: quote(t2.text) }));
   return r;
 }
 function parseBase(tokens, i, lineNo) {
   const open = tokens[i];
   const regTok = tokens[i + 1];
   if (regTok === void 0 || regTok.kind !== "register") {
-    fail(regTok, lineNo, open.column + 1, `Expected a register after "("`);
+    fail(regTok, lineNo, open.column + 1, coded("asm.expectedRegAfterParen"));
   }
   const base = parseRegisterToken(regTok);
   const close = tokens[i + 2];
   if (close === void 0 || close.kind !== "rparen") {
-    fail(close, lineNo, regTok.column + regTok.text.length, `Expected ")" after ${quote(regTok.text)}`);
+    fail(close, lineNo, regTok.column + regTok.text.length, coded("asm.expectedCloseParen", { name: quote(regTok.text) }));
   }
   return { base, next: i + 3 };
 }
@@ -4086,7 +4974,7 @@ function parseOperand(tokens, i, lineNo) {
       return { op: { kind: "mem", base, offset: null, tok: t2 }, next: after };
     }
     default:
-      return fail(t2, lineNo, t2.column, `Unexpected ${describe(t2)} in operands`);
+      return fail(t2, lineNo, t2.column, coded("asm.unexpectedInOperands", { what: describe(t2) }));
   }
 }
 function parseOperands(tokens, start, lineNo) {
@@ -4098,7 +4986,7 @@ function parseOperands(tokens, start, lineNo) {
     i = next;
     const sep = tokens[i];
     if (sep?.kind === "comma") {
-      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, 'Expected an operand after ","');
+      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, coded("asm.expectedOperand"));
       i += 1;
     }
   }
@@ -4110,13 +4998,13 @@ function parseDirectiveArgs(tokens, start, lineNo) {
   while (i < tokens.length) {
     const t2 = tokens[i];
     if (t2.kind !== "number" && t2.kind !== "string" && t2.kind !== "ident") {
-      fail(t2, lineNo, t2.column, `Unexpected ${describe(t2)} in directive arguments`);
+      fail(t2, lineNo, t2.column, coded("asm.unexpectedInDirective", { what: describe(t2) }));
     }
     args.push(t2);
     i += 1;
     const sep = tokens[i];
     if (sep?.kind === "comma") {
-      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, 'Expected a value after ","');
+      if (i + 1 >= tokens.length) fail(sep, lineNo, sep.column, coded("asm.expectedValue"));
       i += 1;
     }
   }
@@ -4127,19 +5015,19 @@ function parseLine(text, lineNo, out) {
   let i = 0;
   while (tokens[i]?.kind === "ident" && tokens[i + 1]?.kind === "colon") {
     const t2 = tokens[i];
-    if (t2.text.startsWith(".")) fail(t2, lineNo, t2.column, `Label names cannot start with "." (${quote(t2.text)})`);
+    if (t2.text.startsWith(".")) fail(t2, lineNo, t2.column, coded("asm.labelDot", { name: quote(t2.text) }));
     out.push({ kind: "label", name: t2.text, line: lineNo, column: t2.column });
     i += 2;
   }
   const bad = tokens.find((t2) => t2.kind === "error");
-  if (bad !== void 0) fail(bad, lineNo, bad.column, bad.message ?? "Invalid token");
+  if (bad !== void 0) fail(bad, lineNo, bad.column, bad.coded ?? coded("asm.invalidToken"));
   const head = tokens[i];
   if (head === void 0) return;
   if (head.kind !== "ident") {
-    fail(head, lineNo, head.column, `Expected a label, directive or instruction, found ${describe(head)}`);
+    fail(head, lineNo, head.column, coded("asm.expectedStatement", { what: describe(head) }));
   }
   if (tokens[i + 1]?.kind === "colon") {
-    fail(head, lineNo, head.column, `Invalid label ${quote(head.text)}`);
+    fail(head, lineNo, head.column, coded("asm.invalidLabel", { name: quote(head.text) }));
   }
   if (head.text.startsWith(".")) {
     const args = parseDirectiveArgs(tokens, i + 1, lineNo);
@@ -4176,7 +5064,7 @@ function parse(source2) {
         errors.push(e.error);
         statements.push(...lineStatements.filter((s) => s.kind === "label"));
       } else {
-        errors.push(asmError(lineNo, 1, "Internal assembler error"));
+        errors.push(asmError(lineNo, 1, coded("asm.internal")));
       }
     }
   });
@@ -4203,17 +5091,19 @@ var ExpandError = class extends Error {
 function fail2(at, message) {
   throw new ExpandError(asmError(at.line, at.column, message));
 }
-var ORDINAL = ["first", "second", "third", "fourth"];
+var ORDINAL = ["@asm.ord.first", "@asm.ord.second", "@asm.ord.third", "@asm.ord.fourth"];
 var WANT_TEXT = {
-  reg: "a register",
-  imm: "an immediate value",
-  label: "a label",
-  mem: "a memory address such as 4($sp) or a label"
+  reg: "@asm.kind.reg",
+  imm: "@asm.kind.imm",
+  label: "@asm.kind.label",
+  mem: "@asm.kind.mem",
+  freg: "@asm.kind.freg"
 };
+var mustBe = (i, mnemonic, want) => coded("asm.operandMust", { ordinal: ORDINAL[i], mnemonic, want: WANT_TEXT[want] });
 function checkCount(s, n) {
   if (s.operands.length !== n) {
     const extra = s.operands[n];
-    fail2(extra?.tok ?? s, `${s.mnemonic} expects ${n} operand${n === 1 ? "" : "s"}, found ${s.operands.length}`);
+    fail2(extra?.tok ?? s, coded(n === 1 ? "asm.operandCount.one" : "asm.operandCount.other", { mnemonic: s.mnemonic, n: String(n), found: String(s.operands.length) }));
   }
 }
 function operand(s, i) {
@@ -4221,21 +5111,21 @@ function operand(s, i) {
 }
 function reg(s, i) {
   const o = operand(s, i);
-  if (o.kind !== "reg") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.reg}`);
+  if (o.kind !== "reg") fail2(o.tok, mustBe(i, s.mnemonic, "reg"));
   return o.reg;
 }
 function freg(s, i, width) {
   const o = operand(s, i);
-  if (o.kind !== "freg") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be a floating-point register ($f0 to $f31)`);
+  if (o.kind !== "freg") fail2(o.tok, mustBe(i, s.mnemonic, "freg"));
   if (width === "d" && o.reg % 2 === 1) {
-    fail2(o.tok, `${s.mnemonic} needs an even-numbered register for a double, found ${o.tok.text}`);
+    fail2(o.tok, coded("asm.evenRegister", { mnemonic: s.mnemonic, found: o.tok.text }));
   }
   return o.reg;
 }
 function conditionCode(s, total) {
   if (s.operands.length === total + 1 && s.operands[0].kind === "imm") {
     const { value, tok } = immediate(s, 0);
-    if (!Number.isInteger(value) || value < 0 || value > 7) fail2(tok, `Condition code ${tok.text} must be 0 to 7`);
+    if (!Number.isInteger(value) || value < 0 || value > 7) fail2(tok, coded("asm.conditionCode", { text: tok.text }));
     return { cc: value, shift: 1 };
   }
   checkCount(s, total);
@@ -4243,23 +5133,23 @@ function conditionCode(s, total) {
 }
 function label(s, i) {
   const o = operand(s, i);
-  if (o.kind !== "label") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.label}`);
+  if (o.kind !== "label") fail2(o.tok, mustBe(i, s.mnemonic, "label"));
   return { name: o.name, tok: o.tok };
 }
 function immediate(s, i) {
   const o = operand(s, i);
-  if (o.kind !== "imm") fail2(o.tok, `The ${ORDINAL[i]} operand of ${s.mnemonic} must be ${WANT_TEXT.imm}`);
+  if (o.kind !== "imm") fail2(o.tok, mustBe(i, s.mnemonic, "imm"));
   return { value: o.value, tok: o.tok };
 }
 function ref(name, kind, tok) {
   return { name, kind, line: tok.line, column: tok.column };
 }
 function checkSigned16(v, tok) {
-  if (!fitsSigned16(v)) fail2(tok, `Immediate ${tok.text} does not fit in 16 bits (signed range -32768 to 32767)`);
+  if (!fitsSigned16(v)) fail2(tok, coded("asm.imm16s", { text: tok.text }));
   return v;
 }
 function checkUnsigned16(v, tok) {
-  if (!fitsUnsigned16(v)) fail2(tok, `Immediate ${tok.text} does not fit in 16 bits (unsigned range 0 to 65535)`);
+  if (!fitsUnsigned16(v)) fail2(tok, coded("asm.imm16u", { text: tok.text }));
   return v;
 }
 function expandReal(s, op, shape) {
@@ -4277,7 +5167,7 @@ function expandReal(s, op, shape) {
       const rd = reg(s, 0);
       const rt = reg(s, 1);
       const { value, tok } = immediate(s, 2);
-      if (!Number.isInteger(value) || value < 0 || value > 31) fail2(tok, `Shift amount ${tok.text} must be 0 to 31`);
+      if (!Number.isInteger(value) || value < 0 || value > 31) fail2(tok, coded("asm.shiftAmount", { text: tok.text }));
       return [{ op, rd, rt, shamt: value, line }];
     }
     case "rs":
@@ -4358,7 +5248,7 @@ function expandMemory(s, op, fromAlias = false) {
       if (o.offset.kind === "imm") {
         const v = o.offset.value;
         if (fitsSigned16(v) && !fromAlias) return [{ op, ...dest, rs: o.base, imm: v, ...simple }];
-        if (!fits32(v)) fail2(o.tok, `Offset ${o.tok.text} does not fit in 32 bits`);
+        if (!fits32(v)) fail2(o.tok, coded("asm.offset32", { text: o.tok.text }));
         if (!fp && fitsUnsigned16(v)) {
           return [
             { op: "ori", rt: AT, rs: ZERO, imm: v, ...pseudo },
@@ -4386,7 +5276,7 @@ function expandMemory(s, op, fromAlias = false) {
         { op, ...dest, rs: AT, ref: ref(o.name, "loMem", o.tok), ...pseudo }
       ];
     case "imm": {
-      if (!fits32(o.value)) fail2(o.tok, `Address ${o.tok.text} does not fit in 32 bits`);
+      if (!fits32(o.value)) fail2(o.tok, coded("asm.address32", { text: o.tok.text }));
       if (fitsSigned16(o.value)) return [{ op, ...dest, rs: ZERO, imm: o.value, ...simple }];
       if (!fp && fitsUnsigned16(o.value)) {
         return [
@@ -4401,7 +5291,7 @@ function expandMemory(s, op, fromAlias = false) {
       ];
     }
     default:
-      return fail2(o.tok, `The second operand of ${s.mnemonic} must be ${WANT_TEXT.mem}`);
+      return fail2(o.tok, mustBe(1, s.mnemonic, "mem"));
   }
 }
 function loadImmediate(rd, value, line, fromPseudo) {
@@ -4429,7 +5319,7 @@ function expandPseudo(s, ctx) {
       checkCount(s, 2);
       const rd = reg(s, 0);
       const { value, tok } = immediate(s, 1);
-      if (!fits32(value)) fail2(tok, `Immediate ${tok.text} does not fit in 32 bits`);
+      if (!fits32(value)) fail2(tok, coded("asm.imm32", { text: tok.text }));
       return loadImmediate(rd, value, line, s.text);
     }
     case "la": {
@@ -4472,10 +5362,10 @@ function expandPseudo(s, ctx) {
         ];
       }
       if (second.kind !== "imm") {
-        return fail2(second.tok, `The second operand of ${s.mnemonic} must be a register or an immediate value`);
+        return fail2(second.tok, coded("asm.regOrImm", { mnemonic: s.mnemonic }));
       }
       const v = second.value;
-      if (!fits32(v)) fail2(second.tok, `Immediate ${second.tok.text} does not fit in 32 bits`);
+      if (!fits32(v)) fail2(second.tok, coded("asm.imm32", { text: second.tok.text }));
       if (fitsSigned16(v)) {
         switch (s.mnemonic) {
           case "blt":
@@ -4515,7 +5405,7 @@ function expandPseudo(s, ctx) {
       const move = s.mnemonic === "rem" ? "mfhi" : "mflo";
       if (third.kind === "imm") {
         const v = third.value;
-        if (!fits32(v)) fail2(third.tok, `Immediate ${third.tok.text} does not fit in 32 bits`);
+        if (!fits32(v)) fail2(third.tok, coded("asm.imm32", { text: third.tok.text }));
         const load = fitsSigned16(v) ? [{ op: "addi", rt: AT, rs: ZERO, imm: v, ...p }] : [{ op: "lui", rt: AT, imm: splitUnsigned(v).hi, ...p }, { op: "ori", rt: AT, rs: AT, imm: splitUnsigned(v).lo, ...p }];
         if (s.mnemonic === "mul") return [...load, { op: "mul", rd, rs, rt: AT, ...p }];
         return [...load, { op: "div", rs, rt: AT, ...p }, { op: move, rd, ...p }];
@@ -4531,7 +5421,7 @@ function expandPseudo(s, ctx) {
       ];
     }
     default:
-      return fail2(s, `Unknown instruction ${quote(s.mnemonic)}`);
+      return fail2(s, coded("asm.unknownInstruction", { name: quote(s.mnemonic) }));
   }
 }
 function expand(s, ctx = { delayedBranching: false }) {
@@ -4543,7 +5433,7 @@ function expand(s, ctx = { delayedBranching: false }) {
     return { ok: true, templates: expandPseudo(s, ctx) };
   } catch (e) {
     if (e instanceof ExpandError) return { ok: false, error: e.error };
-    return { ok: false, error: asmError(s.line, s.column, "Internal assembler error") };
+    return { ok: false, error: asmError(s.line, s.column, coded("asm.internal")) };
   }
 }
 
@@ -4561,7 +5451,7 @@ function resolve(input) {
   for (const d of input.labelDefs) {
     const first = firstDef.get(d.name);
     if (first === void 0) firstDef.set(d.name, d);
-    else errors.push(asmError(d.line, d.column, `Duplicate label ${quote(d.name)} (first defined on line ${first.line})`));
+    else errors.push(asmError(d.line, d.column, coded("asm.duplicateLabel", { name: quote(d.name), first: String(first.line) })));
   }
   const placed = [];
   const textLabels = /* @__PURE__ */ new Map();
@@ -4592,7 +5482,7 @@ function resolve(input) {
     const key = `${r.line}:${r.column}`;
     if (addr === void 0 && !reported.has(key)) {
       reported.add(key);
-      errors.push(asmError(r.line, r.column, `Undefined label ${quote(r.name)}`));
+      errors.push(asmError(r.line, r.column, coded("asm.undefinedLabel", { name: quote(r.name) })));
     }
     return addr;
   };
@@ -4618,9 +5508,9 @@ function resolve(input) {
             const delta = addr - (at + 4);
             const offset = delta / 4;
             if (delta % 4 !== 0) {
-              errors.push(asmError(r.line, r.column, `Branch target ${quote(r.name)} is not word-aligned`));
+              errors.push(asmError(r.line, r.column, coded("asm.branchAlign", { name: quote(r.name) })));
             } else if (!fitsSigned16(offset)) {
-              errors.push(asmError(r.line, r.column, `Branch target ${quote(r.name)} is too far away (${offset} instructions)`));
+              errors.push(asmError(r.line, r.column, coded("asm.branchFar", { name: quote(r.name), offset: String(offset) })));
             } else {
               instr.imm = offset;
             }
@@ -4628,9 +5518,9 @@ function resolve(input) {
           }
           case "jump":
             if (addr % 4 !== 0) {
-              errors.push(asmError(r.line, r.column, `Jump target ${quote(r.name)} is not word-aligned`));
+              errors.push(asmError(r.line, r.column, coded("asm.jumpAlign", { name: quote(r.name) })));
             } else if ((at + 4 & 4026531840) !== (addr & 4026531840)) {
-              errors.push(asmError(r.line, r.column, `Jump target ${quote(r.name)} is outside the 256 MB region of the jump`));
+              errors.push(asmError(r.line, r.column, coded("asm.jumpRegion", { name: quote(r.name) })));
             } else {
               instr.target = addr;
             }
@@ -4654,7 +5544,7 @@ function resolve(input) {
   }
   for (const f of input.wordFixups) {
     const addr = labels.get(f.name);
-    if (addr === void 0) errors.push(asmError(f.line, f.column, `Undefined label ${quote(f.name)}`));
+    if (addr === void 0) errors.push(asmError(f.line, f.column, coded("asm.undefinedLabel", { name: quote(f.name) })));
     else writeWordLE(input.dataBytes, f.offset, addr);
   }
   const main2 = textLabels.get("main");
@@ -4696,7 +5586,7 @@ function assemble(source2, opts = {}) {
       }
     };
   } catch {
-    return { ok: false, errors: [asmError(1, 1, "Internal assembler error")] };
+    return { ok: false, errors: [asmError(1, 1, coded("asm.internal"))] };
   }
 }
 
@@ -4745,13 +5635,17 @@ var Registers = class _Registers {
 // src/core/cpu/errors.ts
 var Fault = class extends Error {
   constructor(kind, message) {
-    super(message);
+    super(message.message);
     this.kind = kind;
+    this.code = message.code;
+    this.args = message.args;
   }
   kind;
+  code;
+  args;
 };
 function formatRuntimeError(e) {
-  return `Line ${e.line}: ${e.message}`;
+  return coded("rt.line", { line: String(e.line), message: e.message }).message;
 }
 
 // src/core/cpu/memory.ts
@@ -4764,12 +5658,12 @@ var Memory = class _Memory {
   /** Signed 32-bit word, little-endian. */
   readWord(addr) {
     const a = addr >>> 0;
-    if (a % 4 !== 0) throw new Fault("alignment", `Unaligned word access at address ${hex(a)}`);
+    if (a % 4 !== 0) throw new Fault("alignment", coded("rt.alignWord", { addr: hex(a) }));
     return (this.words.get(a) ?? 0) | 0;
   }
   writeWord(addr, value) {
     const a = addr >>> 0;
-    if (a % 4 !== 0) throw new Fault("alignment", `Unaligned word access at address ${hex(a)}`);
+    if (a % 4 !== 0) throw new Fault("alignment", coded("rt.alignWord", { addr: hex(a) }));
     this.store(a, value >>> 0);
   }
   /** Unsigned byte 0..255. Byte k of a word is bits 8k..8k+7 (little-endian). */
@@ -4899,7 +5793,7 @@ function readString(mem, addr) {
 }
 function checkService(service) {
   if (!SERVICES.includes(service)) {
-    throw new Fault("syscall", `Unsupported syscall service ${service} (supported: ${SERVICES.join(", ")})`);
+    throw new Fault("syscall", coded("rt.syscallUnsupported", { service: String(service), list: SERVICES.join(", ") }));
   }
 }
 var shown = (line) => JSON.stringify(line.length > 40 ? `${line.slice(0, 40)}...` : line);
@@ -4931,18 +5825,18 @@ function runSyscall(ctx) {
       return go(bytes.length > 0 ? { addr: buf2, size: bytes.length } : null);
     }
     if (service === 12) {
-      if (line.length === 0) throw new Fault("syscall", "Invalid char input: the line is empty (syscall 12)");
+      if (line.length === 0) throw new Fault("syscall", coded("rt.inputChar"));
       ctx.regs.set(V0, line.charCodeAt(0));
       ctx.input.next += 1;
       return go();
     }
     if (service === 5) {
       const v = parseJavaInt(line);
-      if (v === null) throw new Fault("syscall", `Invalid integer input ${shown(line)} (syscall 5 reads an integer)`);
+      if (v === null) throw new Fault("syscall", coded("rt.inputInt", { shown: shown(line) }));
       ctx.regs.set(V0, v);
     } else {
       const v = parseJavaNumber(line);
-      if (v === null) throw new Fault("syscall", `Invalid ${service === 6 ? "float" : "double"} input ${shown(line)} (syscall ${service})`);
+      if (v === null) throw new Fault("syscall", coded(service === 6 ? "rt.inputFloat" : "rt.inputDouble", { shown: shown(line) }));
       if (service === 6) ctx.fp.set(0, singleToRawBits(Math.fround(v)));
       else {
         const p = doubleToRawPair(v);
@@ -4969,10 +5863,10 @@ function runSyscall(ctx) {
       ctx.console.push(String.fromCharCode(a0 & 255));
       return go();
     case 9: {
-      if (a0 < 0) throw new Fault("syscall", `sbrk request (${a0}) is a negative heap amount (syscall 9)`);
+      if (a0 < 0) throw new Fault("syscall", coded("rt.sbrkNegative", { n: String(a0) }));
       let next = ctx.heap + a0;
       if (next % 4 !== 0) next += 4 - next % 4;
-      if (next >= HEAP_LIMIT) throw new Fault("syscall", `sbrk request (${a0}) exceeds the available heap (syscall 9)`);
+      if (next >= HEAP_LIMIT) throw new Fault("syscall", coded("rt.sbrkTooBig", { n: String(a0) }));
       ctx.regs.set(V0, ctx.heap);
       ctx.heap = next;
       return go();
@@ -5029,12 +5923,12 @@ var INT32_MIN = -2147483648;
 var INT32_MAX = 2147483647;
 function addChecked(a, b, op = "add") {
   const r = a + b;
-  if (r < INT32_MIN || r > INT32_MAX) throw new Fault("overflow", `Arithmetic overflow in ${op}`);
+  if (r < INT32_MIN || r > INT32_MAX) throw new Fault("overflow", coded("rt.overflow", { op }));
   return r;
 }
 function subChecked(a, b, op = "sub") {
   const r = a - b;
-  if (r < INT32_MIN || r > INT32_MAX) throw new Fault("overflow", `Arithmetic overflow in ${op}`);
+  if (r < INT32_MIN || r > INT32_MAX) throw new Fault("overflow", coded("rt.overflow", { op }));
   return r;
 }
 var addWrap = (a, b) => a + b | 0;
@@ -5058,13 +5952,13 @@ function multu(a, b) {
   return split64(BigInt(a >>> 0) * BigInt(b >>> 0));
 }
 function div(a, b) {
-  if ((b | 0) === 0) throw new Fault("divzero", "Divide by zero");
+  if ((b | 0) === 0) throw new Fault("divzero", coded("rt.divzero"));
   return { lo: Math.trunc((a | 0) / (b | 0)) | 0, hi: (a | 0) % (b | 0) | 0 };
 }
 function divu(a, b) {
   const ua = a >>> 0;
   const ub = b >>> 0;
-  if (ub === 0) throw new Fault("divzero", "Divide by zero");
+  if (ub === 0) throw new Fault("divzero", coded("rt.divzero"));
   return { lo: Math.trunc(ua / ub) | 0, hi: ua % ub | 0 };
 }
 
@@ -5103,7 +5997,7 @@ function executeFp(i, s) {
   const { fp, mem, regs } = s;
   const addr = () => regs.get(i.rs ?? 0) + (i.imm ?? 0) >>> 0;
   const dword = (a) => {
-    if (a % 8 !== 0) throw new Fault("alignment", `Unaligned doubleword access at address ${hex2(a)} (ldc1/sdc1 need a multiple of 8)`);
+    if (a % 8 !== 0) throw new Fault("alignment", coded("rt.alignDouble", { addr: hex2(a) }));
   };
   const S = (n) => fp.get(n);
   const D = (n) => fp.getPair(n);
@@ -5145,7 +6039,7 @@ function executeFp(i, s) {
       return { taken: !fp.flag(i.cc ?? 0), stored: null };
     case "add.s": {
       const r = single("add", S(i.fs), S(i.ft));
-      if (!Number.isFinite(bitsToSingle(r)) && !Number.isNaN(bitsToSingle(r))) throw new Fault("overflow", "Arithmetic overflow in add.s (the result is infinite)");
+      if (!Number.isFinite(bitsToSingle(r)) && !Number.isNaN(bitsToSingle(r))) throw new Fault("overflow", coded("rt.overflowAddS"));
       fp.set(i.fd, r);
       return none;
     }
@@ -5364,9 +6258,9 @@ function execute(instr, s, seq, opts = {}) {
       break;
     case "break":
       if (instr.fromPseudo !== void 0 && /^(div|rem)\b/i.test(instr.fromPseudo)) {
-        throw new Fault("divzero", `Divide by zero in "${instr.fromPseudo}"`);
+        throw new Fault("divzero", coded("rt.divzeroIn", { pseudo: String(instr.fromPseudo) }));
       }
-      throw new Fault("break", "break instruction executed");
+      throw new Fault("break", coded("rt.break"));
     case "mul": {
       const r = hiLo(mult);
       writes = regList(rd, HI, LO);
@@ -5499,6 +6393,7 @@ function execute(instr, s, seq, opts = {}) {
 }
 
 // src/core/cpu/machine.ts
+var fields = (m) => ({ message: m.message, code: m.code, args: m.args });
 var DEFAULT_STEP_LIMIT = 1e5;
 var hex3 = (a) => `0x${(a >>> 0).toString(16).padStart(8, "0")}`;
 var Machine = class _Machine {
@@ -5697,19 +6592,19 @@ var Machine = class _Machine {
     const instr = this.instructionAt(regs.pc);
     if (instr === void 0) {
       const line = this.lastLine ?? this.program.text[this.program.text.length - 1]?.line ?? 1;
-      const message = this.program.text.length === 0 ? "The program has no instructions" : `Execution left the program at address ${hex3(regs.pc)} (missing exit syscall?)`;
-      return this.fail({ kind: "memory", line, message });
+      const m = this.program.text.length === 0 ? coded("rt.noInstructions") : coded("rt.leftProgram", { addr: hex3(regs.pc) });
+      return this.fail({ kind: "memory", line, message: m.message, code: m.code, args: m.args });
     }
     if (this.steps >= this.stepLimit) {
       return this.fail(
-        { kind: "limit", line: instr.line, message: `Step limit reached (${this.stepLimit.toLocaleString("en-US")} instructions)` },
+        { kind: "limit", line: instr.line, ...fields(coded("rt.stepLimit", { n: this.stepLimit })) },
         "limit"
       );
     }
     const inSlot = this.delayTarget !== null;
     const transfer = (k) => k === "branch" || k === "jump" || k === "jr";
     if (inSlot && transfer(kindOf(instr.op))) {
-      return this.fail({ kind: "delay-slot", line: instr.line, message: "A branch or jump in a delay slot is not supported (delayed branching is on)" });
+      return this.fail({ kind: "delay-slot", line: instr.line, ...fields(coded("rt.delaySlot")) });
     }
     const before = regs.values();
     const fpBefore = this.state.fp.values();
@@ -5717,7 +6612,7 @@ var Machine = class _Machine {
     try {
       result = execute(instr, this.state, this.steps, { delayed: this.delayedBranching });
     } catch (e) {
-      if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message });
+      if (e instanceof Fault) return this.fail({ kind: e.kind, line: instr.line, message: e.message, code: e.code, args: e.args });
       throw e;
     }
     if (result.kind === "await-input") {

@@ -106,7 +106,7 @@ describe('runtime errors', () => {
   it('overflow stops on the line and leaves the destination unchanged', () => {
     const m = runSource(`li $t0, 0x7fffffff\nli $t1, 7\nadd $t1, $t0, $t0${EXIT}`);
     expect(m.status).toBe('error');
-    expect(m.error).toEqual({ kind: 'overflow', line: 3, message: 'Arithmetic overflow in add' });
+    expect(m.error).toMatchObject({ kind: 'overflow', line: 3, message: 'Arithmetic overflow in add' });
     expect(reg(m, 9)).toBe(7);
     expect(m.trace).toHaveLength(3); // the failing add is not traced
   });

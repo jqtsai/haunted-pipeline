@@ -9,6 +9,7 @@
 // Columns in later error messages refer to the substituted text, as in MARS.
 import { asmError, quote, type AsmError } from './errors';
 import { lexLine } from './lexer';
+import { coded } from '../messages';
 
 /** Upper bound on substitutions per line, so a pathological chain cannot hang the assembler. */
 export const MAX_SUBSTITUTIONS = 200;
@@ -26,23 +27,23 @@ export class EqvTable {
       const dir = tokens[dirPos]!;
       const name = tokens[dirPos + 1];
       if (name === undefined || tokens.length < dirPos + 3) {
-        errors.push(asmError(lineNo, dir.column, 'Too few operands for .eqv (write .eqv NAME value)'));
+        errors.push(asmError(lineNo, dir.column, coded('asm.eqvTooFew')));
         return null;
       }
       if (name.kind !== 'ident' || name.text.startsWith('.')) {
-        errors.push(asmError(lineNo, name.column, `Malformed .eqv: ${quote(name.text)} is not a name`));
+        errors.push(asmError(lineNo, name.column, coded('asm.eqvMalformed', { name: quote(name.text) })));
         return null;
       }
       const rest = tokens.slice(dirPos + 2);
       if (rest.some((t) => t.text === name.text)) {
-        errors.push(asmError(lineNo, dir.column, `Cannot substitute ${name.text} for itself in .eqv`));
+        errors.push(asmError(lineNo, dir.column, coded('asm.eqvSelf', { name: name.text })));
         return null;
       }
       const last = rest[rest.length - 1]!;
       const expression = text.slice(rest[0]!.column - 1, last.column - 1 + last.text.length);
       const old = this.map.get(name.text);
       if (old !== undefined && old !== expression) {
-        errors.push(asmError(lineNo, name.column, `${quote(name.text)} is already defined by .eqv`));
+        errors.push(asmError(lineNo, name.column, coded('asm.eqvDefined', { name: quote(name.text) })));
         return null;
       }
       this.map.set(name.text, expression);
@@ -55,7 +56,7 @@ export class EqvTable {
       if (hit === undefined) return line;
       line = line.slice(0, hit.column - 1) + this.map.get(hit.text)! + line.slice(hit.column - 1 + hit.text.length);
     }
-    errors.push(asmError(lineNo, 1, `Too many .eqv substitutions on this line (more than ${MAX_SUBSTITUTIONS})`));
+    errors.push(asmError(lineNo, 1, coded('asm.eqvTooMany', { max: String(MAX_SUBSTITUTIONS) })));
     return text;
   }
 }

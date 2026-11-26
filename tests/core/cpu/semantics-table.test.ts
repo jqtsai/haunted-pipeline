@@ -57,8 +57,8 @@ describe('integer instructions, one value each', () => {
   it('errors have exact messages', () => {
     expect(runSource('li $t0, 0x10010002\nlw $t1, 0($t0)').error!.message).toBe('Unaligned word access at address 0x10010002');
     expect(runSource('li $t0, 0x10010002\nsw $t1, 0($t0)').error!.message).toBe('Unaligned word access at address 0x10010002');
-    expect(runSource('break').error).toEqual({ kind: 'break', line: 1, message: 'break instruction executed' });
-    expect(runSource('li $t1, 0\ndiv $t2, $t0, $t1').error).toEqual({ kind: 'divzero', line: 2, message: 'Divide by zero in "div $t2, $t0, $t1"' });
+    expect(runSource('break').error).toMatchObject({ kind: 'break', line: 1, message: 'break instruction executed' });
+    expect(runSource('li $t1, 0\ndiv $t2, $t0, $t1').error).toMatchObject({ kind: 'divzero', line: 2, message: 'Divide by zero in "div $t2, $t0, $t1"' });
     expect(runSource('nop').error!.message).toBe('Execution left the program at address 0x00400004 (missing exit syscall?)');
     expect(runSource('li $t0, 0x00400002\njr $t0').error).toMatchObject({ kind: 'memory', line: 2 });
     expect(runSource('li $v0, 9\nli $a0, 0x7ff00000\nsyscall').error!.message).toBe('sbrk request (2146435072) exceeds the available heap (syscall 9)');
@@ -200,7 +200,7 @@ describe('machine bookkeeping', () => {
   it('a jr in a delay slot is an error with a message', () => {
     const m = new Machine(assembleOk('main: j a\njr $ra\na: li $v0, 10\nsyscall', { delayedBranching: true }));
     m.run();
-    expect(m.error).toEqual({ kind: 'delay-slot', line: 2, message: 'A branch or jump in a delay slot is not supported (delayed branching is on)' });
+    expect(m.error).toMatchObject({ kind: 'delay-slot', line: 2, message: 'A branch or jump in a delay slot is not supported (delayed branching is on)' });
   });
   it('memory entries are the non-zero words in address order', () => {
     const mem = new Memory();

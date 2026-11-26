@@ -11,19 +11,20 @@
 // All inputs and outputs are signed 32-bit numbers (values from Registers.get).
 
 import { Fault } from './errors';
+import { coded } from '../messages';
 
 const INT32_MIN = -0x80000000;
 const INT32_MAX = 0x7fffffff;
 
 export function addChecked(a: number, b: number, op = 'add'): number {
   const r = a + b; // exact: |a + b| < 2^33
-  if (r < INT32_MIN || r > INT32_MAX) throw new Fault('overflow', `Arithmetic overflow in ${op}`);
+  if (r < INT32_MIN || r > INT32_MAX) throw new Fault('overflow', coded('rt.overflow', { op }));
   return r;
 }
 
 export function subChecked(a: number, b: number, op = 'sub'): number {
   const r = a - b;
-  if (r < INT32_MIN || r > INT32_MAX) throw new Fault('overflow', `Arithmetic overflow in ${op}`);
+  if (r < INT32_MIN || r > INT32_MAX) throw new Fault('overflow', coded('rt.overflow', { op }));
   return r;
 }
 
@@ -61,7 +62,7 @@ export function multu(a: number, b: number): HiLo {
 
 /** Signed division. -2^31 / -1 gives LO = -2^31 and HI = 0 without error (R4.14). */
 export function div(a: number, b: number): HiLo {
-  if ((b | 0) === 0) throw new Fault('divzero', 'Divide by zero');
+  if ((b | 0) === 0) throw new Fault('divzero', coded('rt.divzero'));
   // JS division of two int32 values is exact enough: truncate, then wrap (only -2^31/-1 overflows).
   return { lo: Math.trunc((a | 0) / (b | 0)) | 0, hi: ((a | 0) % (b | 0)) | 0 };
 }
@@ -69,6 +70,6 @@ export function div(a: number, b: number): HiLo {
 export function divu(a: number, b: number): HiLo {
   const ua = a >>> 0;
   const ub = b >>> 0;
-  if (ub === 0) throw new Fault('divzero', 'Divide by zero');
+  if (ub === 0) throw new Fault('divzero', coded('rt.divzero'));
   return { lo: Math.trunc(ua / ub) | 0, hi: ua % ub | 0 };
 }

@@ -52,7 +52,7 @@ bc1f 3, main${EXIT}`;
   });
 
   it('rejects an odd register in a double operation with line, column and "even-numbered register"', () => {
-    expect(errorsOf('main: add.d $f0, $f3, $f4')).toEqual([
+    expect(errorsOf('main: add.d $f0, $f3, $f4')).toMatchObject([
       { line: 1, column: 18, message: 'add.d needs an even-numbered register for a double, found $f3' },
     ]);
     expect(errorsOf('l.d $f1, 0($sp)')[0]!.message).toMatch(/even-numbered register/);
@@ -143,7 +143,7 @@ syscall${EXIT}`;
 
   it('syscall 5 rejects a decimal and names the service (R2.8)', () => {
     const m = runSource(`li $v0, 5\nsyscall${EXIT}`, { input: ['2.5'] });
-    expect(m.error).toEqual({ kind: 'syscall', line: 2, message: 'Invalid integer input "2.5" (syscall 5 reads an integer)' });
+    expect(m.error).toMatchObject({ kind: 'syscall', line: 2, message: 'Invalid integer input "2.5" (syscall 5 reads an integer)' });
     expect(runSource(`li $v0, 5\nsyscall\nmove $a0, $v0\nli $v0, 1\nsyscall${EXIT}`, { input: [' -7 '] }).consoleText).toBe('-7');
   });
 

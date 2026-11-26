@@ -3,7 +3,7 @@
 // thing everywhere.
 import { assemble } from '../core/assembler';
 import { simulateCache, type CacheStats } from '../core/cache';
-import { formatRuntimeError } from '../core/cpu/errors';
+import { messageText, runtimeErrorText } from './errorText';
 import { Machine } from '../core/cpu/machine';
 import type { CacheChallenge } from '../examples/cacheChallenges';
 import { t } from './i18n';
@@ -19,13 +19,13 @@ export function evaluateCacheChallenge(level: CacheChallenge, source: string): C
   const asm = assemble(source);
   if (!asm.ok) {
     const e = asm.errors[0]!;
-    return { status: 'asm-error', misses: null, stats: null, output: '', message: t('ch.asmError', { line: e.line, column: e.column, message: e.message }) };
+    return { status: 'asm-error', misses: null, stats: null, output: '', message: t('ch.asmError', { line: e.line, column: e.column, message: messageText(e) }) };
   }
   const m = new Machine(asm.program);
   m.run();
   const output = m.consoleText;
   if (m.status !== 'exited') {
-    const why = m.error === null ? t('ch.stopped', { status: m.status }) : formatRuntimeError(m.error);
+    const why = m.error === null ? t('ch.stopped', { status: m.status }) : runtimeErrorText(m.error);
     return { status: 'run-error', misses: null, stats: null, output, message: t('ch.runError', { why }) };
   }
   const stats = simulateCache(m.trace, level.cache).stats;

@@ -135,7 +135,7 @@ describe('message catalogues (general)', () => {
     expect(tn('unit.cycle', 3)).toBe('3 個週期');
   });
   it('V5-3: tn leaves no placeholder unfilled, in every language and for any count', () => {
-    const bases = [...new Set(Object.keys(en).filter((k) => k.endsWith('.one')).map((k) => k.slice(0, -4)))];
+    const bases = [...new Set(Object.keys(en).filter((k) => k.endsWith('.one') && k.startsWith('unit.')).map((k) => k.slice(0, -4)))];
     expect(bases.length).toBeGreaterThan(5);
     fc.assert(fc.property(fc.constantFrom(...LANGUAGES.map((l) => l.code)), fc.constantFrom(...bases), fc.oneof(fc.nat(5), fc.nat(), fc.constant(1_000_000)), (lang, base, n) => {
       setLang(lang);

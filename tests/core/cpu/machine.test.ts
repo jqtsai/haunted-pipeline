@@ -46,7 +46,7 @@ describe('Machine control (R5)', () => {
     expect(m.trace).toHaveLength(100_000);
     // 1 li + 99,999 loop instructions: 50,000 addiu and 49,999 j. The last one run was an
     // addiu, so the instruction that would have been the 100,001st is the j on line 3.
-    expect(out.error).toEqual({ kind: 'limit', line: 3, message: 'Step limit reached (100,000 instructions)' });
+    expect(out.error).toMatchObject({ kind: 'limit', line: 3, message: 'Step limit reached (100,000 instructions)' });
     expect(m.registers.get(8)).toBe(50_000);
   });
 

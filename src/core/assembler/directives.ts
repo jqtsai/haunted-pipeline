@@ -19,6 +19,7 @@ import { doubleToRawPair, singleToRawBits } from '../cpu/fpu';
 import { asmError, quote, type AsmError } from './errors';
 import type { Token } from './lexer';
 import type { DirectiveStatement, InstrStatement, LabelStatement, Statement } from './parser';
+import { coded, type Coded } from '../messages';
 
 /** Hard cap on the data image, so `.space 999999999` is an error instead of an out-of-memory crash. */
 export const MAX_DATA_BYTES = 4 * 1024 * 1024;
@@ -58,7 +59,7 @@ class DirectiveError extends Error {
   }
 }
 
-const err = (t: { line: number; column: number }, message: string): never => {
+const err = (t: { line: number; column: number }, message: Coded): never => {
   throw new DirectiveError(asmError(t.line, t.column, message));
 };
 
@@ -68,7 +69,7 @@ class DataImage {
 
   private ensure(extra: number, at: { line: number; column: number }): void {
     const need = this.size + extra;
-    if (need > MAX_DATA_BYTES) err(at, `Data segment is larger than ${MAX_DATA_BYTES} bytes`);
+    if (need > MAX_DATA_BYTES) err(at, coded('asm.dataTooLarge', { max: String(MAX_DATA_BYTES) }));
     if (need <= this.buf.length) return;
     let cap = this.buf.length;
     while (cap < need) cap *= 2;
@@ -111,14 +112,18 @@ class DataImage {
 function requireArgs(d: DirectiveStatement, min: number, max: number): void {
   const n = d.args.length;
   if (n < min || n > max) {
-    const want = min === max ? `${min}` : max === Infinity ? `at least ${min}` : `${min} to ${max}`;
+    const want = min === max ? '@asm.want.exactly' : max === Infinity ? '@asm.want.atLeast' : '@asm.want.range';
     const largest = max === Infinity ? min : max;
-    err(d.args[max] ?? d, `${d.name} expects ${want} argument${largest === 1 ? '' : 's'}, found ${n}`);
+    err(d.args[max] ?? d, coded(largest === 1 ? 'asm.directiveArgs.one' : 'asm.directiveArgs.other', { name: d.name, want, n: min, min, max: max === Infinity ? 0 : max, found: n }));
   }
 }
 
-function numberArg(t: Token, what: string): number {
-  if (t.kind !== 'number') err(t, `${what} must be a number, found ${quote(t.text)}`);
+function numberArg(t: Token, what: '.space size' | '.align amount' | string): number {
+  if (t.kind !== 'number') {
+    err(t, what === '.space size' ? coded('asm.numberSize', { found: quote(t.text) })
+      : what === '.align amount' ? coded('asm.numberAmount', { found: quote(t.text) })
+      : coded('asm.numberValue', { name: what.replace(/ value$/, ''), found: quote(t.text) }));
+  }
   return t.value!;
 }
 
@@ -152,7 +157,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
             data.pushWord(0, a);
           } else {
             const v = numberArg(a, '.word value');
-            if (!fits32(v)) err(a, `Value ${a.text} does not fit in 32 bits`);
+            if (!fits32(v)) err(a, coded('asm.fits32', { text: a.text }));
             data.pushWord(v, a);
           }
         }
@@ -182,7 +187,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         placePending();
         for (const a of d.args) {
           const v = numberArg(a, '.half value');
-          if (!Number.isInteger(v) || v < -32768 || v > 65535) err(a, `Value ${a.text} does not fit in 16 bits`);
+          if (!Number.isInteger(v) || v < -32768 || v > 65535) err(a, coded('asm.fits16', { text: a.text }));
           data.pushByte(v & 0xff, a);
           data.pushByte((v >> 8) & 0xff, a);
         }
@@ -193,7 +198,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         placePending();
         for (const a of d.args) {
           const v = numberArg(a, '.byte value');
-          if (!Number.isInteger(v) || v < -128 || v > 255) err(a, `Value ${a.text} does not fit in a byte`);
+          if (!Number.isInteger(v) || v < -128 || v > 255) err(a, coded('asm.fitsByte', { text: a.text }));
           data.pushByte(v, a);
         }
         break;
@@ -204,7 +209,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         placePending();
         const encoder = new TextEncoder();
         for (const a of d.args) {
-          if (a.kind !== 'string') err(a, `${d.name} expects a string in double quotes, found ${quote(a.text)}`);
+          if (a.kind !== 'string') err(a, coded('asm.expectsString', { name: d.name, found: quote(a.text) }));
           for (const b of encoder.encode(a.str!)) data.pushByte(b, a);
           if (d.name === '.asciiz') data.pushByte(0, a);
         }
@@ -214,7 +219,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         requireArgs(d, 1, 1);
         const a = d.args[0]!;
         const n = numberArg(a, '.space size');
-        if (!Number.isInteger(n) || n < 0) err(a, `.space size must be a non-negative integer, found ${a.text}`);
+        if (!Number.isInteger(n) || n < 0) err(a, coded('asm.spaceSize', { text: a.text }));
         placePending();
         data.zeros(n, a);
         break;
@@ -223,7 +228,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         requireArgs(d, 1, 1);
         const a = d.args[0]!;
         const n = numberArg(a, '.align amount');
-        if (!Number.isInteger(n) || n < 0 || n > 3) err(a, `.align amount must be 0, 1, 2 or 3, found ${a.text}`);
+        if (!Number.isInteger(n) || n < 0 || n > 3) err(a, coded('asm.alignAmount', { text: a.text }));
         if (n === 0) {
           autoAlign = false; // until the next .data (MARS)
           return;
@@ -233,7 +238,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         break;
       }
       default:
-        err(d, `Unknown directive ${quote(d.name)}`);
+        err(d, coded('asm.unknownDirective', { name: quote(d.name) }));
     }
   };
 
@@ -246,7 +251,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
         continue;
       }
       if (s.kind === 'instr') {
-        if (section !== 'text') err(s, `Instruction ${quote(s.mnemonic)} is outside .text`);
+        if (section !== 'text') err(s, coded('asm.outsideText', { name: quote(s.mnemonic) }));
         textItems.push(s);
         continue;
       }
@@ -264,7 +269,7 @@ export function layout(statements: readonly Statement[]): LayoutResult {
       }
       if (section === 'text') {
         const known = ['.word', '.half', '.byte', '.float', '.double', '.ascii', '.asciiz', '.space', '.align'].includes(s.name);
-        err(s, known ? `${s.name} is only allowed in .data` : `Unknown directive ${quote(s.name)}`);
+        err(s, known ? coded('asm.dataOnly', { name: s.name }) : coded('asm.unknownDirective', { name: quote(s.name) }));
       }
       dataDirective(s);
     } catch (e) {

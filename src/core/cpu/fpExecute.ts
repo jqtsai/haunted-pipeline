@@ -11,6 +11,7 @@ import * as fpu from './fpu';
 import type { FpRegisters } from './fpregs';
 import type { Memory } from './memory';
 import type { Registers } from './registers';
+import { coded } from '../messages';
 
 export interface FpContext {
   regs: Registers;
@@ -28,7 +29,7 @@ export function executeFp(i: Instr, s: FpContext): FpOutcome {
   const { fp, mem, regs } = s;
   const addr = (): number => (regs.get(i.rs ?? 0) + (i.imm ?? 0)) >>> 0;
   const dword = (a: number): void => {
-    if (a % 8 !== 0) throw new Fault('alignment', `Unaligned doubleword access at address ${hex(a)} (ldc1/sdc1 need a multiple of 8)`);
+    if (a % 8 !== 0) throw new Fault('alignment', coded('rt.alignDouble', { addr: hex(a) }));
   };
   const S = (n: number | undefined): number => fp.get(n!);
   const D = (n: number | undefined): fpu.Pair => fp.getPair(n!);
@@ -63,7 +64,7 @@ export function executeFp(i: Instr, s: FpContext): FpOutcome {
     case 'add.s': {
       const r = fpu.single('add', S(i.fs), S(i.ft));
       // MARS: add.s (only add.s) reports an infinite result as an arithmetic overflow.
-      if (!Number.isFinite(fpu.bitsToSingle(r)) && !Number.isNaN(fpu.bitsToSingle(r))) throw new Fault('overflow', 'Arithmetic overflow in add.s (the result is infinite)');
+      if (!Number.isFinite(fpu.bitsToSingle(r)) && !Number.isNaN(fpu.bitsToSingle(r))) throw new Fault('overflow', coded('rt.overflowAddS'));
       fp.set(i.fd!, r);
       return none;
     }
