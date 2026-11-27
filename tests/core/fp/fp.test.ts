@@ -1,4 +1,5 @@
 // v4 R2: floating point, unit tests (assembler, CPU, syscalls, the owner's matrix program).
+import { scryptSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { assemble } from '../../../src/core/assembler';
@@ -209,7 +210,22 @@ describe('the owner\'s matrix program (R2.10)', () => {
     expect(m.consoleText).toBe('0.7000000000000001\n');
   });
   it('has no reference to where it came from', () => {
-    expect(src).not.toMatch(/<removed>|程式作業/);
+    // The forbidden strings (the owner's student ID and the name of the homework folder) must not appear in the
+    // repository, so only their salted scrypt digests are stored. Every substring of the fixture with the same shape
+    // (a run of 9 digits, a run of 4 Han characters) is hashed and compared. scrypt rather than SHA-256 because a
+    // 9-digit ID has few enough values that a fast hash could be reversed by trying them all.
+    const digest = (s: string) =>
+      scryptSync(s.normalize('NFC'), 'haunted-pipeline fixture provenance check', 32, {
+        N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024,
+      }).toString('hex');
+    const forbidden = [
+      { shape: /(?=(\d{9}))/g, digest: '<removed>' },
+      { shape: /(?=(\p{Script=Han}{4}))/gu, digest: '<removed>' },
+    ];
+    for (const { shape, digest: bad } of forbidden) {
+      const candidates = new Set([...src.normalize('NFC').matchAll(shape)].map((m) => m[1]!));
+      for (const c of candidates) expect(digest(c) === bad, 'the fixture names where it came from').toBe(false);
+    }
   });
 });
 
