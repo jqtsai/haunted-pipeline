@@ -1,6 +1,7 @@
-// Ghost sprites (design.md §7). Each hazard kind has its own shape, so kinds never depend on
-// color alone (R13.3). Sprites are decorative (aria-hidden); the button or list entry that
-// holds a sprite carries the hazard sentence as its accessible name (R13.7).
+// Field Notes ghost drawings (v7 design R1).
+// One hand-made character uses a few poses. The SVG is decorative: visible cell text and the
+// enclosing control's accessible name still carry the hazard kind, so shape and colour are never
+// the only cues (accessibility.md 1.4.1, 2.5.3).
 
 import type { HazardKind } from '../core/pipeline';
 
@@ -12,36 +13,73 @@ function svg(tag: string, attrs: Record<string, string>): SVGElement {
   return el;
 }
 
-/** Ghost body with a wavy hem, in a 24x24 box. */
-export const BODY = 'M12 2c-4.4 0-8 3.6-8 8v12l2.7-2 2.6 2 2.7-2 2.7 2 2.6-2 2.7 2V10c0-4.4-3.6-8-8-8z';
+/** The deliberately uneven outline shared by every pose, in a 32 by 36 drawing box. */
+export const BODY = 'M5.5 31.5V16.4C5.5 8.4 9.7 3.5 16 3.5s10.5 4.9 10.5 12.9v15.1l-4.1-3.6-3.3 3.6-3.6-3.5-3.7 3.5-3.2-3.4-3.1 3.4Z';
 
-/** Marks that tell the kinds apart by shape: eyes only, a box, an arrow, a slash. */
-/** v4: a cache-miss ghost has a hollow circle (an empty slot) for a mouth. */
-export type SpriteKind = HazardKind | 'decorative' | 'miss';
-function mark(kind: SpriteKind): SVGElement[] {
-  const eyes = [svg('circle', { cx: '9', cy: '10', r: '1.6', class: 'mark' }), svg('circle', { cx: '15', cy: '10', r: '1.6', class: 'mark' })];
+export type GhostPose = 'guide' | 'stall' | 'flush' | 'load-use' | 'cache-miss';
+/** Old call sites may still name a pipeline kind; they map onto the five visual poses. */
+export type SpriteKind = HazardKind | GhostPose | 'decorative' | 'miss';
+
+export function ghostPose(kind: SpriteKind): GhostPose {
   switch (kind) {
-    case 'raw':
-    case 'decorative':
-      return eyes;
-    case 'load-use':
-      return [...eyes, svg('rect', { x: '8.5', y: '13', width: '7', height: '5', class: 'mark' })];
-    case 'branch-data':
-      return [...eyes, svg('path', { d: 'M8 16h6l-2-2.5M14 16l-2 2.5', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
+    case 'load-use': return 'load-use';
     case 'control':
-      return [...eyes, svg('path', { d: 'M7 19L17 13', class: 'mark', fill: 'none', 'stroke-width': '2' })];
     case 'mispredict':
-      // a zigzag: the guess went the wrong way
-      return [...eyes, svg('path', { d: 'M7 17l3-3 2 2 3-3 2 2', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
+    case 'flush': return 'flush';
     case 'miss':
-      return [...eyes, svg('circle', { cx: '12', cy: '15.5', r: '2.4', class: 'mark', fill: 'none', 'stroke-width': '1.6' })];
-    default:
-      return eyes;
+    case 'cache-miss': return 'cache-miss';
+    case 'raw':
+    case 'branch-data':
+    case 'stall': return 'stall';
+    default: return 'guide';
+  }
+}
+
+function face(): SVGElement[] {
+  return [
+    svg('circle', { cx: '12', cy: '15', r: '1.45', class: 'ghost-eye' }),
+    svg('circle', { cx: '20.5', cy: '15.3', r: '1.45', class: 'ghost-eye' }),
+  ];
+}
+
+function poseMarks(pose: GhostPose): SVGElement[] {
+  const common = face();
+  switch (pose) {
+    case 'stall':
+      return [...common,
+        svg('path', { d: 'M10.2 22.5h11.5M12.5 25.5h7', class: 'ghost-mark', fill: 'none' }),
+        svg('path', { d: 'M5.8 11.2 3.3 9.7M26.2 10.6l2.5-1.8', class: 'ghost-scribble', fill: 'none' }),
+      ];
+    case 'flush':
+      return [...common,
+        svg('path', { d: 'M10.2 24.7c3.2-4.6 7.2-1.1 11-5.4M18.4 17.7l3.1 1.5-1.2 3.2', class: 'ghost-mark', fill: 'none' }),
+        svg('path', { d: 'M4.4 24.2C2.2 22.8 2 19.8 3.1 18', class: 'ghost-scribble', fill: 'none' }),
+      ];
+    case 'load-use':
+      return [...common,
+        svg('path', { d: 'M16.2 19v7.2M12.9 23l3.3 3.5 3.3-3.5', class: 'ghost-mark', fill: 'none' }),
+        svg('path', { d: 'M8.3 21.2v5.5h3', class: 'ghost-scribble', fill: 'none' }),
+      ];
+    case 'cache-miss':
+      return [...common,
+        svg('rect', { x: '10.2', y: '20.4', width: '4.2', height: '4.2', class: 'ghost-mark', fill: 'none' }),
+        svg('rect', { x: '17.4', y: '20.4', width: '4.2', height: '4.2', class: 'ghost-mark', fill: 'none' }),
+        svg('path', { d: 'M11 27.5h10', class: 'ghost-scribble', fill: 'none' }),
+      ];
+    case 'guide':
+      return [...common, svg('path', { d: 'M11.5 22.2c2.8 1.8 6.2 1.8 9 0', class: 'ghost-mark', fill: 'none' })];
   }
 }
 
 export function ghostSprite(kind: SpriteKind): SVGElement {
-  const root = svg('svg', { viewBox: '0 0 24 24', class: 'ghost-sprite', 'aria-hidden': 'true', focusable: 'false' });
-  root.append(svg('path', { d: BODY, class: 'body' }), ...mark(kind));
+  const pose = ghostPose(kind);
+  const root = svg('svg', {
+    viewBox: '0 0 32 36',
+    class: `ghost-sprite ghost-pose-${pose}`,
+    'data-ghost-pose': pose,
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
+  root.append(svg('path', { d: BODY, class: 'ghost-body' }), ...poseMarks(pose));
   return root;
 }

@@ -10,10 +10,10 @@ Conventions for every task:
 
 ## Tasks
 
-- [ ] 1. Timeline hero and ghost character system
-  - [ ] 1.1 Add one reusable hand-made SVG ghost with guide, stall, flush, load-use, and cache-miss poses.
-  - [ ] 1.2 Render hazard poses in timeline cells without removing visible or accessible hazard text.
-  - [ ] 1.3 Restyle the timeline as the dominant teaching diagram with equal cycle columns and internal scrolling.
+- [x] 1. Timeline hero and ghost character system
+  - [x] 1.1 Add one reusable hand-made SVG ghost with guide, stall, flush, load-use, and cache-miss poses.
+  - [x] 1.2 Render hazard poses in timeline cells without removing visible or accessible hazard text.
+  - [x] 1.3 Restyle the timeline as the dominant teaching diagram with equal cycle columns and internal scrolling.
   - _Requirements: 1_
 
 - [ ] 2. Field Notes visual hierarchy

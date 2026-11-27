@@ -569,7 +569,12 @@ td.is-changed {
   font-weight: 700;
 }
 
-/* ---------- Timeline ---------- */
+/* ---------- Timeline: the primary teaching diagram ---------- */
+
+.panel-timeline > h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  letter-spacing: -0.035em;
+}
 
 .timeline-nav {
   display: flex;
@@ -580,27 +585,39 @@ td.is-changed {
 }
 
 .timeline-wrap {
-  /* Contains the absolutely positioned visually-hidden text inside the wide table, so it cannot
-     widen the page (found by a 375 px check: scrollWidth was 4080 after Run). */
+  /* The timeline is the teaching diagram. It scrolls inside its own ruled region so equal cycle
+     columns never create page-level horizontal scroll (v7 R1; accessibility.md 1.4.10). */
   position: relative;
-  max-height: 32rem;
+  max-height: 35rem;
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--text);
+  background: var(--surface);
 }
 
 .timeline {
-  /* v3 R2.4: equal-width cycle columns. Fixed layout, so no label can widen a column. */
+  /* Fixed layout is the source of equal-width cycle columns; labels cannot widen a cycle. */
   --tl-instr: 16rem;
   --tl-cycle: 3.5rem;
   table-layout: fixed;
   border-collapse: collapse;
 }
+
 .timeline col.col-instr { width: var(--tl-instr); }
 .timeline col.col-cycle { width: var(--tl-cycle); }
+
 .timeline thead th {
-  font-size: 0.75rem;
+  height: 2rem;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
   text-align: center;
+}
+
+.timeline th,
+.timeline td {
+  border-color: var(--border);
 }
 
 .timeline th[scope='row'] {
@@ -618,28 +635,38 @@ td.is-changed {
 .timeline thead th:first-child {
   left: 0;
   z-index: 2;
+  text-align: left;
 }
 
 .timeline td {
-  text-align: center;
-  height: 1.9rem;
+  position: relative;
+  height: 2.35rem;
   padding-left: 0;
   padding-right: 0;
   overflow: hidden;
+  text-align: center;
+  font-weight: 700;
+}
+
+.timeline td[class*='stage-']:not(.stage-stall):not(.stage-flush) {
+  background: var(--surface2);
 }
 
 .timeline td.stage-stall {
-  background: var(--stall);
+  background: repeating-linear-gradient(-45deg, var(--stall) 0, var(--stall) 3px, var(--surface) 3px, var(--surface) 6px);
 }
 
 .timeline td.stage-flush {
-  background: var(--flush);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--flush);
+  outline: 1px dashed var(--text);
+  outline-offset: -4px;
 }
 
 .timeline td.stage-flush,
 .timeline td.stage-stall {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.68rem;
 }
 
 .timeline tr.is-selected th,
@@ -650,42 +677,66 @@ td.is-changed {
 .pseudo-tag {
   color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 
+/* A ghost is a drawing in the diagram, not a badge. The visible stall/flush word stays beside it. */
 .ghost-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.15rem;
-  min-height: 0;
-  padding: 0 0.2rem;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 100%;
+  min-height: 2.15rem;
+  padding: 0;
   background: transparent;
-  border: 1px solid var(--ghost);
-  border-radius: 6px;
+  border: 0;
+  border-radius: 0;
   color: var(--text);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .ghost-button[aria-pressed='true'] {
-  border-color: var(--accent);
-  border-width: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
 
 .ghost-sprite {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.55rem;
+  height: 1.8rem;
   flex: none;
+  overflow: visible;
 }
 
-.ghost-sprite .body {
-  fill: var(--ghost);
+.ghost-body {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
 }
 
-.ghost-sprite .mark {
-  fill: var(--stall);
-  stroke: var(--stall);
+.ghost-eye {
+  fill: var(--text);
 }
+
+.ghost-mark {
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ghost-scribble {
+  stroke: var(--text);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+.ghost-pose-flush { transform: rotate(4deg); }
+.ghost-pose-load-use { transform: translateY(1px) rotate(-3deg); }
+.ghost-pose-cache-miss { transform: rotate(2deg); }
 
 .brand-ghost {
   display: inline-block;
@@ -695,7 +746,7 @@ td.is-changed {
 
 .brand-ghost .ghost-sprite {
   width: 2.5rem;
-  height: 2.5rem;
+  height: 2.8rem;
 }
 
 @keyframes ghost-float {
