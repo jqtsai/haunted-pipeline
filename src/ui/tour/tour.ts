@@ -100,6 +100,9 @@ export function createTour(button: HTMLElement, host: TourHost, steps: readonly 
     host.announce(t('tour.announce', { i: index + 1, n: steps.length, title: t(`tour.${step.id}.title`), caption: t(`tour.${step.id}.caption`) }));
     const target = document.querySelector(step.target);
     setHighlight(target);
+    // v6 R2.5: a collapsed panel is opened so the step shows what it talks about.
+    const details = target?.querySelector<HTMLDetailsElement>(':scope > details.disclosure');
+    if (details != null) details.open = true;
     target?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
   return tour;

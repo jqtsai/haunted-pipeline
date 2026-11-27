@@ -10,10 +10,10 @@ Conventions for every task:
   - [x] 1.1 Reorder `index.html` and the grid; cap the editor height.
   - [x] 1.2 `resultCard.ts`, the card in the controls panel, scroll after a user run, "See why"; property V6-4, V6-5.
   - _Requirements: 1_
-- [ ] 2. Simple by default
-  - [ ] 2.1 `disclosure.ts`, `usesFp.ts`; properties V6-1 to V6-3.
-  - [ ] 2.2 `<details>` for five panels; "Advanced settings"; tour opens the target.
-  - [ ] 2.3 Measure the page height and write both numbers into `docs/acceptance.md`.
+- [x] 2. Simple by default
+  - [x] 2.1 `disclosure.ts`, `usesFp.ts`; properties V6-1 to V6-3.
+  - [x] 2.2 `<details>` for five panels; "Advanced settings"; tour opens the target.
+  - [x] 2.3 Measure the page height and write both numbers into `docs/acceptance.md`.
   - _Requirements: 2_
 - [ ] 3. Friendly errors and empty states
   - [ ] 3.1 `friendly.ts`, errors list, status line; property V6-6.

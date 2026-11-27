@@ -40,6 +40,8 @@ import { createPredictorControls, createPredictorPanel } from './predictorPanel'
 import { CACHE_CHALLENGES } from '../examples/cacheChallenges';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
+import { bindDisclosure, type DisclosureBinding } from './disclosure';
+import { usesFloatingPoint } from './usesFp';
 import { cardText, createResultCard, summarizeGhosts, type CardView } from './resultCard';
 
 export interface AppState {
@@ -68,13 +70,15 @@ export interface AppState {
   cacheConfig: CacheConfig;
   /** v4 R5: branch predictor, none by default. */
   predictor: PredictorConfig;
+  /** v6 R2.3: an exorcism challenge level is loaded; the challenges section opens by itself. */
+  challengeActive: boolean;
 }
 
 export interface App {
   readonly store: Store<AppState>;
   /** Stops a running program and removes the document-level shortcut listener (used when the language changes). */
   destroy(): void;
-  loadSource(source: string, hint?: string): void;
+  loadSource(source: string, hint?: string, challenge?: boolean): void;
   /** Runs the loaded program (assembling first) and resolves when the run has stopped. Used by the tour. */
   runToEnd(): Promise<void>;
   setForwarding(on: boolean): void;
@@ -103,6 +107,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     cacheOn: false,
     cacheConfig: DEFAULT_CACHE,
     predictor: { ...NO_PREDICTOR, entries: 16 },
+    challengeActive: false,
   });
   let runner: Runner | null = null;
   let lastSummary: string | null = null;
@@ -260,10 +265,10 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ source, program: null, machine: null, errors: [], running: false, edited: had || store.get().edited, hint: null, ...fresh });
   }
 
-  function loadSource(source: string, hint?: string): void {
+  function loadSource(source: string, hint?: string, challenge = false): void {
     stopRunner();
     editor.setValue(source);
-    store.set({ source, program: null, machine: null, errors: [], running: false, edited: false, hint: hint ?? null, ...fresh });
+    store.set({ challengeActive: challenge, source, program: null, machine: null, errors: [], running: false, edited: false, hint: hint ?? null, ...fresh });
     if (hint !== undefined) announcer.status(hint);
   }
 
@@ -479,6 +484,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
 
   function render(): void {
     const s = store.get();
+    renderDisclosures(s);
     renderErrors(errorsMount, s.errors, (e) => editor.revealLine(e.line, e.column));
     editor.setErrorLines(s.errors.map((e) => e.line));
     renderLight();
@@ -539,6 +545,24 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     editor.setHighlights(hz === null ? [] : [hz.producerLine, hz.consumerLine]);
   }
 
+  // v6 R2: closed by default; each opens by itself only when it matters, and never against the user's own choice.
+  const disclosures: Record<'fp' | 'predictor' | 'cache' | 'challenges' | 'advanced', DisclosureBinding> = {
+    fp: bindDisclosure(byId<HTMLDetailsElement>('d-fpregisters')),
+    predictor: bindDisclosure(byId<HTMLDetailsElement>('d-predictor')),
+    cache: bindDisclosure(byId<HTMLDetailsElement>('d-cache')),
+    challenges: bindDisclosure(byId<HTMLDetailsElement>('d-challenges')),
+    advanced: bindDisclosure(controls.advancedDetails),
+  };
+  const memoryDisclosure = bindDisclosure(byId<HTMLDetailsElement>('d-memory'));
+  function renderDisclosures(s: AppState): void {
+    const predictorOn = s.predictor.kind !== 'none';
+    disclosures.fp.update(usesFloatingPoint(s.program));
+    disclosures.predictor.update(predictorOn);
+    disclosures.cache.update(s.cacheOn);
+    disclosures.challenges.update(s.challengeActive);
+    disclosures.advanced.update(s.branchResolution !== 'ID' || s.delayed || predictorOn);
+    memoryDisclosure.update(false);
+  }
   store.subscribe(render);
   editor.setValue(initialSource);
   render();
@@ -565,5 +589,5 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     store.set({ selected: 0, page: pageOfRow(currentHazards()[0]!.consumerSeq) });
     return true;
   }
-  return { store, destroy: () => { stopRunner(); unbindShortcuts(); }, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m), announceError: (m) => announcer.error(m) };
+  return { store, destroy: () => { stopRunner(); unbindShortcuts(); memoryDisclosure.unbind(); for (const d of Object.values(disclosures)) d.unbind(); }, loadSource, runToEnd, setForwarding, selectFirstGhost, announce: (m) => announcer.status(m), announceError: (m) => announcer.error(m) };
 }

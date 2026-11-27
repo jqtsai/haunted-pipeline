@@ -255,6 +255,15 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
   - No screen reader pass in any language; the accessible names were checked with axe and the structural audit only.
   - Each language's strings are in the main bundle (about 200 kB more JavaScript than v4). Loading a language on demand would shrink it but needs an asynchronous language switch.
   - The new e2e specs add about 4 minutes on a Codespace with one worker.
+## v6 (spec `haunted-pipeline-v6-first-look`)
+### Task 2: simple by default, page height
+- **Measured with** `node scripts/measure-page.mjs` (Chromium, 1280 x 720, English, default example "Loop sum", `npm run build` + `vite preview`). Total page height is `document.documentElement.scrollHeight`.
+- **Before (v5, commit `390bf08`):** 4,379 px before Run, **5,229 px after Run**. The timeline started 3,198 px down.
+- **After (v6 task 2):** 2,117 px before Run, **2,811 px after Run**. The timeline starts 527 px down and is in the first screen after Run. After task 1 alone (panels reordered, nothing collapsed) it was 3,781 px and 4,476 px.
+- **Closed by default:** floating-point registers, memory, branch predictor, Haunted Cache, Exorcism challenges, Advanced settings (branch decided in, delayed branching, predictor kind and entries), and the keyboard shortcut list. Each opens itself only when it matters (FP instruction or FP syscall service in the program, predictor not None, cache on, a challenge level loaded, an advanced setting off its default) and never against a choice the user made while the condition stays the same.
+- **Memory** has no condition that opens it; it is one click away.
+- **Tests:** V6-1 to V6-3 in `tests/ui/disclosure.property.test.ts`.
+
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2`, `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5) and `haunted-pipeline-v4` (9 requirements in EARS form, a design with 32 numbered properties V4-1 to V4-32, 16 tasks). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9, V4-1 to V4-32). Each top-level task is one commit.
