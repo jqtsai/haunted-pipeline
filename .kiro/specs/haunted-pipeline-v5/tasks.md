@@ -25,6 +25,6 @@ Conventions for every task:
   - [x] 4.2 Layout fixes.
   - [x] 4.3 Run on a Codespace and fix what it finds.
   - _Requirements: 4_
-- [ ] 5. (optional) Surviving mutants in `coach.ts` and `lexer.ts`; run `npm run mutate` on GitHub.
-- [ ] 6. Final checkpoint
+- [x] 5. (optional) Surviving mutants in `coach.ts` and `lexer.ts`; run `npm run mutate` on GitHub.
+- [x] 6. Final checkpoint
   - README (languages, how to add one), acceptance.md v5 entry, MARS 57/57 on GitHub, report the branch state.
