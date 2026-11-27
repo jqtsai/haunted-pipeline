@@ -264,6 +264,11 @@ select {
   border-radius: var(--radius);
   padding: 0.35rem 0.5rem;
 }
+/* v5 R4: a select is as wide as its longest option, which is long in Spanish and Vietnamese; it never gets wider than its panel. */
+select {
+  max-width: 100%;
+  min-width: 0;
+}
 
 .button-row {
   display: flex;
