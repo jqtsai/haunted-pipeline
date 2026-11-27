@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "haunted-pipeline",
+  "version": "0.1.0",
+  "description": "Assemble and run MIPS programs (MARS 4.5 subset) on a classic 5-stage pipeline model and explain every stall and flush in one sentence naming the source lines and register.",
+  "author": {
+    "name": "jqtsai"
+  },
+  "homepage": "https://jqtsai.github.io/haunted-pipeline/",
+  "repository": "https://github.com/jqtsai/haunted-pipeline",
+  "license": "MIT",
+  "keywords": [
+    "MIPS",
+    "MIPS assembly",
+    "MARS",
+    "SPIM",
+    "pipeline hazard",
+    "pipeline stall",
+    "load-use",
+    "data hazard",
+    "control hazard",
+    "forwarding",
+    "5-stage pipeline",
+    "haunted pipeline"
+  ]
+}

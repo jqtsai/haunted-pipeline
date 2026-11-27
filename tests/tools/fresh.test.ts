@@ -1,4 +1,5 @@
-// The committed bundles (bin/haunted-pipeline.mjs, mcp/server.mjs) must match what the sources build.
+// The committed bundles (bin/haunted-pipeline.mjs, mcp/server.mjs and the Kiro Power's copy power/mcp/server.mjs)
+// must match what the sources build.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
