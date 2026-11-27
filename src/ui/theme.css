@@ -972,6 +972,14 @@ html.record #files-mount, html.record #share-mount, html.record #examples-mount,
 html.record .panel-challenges, html.record .site-footer, html.record .haunt-art { display: none; }
 html.record .layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 html.record .tagline { font-size: 1.1rem; }
+/* v6 R4.2: the first screen shows the title, the program, Run, the result card and (after Run) the ghosts. */
+html.record #lang-mount, html.record .advanced, html.record .editor-tools, html.record #editor-help,
+html.record .tagline, html.record .status-line, html.record #forwarding-help { display: none; }
+html.record .site-header { padding: 0.5rem 1.25rem 0; }
+html.record .editor { height: 11rem; min-height: 0; }
+html.record .layout { gap: 0.5rem; padding-top: 0.25rem; }
+html.record .panel { padding: 0.5rem 0.75rem 0.5rem; }
+html.record .button-row { margin-bottom: 0.4rem; }
 
 /* ---- v6 R1.4: the result card, directly under the Run row ---- */
 .result-card {

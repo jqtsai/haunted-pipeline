@@ -20,7 +20,7 @@ Conventions for every task:
   - [x] 3.2 Empty states.
   - [x] 3.3 Strings in seven languages, marked machine-translated.
   - _Requirements: 3_
-- [ ] 4. Recording mode
+- [x] 4. Recording mode
   - _Requirements: 4_
 - [ ] 5. Tests, tour, README and checkpoint
   - [ ] 5.1 Update the e2e specs; add the viewport test (V6-9) and the order test (V6-8).

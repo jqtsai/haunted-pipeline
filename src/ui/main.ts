@@ -35,6 +35,8 @@ const first = findExample(DEFAULT_EXAMPLE_ID)!;
 /** v2 R8: a share link in the URL hash replaces the default example. A bad link falls back to it. */
 async function initialProgram(): Promise<{ source: string; hint: string }> {
   const fallback = { source: first.source, hint: hintFor(first.id) };
+  // v6 R4.1: a recording always starts from the default example, so the first frame never depends on the address.
+  if (parseRecordMode(window.location.search)) return fallback;
   const payload = payloadFromHash(window.location.hash);
   if (payload === null) return fallback;
   try {
