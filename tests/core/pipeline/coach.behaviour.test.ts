@@ -40,8 +40,8 @@ describe('staticAccess: what each instruction reads and writes', () => {
     ['jr $t0', [T0], [], null, true],
     ['syscall', [V0, A0], [V0], null, true],
     ['break', [], [], null, true],
-    ['bc1t main', [], [], null, true],
-    ['bc1f main', [], [], null, true],
+    ['bc1t main', [66], [], null, true],
+    ['bc1f main', [66], [], null, true],
   ])('%s', (line, reads, writes, mem, barrier) => {
     const a = access(line);
     expect([...a.reads].sort((x, y) => x - y)).toEqual([...(reads as number[])].sort((x, y) => x - y));
