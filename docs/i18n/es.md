@@ -34,3 +34,5 @@ Not translated in any language: MIPS mnemonics and pseudo-instructions, register
 | miss penalty | penalización por fallo | cache.penalty |
 | associativity | asociatividad | cache.ways |
 | assemble | ensamblar | ctl.assemble |
+
+v6 additions (result card, Advanced settings, friendly error lines and empty states, keys `card.*`, `ghost.*`, `next.*`, `ctl.advanced` and the rewritten empty-state messages): machine-translated by Kiro, **not reviewed by a native speaker**. This includes Traditional Chinese: the v6 strings of `zh-TW` were written by the AI, not by the project author.

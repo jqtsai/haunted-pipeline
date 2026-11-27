@@ -15,10 +15,10 @@ Conventions for every task:
   - [x] 2.2 `<details>` for five panels; "Advanced settings"; tour opens the target.
   - [x] 2.3 Measure the page height and write both numbers into `docs/acceptance.md`.
   - _Requirements: 2_
-- [ ] 3. Friendly errors and empty states
-  - [ ] 3.1 `friendly.ts`, errors list, status line; property V6-6.
-  - [ ] 3.2 Empty states.
-  - [ ] 3.3 Strings in seven languages, marked machine-translated.
+- [x] 3. Friendly errors and empty states
+  - [x] 3.1 `friendly.ts`, errors list, status line; property V6-6.
+  - [x] 3.2 Empty states.
+  - [x] 3.3 Strings in seven languages, marked machine-translated.
   - _Requirements: 3_
 - [ ] 4. Recording mode
   - _Requirements: 4_

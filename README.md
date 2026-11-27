@@ -59,6 +59,8 @@ The **Language** selector in the header is a native `select`; each option is wri
 
 The five newest languages were translated by an AI model (Kiro) with a glossary per language in `docs/i18n/`. No native speaker has checked them, so expect wrong word choices. Corrections are welcome: edit the language file and the glossary together.
 
+The v6 strings (result card, "Advanced settings", the friendly ghost line and next step under every error, and the rewritten empty states) are machine-translated in all six non-English languages, **including Traditional Chinese**, and have had no native review.
+
 MIPS mnemonics, register names, code, the RAW, LOAD, BRANCH and FLUSH badges and the stage names IF, ID, EX, MEM and WB are never translated.
 
 **Adding a language** takes one file and one line:

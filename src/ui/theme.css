@@ -1009,3 +1009,5 @@ html.record .tagline { font-size: 1.1rem; }
 @media (max-width: 1400px) {
   .haunt-art { display: none; }
 }
+/* ---- v6 R3: ghost line and next step under each error ---- */
+.errors .friendly { display: block; margin: 0.15rem 0 0.5rem; }
