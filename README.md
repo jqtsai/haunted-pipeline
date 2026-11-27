@@ -56,14 +56,14 @@ The **Language** selector in the header is a native `select`; each option is wri
 | Language | Code | `<html lang>` | Translation status |
 |---|---|---|---|
 | English | `en` | `en` | source text |
-| 繁體中文 | `zh-TW` | `zh-Hant` | written by the project author in v3; not reviewed by a second native reader |
+| 繁體中文 | `zh-TW` | `zh-Hant` | **AI translation, not reviewed by a native speaker** |
 | 简体中文 | `zh-CN` | `zh-Hans` | **AI translation, not reviewed by a native speaker** |
 | 日本語 | `ja` | `ja` | **AI translation, not reviewed by a native speaker** |
 | 한국어 | `ko` | `ko` | **AI translation, not reviewed by a native speaker** |
 | Español | `es` | `es` | **AI translation, not reviewed by a native speaker** |
 | Tiếng Việt | `vi` | `vi` | **AI translation, not reviewed by a native speaker** |
 
-The five newest languages were translated by an AI model (Kiro) with a glossary per language in `docs/i18n/`. No native speaker has checked them, so expect wrong word choices. Corrections are welcome: edit the language file and the glossary together.
+All six non-English languages were translated by an AI model (Kiro; Traditional Chinese first, in v3) with a glossary per language in `docs/i18n/`. No native speaker has checked them, so expect wrong word choices. Corrections are welcome: edit the language file and the glossary together.
 
 The v6 strings (result card, "Advanced settings", the friendly ghost line and next step under every error, and the rewritten empty states) are machine-translated in all six non-English languages, **including Traditional Chinese**, and have had no native review.
 

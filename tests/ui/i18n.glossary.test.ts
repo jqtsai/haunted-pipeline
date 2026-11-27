@@ -22,7 +22,7 @@ describe.each(LANGUAGES.filter((l) => l.code !== 'en'))('glossary: $code', (lang
     const text = readFileSync(resolve(root, file), 'utf8');
     expect(text).toContain(`\`${lang.code}\``);
     expect(text).toMatch(/Status: /);
-    if (lang.code !== 'zh-TW') expect(text).toMatch(/AI translation\. No native speaker has reviewed it\./);
+    expect(text).toMatch(/AI translation\. No native speaker has reviewed it\./);
   });
   it('lists the required course terms', () => {
     const terms = rows(lang.code).map((r) => r.term);

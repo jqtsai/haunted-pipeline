@@ -225,7 +225,7 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Tests:** the i18n property tests loop over every registered language (same keys, same placeholders, not empty, mostly different from English, untranslated terms kept, ghost sentences complete); `tests/ui/i18n.detect.property.test.ts` covers language detection.
 ### Task 2: new languages
 - **Added:** 简体中文 (`zh-CN`), 日本語 (`ja`), 한국어 (`ko`), Español (`es`) and Tiếng Việt (`vi`), each with a glossary in `docs/i18n/` that `tests/ui/i18n.glossary.test.ts` checks against the messages.
-- **Not reviewed:** these five translations were written by an AI model (Kiro). **No native speaker has reviewed any of them.** The Traditional Chinese text (v3) was written by the project author and has not had a second reader either. Do not describe any of them as reviewed.
+- **Not reviewed:** these five translations were written by an AI model (Kiro). **No native speaker has reviewed any of them.** The Traditional Chinese text (v3) was also written by an AI model and has not been reviewed either (corrected 2026-11-27: an earlier version of this line said the project author wrote it; the owner confirmed it was AI-written). Do not describe any of them as reviewed.
 - **Known weakness:** the Korean and Japanese ghost sentences are assembled from pieces (a subject phrase, a reason phrase, a count), and the pieces were written to read naturally for the common cases; unusual combinations may read stiffly. Spanish has no separate form for exact millions ("1.000.000 ciclos" instead of "1 millón de ciclos"). Vietnamese keeps the English words stall, flush, forwarding, hazard and cache on purpose (see `docs/i18n/vi.md`).
 ### Task 3: text that was English only
 - **Errors:** every assembler and runtime error carries a `code` and `args` (`src/core/messages.ts`); the English `message` stays in the core data. The UI, the CLI and the teacher report show it through `src/ui/errorText.ts` in the chosen language. `tests/core/messages.test.ts` reaches every code and checks the English text equals the template filled with the arguments.
@@ -249,7 +249,7 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **MARS differential (Codespace, `npm run mars-diff`):** 57 of 57 programs identical. The jar was downloaded in the Codespace and its SHA-256 is checked by the script; the Codespace's copy of `docs/mars-differential.md` was restored, nothing changed.
 - **Build:** JS 393.36 kB (122.34 kB gzip), CSS 14.32 kB. v4 ended at 189.88 kB (63.35 kB gzip). All seven catalogues, and the error templates, are in the main bundle. `bin/haunted-pipeline.mjs` 487 kB, `mcp/server.mjs` 1.83 MB.
 - **Known gaps:**
-  - **No translation has been reviewed by a native speaker.** The five new languages are AI translations; the Traditional Chinese text was written by the project author and has had no second reader.
+  - **No translation has been reviewed by a native speaker.** The five new languages are AI translations; the Traditional Chinese text was also written by an AI model (corrected 2026-11-27, see above) and has not been reviewed.
   - Japanese and Korean ghost sentences are assembled from phrase pieces and may read stiffly in unusual combinations. Spanish uses digits grouped by `Intl` (1.000.000), not words.
   - The CLI usage line and option error messages stay English.
   - No screen reader pass in any language; the accessible names were checked with axe and the structural audit only.

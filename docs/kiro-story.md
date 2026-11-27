@@ -109,7 +109,8 @@ A first "after" run for `coach.ts` on the Codespace started before the new test 
 both runs) and gave 68.23% against 67.96%. The acceptance record keeps that pair as run-to-run noise and reports the
 80.66% run, which ran 290 tests at `c638d2b`.
 
-## Contradiction in the records, for the owner to resolve
-- The v3 entry (`a0191ef`) says the Traditional Chinese wording "was written by the assistant". The v5 README table
-  and acceptance entry (`63ca420`) say it "was written by the project author in v3". Only one can be true; both are
-  still in `docs/acceptance.md`, and the README carries the second.
+## Contradiction in the records, resolved
+- The v3 entry (`a0191ef`) said the Traditional Chinese wording "was written by the assistant". The v5 README table
+  and acceptance entry (`63ca420`) said it "was written by the project author in v3". On 27 November the owner
+  confirmed the first is true: the Traditional Chinese text was written by Kiro and has not been reviewed by a native
+  speaker. The README, `docs/i18n/zh-TW.md`, `docs/acceptance.md` and the glossary test now say so.

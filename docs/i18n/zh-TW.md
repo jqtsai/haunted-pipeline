@@ -1,6 +1,6 @@
 # Glossary: 繁體中文 (Traditional Chinese), `zh-TW`
 
-Status: This language was translated first, by the project author (v3). It has not been reviewed by a second native speaker either. Do not describe this translation as reviewed.
+Status: AI translation. No native speaker has reviewed it. It was the first translation, written by an AI model (Kiro) in v3. Do not describe this translation as reviewed.
 
 Every term below is checked by `tests/ui/i18n.glossary.test.ts`: the translation must appear in each listed message key of `src/ui/i18n/langs/zh-TW.ts`. When you change a term, change it here and in the messages together.
 
@@ -35,4 +35,4 @@ Not translated in any language: MIPS mnemonics and pseudo-instructions, register
 | associativity | 關聯度 | cache.ways |
 | assemble | 組譯 | ctl.assemble |
 
-v6 additions (result card, Advanced settings, friendly error lines and empty states, keys `card.*`, `ghost.*`, `next.*`, `ctl.advanced` and the rewritten empty-state messages): machine-translated by Kiro, **not reviewed by a native speaker**. This includes Traditional Chinese: the v6 strings of `zh-TW` were written by the AI, not by the project author.
+v6 additions (result card, Advanced settings, friendly error lines and empty states, keys `card.*`, `ghost.*`, `next.*`, `ctl.advanced` and the rewritten empty-state messages): machine-translated by Kiro, **not reviewed by a native speaker**. This includes Traditional Chinese: the v6 strings of `zh-TW` were written by the AI, like the rest of the Traditional Chinese text.
