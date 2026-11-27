@@ -20,10 +20,10 @@ Conventions for every task:
   - [x] 3.1 Error codes and arguments in the core, `errorText`, translations, property V5-5.
   - [x] 3.2 Teacher report, CLI and MCP `--lang`.
   - _Requirements: 3_
-- [ ] 4. Per-language verification
-  - [ ] 4.1 `tests/e2e/i18n.spec.ts`: four states with axe, 375 px and 640 px, button overflow.
-  - [ ] 4.2 Layout fixes.
-  - [ ] 4.3 Run on a Codespace and fix what it finds.
+- [x] 4. Per-language verification
+  - [x] 4.1 `tests/e2e/i18n.spec.ts`: four states with axe, 375 px and 640 px, button overflow.
+  - [x] 4.2 Layout fixes.
+  - [x] 4.3 Run on a Codespace and fix what it finds.
   - _Requirements: 4_
 - [ ] 5. (optional) Surviving mutants in `coach.ts` and `lexer.ts`; run `npm run mutate` on GitHub.
 - [ ] 6. Final checkpoint

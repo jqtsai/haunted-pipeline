@@ -231,6 +231,24 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Errors:** every assembler and runtime error carries a `code` and `args` (`src/core/messages.ts`); the English `message` stays in the core data. The UI, the CLI and the teacher report show it through `src/ui/errorText.ts` in the chosen language. `tests/core/messages.test.ts` reaches every code and checks the English text equals the template filled with the arguments.
 - **CLI, teacher mode, MCP:** `--lang CODE` on the CLI and on `grade`, and a `lang` argument on the three MCP tools (`tests/cli/lang.test.ts`). Only human text changes; JSON field names, PASS/FAIL, badges and exit codes do not.
 - **Gaps:** the coach sentence, ghost sentences and tour text were already in the catalogues (v3, v4). The share-link error text comes from the browser-only code and is translated. The CLI usage line and option errors stay English.
+### Task 4: per-language verification
+- **e2e (`tests/e2e/i18n.spec.ts`):** for each of the seven languages: `?lang=` selects it (`<html lang>`, native name in the switch), axe in four states (first load, after Run, tour open, challenge loaded), and at 375 and 640 CSS px no page-level horizontal scroll and no control whose text is wider or taller than its box, truncated with an ellipsis, or past the viewport (first load, after Run, tour, challenge). Also: stored choice, `?lang=` over storage, browser language, unknown value, every option written in its own language.
+- **Found and fixed by this test:** at 375 px, Spanish (the branch predictor select) and Vietnamese (the examples select) made the page 15 to 21 px too wide, because a select is as wide as its longest option. Fix in `theme.css`: selects get `max-width: 100%`, `.switch` wraps, and header items get `max-width: 100%; min-width: 0`. No font size was reduced.
+- **Run on:** GitHub Codespace, not the owner's laptop (`tech.md`).
+### Checkpoint, task 6: final v5 checkpoint
+- **Counts:** 70 test files, 829 tests, 130 `fc.assert(` properties, 64 e2e tests in 8 files. v4 ended at 65 files, 724 tests, 125 properties, 32 e2e tests.
+- **e2e (Codespace, branch `v5`):** 64 of 64 pass when run with one worker. With 3 workers the Codespace ran out of memory: axe on the timeline page crashed or timed out in 3 tests (the Chinese axe test, the floating-point test and the cache test), all of which pass alone (the same limit as in the v4 note). Use `--workers=1` for the full suite on a Codespace.
+- **axe (serious or critical), every language:** 0 violations in English, 繁體中文, 简体中文, 日本語, 한국어, Español and Tiếng Việt, in four states each: first load, after Run, tour open, challenge loaded. The older English and Traditional Chinese checks in `axe.spec.ts`, `language.spec.ts` and `v4.spec.ts` still pass.
+- **Layout:** no page-level horizontal scroll and no clipped control text at 375 px and 640 px in all seven languages, in the same four states.
+- **MARS differential (Codespace, `npm run mars-diff`):** 57 of 57 programs identical. The jar was downloaded in the Codespace and its SHA-256 is checked by the script; the Codespace's copy of `docs/mars-differential.md` was restored, nothing changed.
+- **Build:** JS 393.36 kB (122.34 kB gzip), CSS 14.32 kB. v4 ended at 189.88 kB (63.35 kB gzip). All seven catalogues, and the error templates, are in the main bundle. `bin/haunted-pipeline.mjs` 487 kB, `mcp/server.mjs` 1.83 MB.
+- **Known gaps:**
+  - **No translation has been reviewed by a native speaker.** The five new languages are AI translations; the Traditional Chinese text was written by the project author and has had no second reader.
+  - Japanese and Korean ghost sentences are assembled from phrase pieces and may read stiffly in unusual combinations. Spanish uses digits grouped by `Intl` (1.000.000), not words.
+  - The CLI usage line and option error messages stay English.
+  - No screen reader pass in any language; the accessible names were checked with axe and the structural audit only.
+  - Each language's strings are in the main bundle (about 200 kB more JavaScript than v4). Loading a language on demand would shrink it but needs an asynchronous language switch.
+  - The new e2e specs add about 4 minutes on a Codespace with one worker.
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2`, `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5) and `haunted-pipeline-v4` (9 requirements in EARS form, a design with 32 numbered properties V4-1 to V4-32, 16 tasks). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9, V4-1 to V4-32). Each top-level task is one commit.
