@@ -562,6 +562,21 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'cli.fwdLine': '  adelantamiento activado: {on}, desactivado: {off}',
   'cli.stallLine': '  ciclos de parada: {stall}, ciclos de vaciado: {flush}',
   'cli.ghosts': 'Fantasmas: {total} en {groups}',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': 'Ajustes avanzados',
+  'card.before': 'Aún no hay ejecución. Pulsa Ejecutar (F5 o Alt+R) y los fantasmas aparecerán aquí.',
+  'card.running': 'Ejecutando. Los fantasmas aparecerán aquí cuando el programa se detenga.',
+  'card.paused': 'En pausa. Siguiente paso: pulsa Ejecutar para terminar el programa y ver todos sus fantasmas.',
+  'card.waiting': 'Esperando una entrada. Siguiente paso: escribe un valor en el cuadro de entrada y pulsa Enviar.',
+  'card.asmError': 'Aún no hay fantasmas: la línea {line} tiene un error. Siguiente paso: pulsa el primer error de la lista bajo el programa, corrige esa línea y pulsa Ejecutar.',
+  'card.runError': 'El programa se detuvo por un error antes de terminar. Siguiente paso: lee la línea de estado de arriba, corrige la línea que indica y pulsa Reiniciar y Ejecutar.',
+  'card.summary': '{ghosts} en total: {parts}.',
+  'card.kind.data': '{n} de datos',
+  'card.kind.branch': '{n} de salto',
+  'card.join': ', ',
+  'card.noneOn': 'No apareció ningún fantasma con el adelantamiento activado. Siguiente paso: desactiva el adelantamiento para ver qué ocultaba.',
+  'card.noneOff': 'No apareció ningún fantasma, ni siquiera con el adelantamiento desactivado. Siguiente paso: elige otro ejemplo en la cabecera para conocer a alguno.',
+  'card.seeWhy': 'Ver por qué',
 };
 export const es: LanguageDefinition = {
   code: 'es',

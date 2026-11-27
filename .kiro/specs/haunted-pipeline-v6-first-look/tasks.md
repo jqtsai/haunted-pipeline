@@ -6,9 +6,9 @@ Conventions for every task:
 ## Tasks
 - [x] 0. Spec, clean-up and baseline
   - Delete the three Finder copies in the v5 spec; write this spec; `scripts/measure-page.mjs`; record the v5 page height. _Requirements: 0, 2.6_
-- [ ] 1. Ghosts first
-  - [ ] 1.1 Reorder `index.html` and the grid; cap the editor height.
-  - [ ] 1.2 `resultCard.ts`, the card in the controls panel, scroll after a user run, "See why"; property V6-4, V6-5.
+- [x] 1. Ghosts first
+  - [x] 1.1 Reorder `index.html` and the grid; cap the editor height.
+  - [x] 1.2 `resultCard.ts`, the card in the controls panel, scroll after a user run, "See why"; property V6-4, V6-5.
   - _Requirements: 1_
 - [ ] 2. Simple by default
   - [ ] 2.1 `disclosure.ts`, `usesFp.ts`; properties V6-1 to V6-3.

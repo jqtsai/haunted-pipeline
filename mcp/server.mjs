@@ -37237,7 +37237,22 @@ var enMessages = {
   "cli.predictor": ", {kind} predictor x{entries}",
   "cli.fwdLine": "  forwarding on: {on}, forwarding off: {off}",
   "cli.stallLine": "  stall cycles: {stall}, flush cycles: {flush}",
-  "cli.ghosts": "Ghosts: {total} in {groups}"
+  "cli.ghosts": "Ghosts: {total} in {groups}",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "Advanced settings",
+  "card.before": "No run yet. Press Run (F5 or Alt+R) and the ghosts will appear here.",
+  "card.running": "Running. The ghosts will appear here when the program stops.",
+  "card.paused": "Paused. Next: press Run to finish the program and see all its ghosts.",
+  "card.waiting": "Waiting for input. Next: type a value in the input box and press Submit.",
+  "card.asmError": "No ghosts yet: line {line} has an error. Next: press the first error in the list under the program, fix that line, then press Run.",
+  "card.runError": "The program stopped on an error before it finished. Next: read the status line above, fix the line it names, then press Reset and Run.",
+  "card.summary": "{ghosts} appeared: {parts}.",
+  "card.kind.data": "{n} data",
+  "card.kind.branch": "{n} branch",
+  "card.join": ", ",
+  "card.noneOn": "No ghosts appeared with forwarding on. Next: turn forwarding off to see what it was hiding.",
+  "card.noneOff": "No ghosts appeared, even with forwarding off. Next: pick another example in the header to meet some.",
+  "card.seeWhy": "See why"
 };
 var en = enMessages;
 var english = {
@@ -37807,7 +37822,22 @@ var messages = {
   "cli.predictor": "\uFF0C{kind} \u9810\u6E2C\u5668 x{entries}",
   "cli.fwdLine": "  \u8F49\u9001\u958B\u555F\uFF1A{on}\uFF0C\u8F49\u9001\u95DC\u9589\uFF1A{off}",
   "cli.stallLine": "  \u505C\u9813\u9031\u671F\uFF1A{stall}\uFF0C\u6E05\u9664\u9031\u671F\uFF1A{flush}",
-  "cli.ghosts": "\u5E7D\u9748\uFF1A{total} \u500B\uFF0C\u5206\u6210 {groups}"
+  "cli.ghosts": "\u5E7D\u9748\uFF1A{total} \u500B\uFF0C\u5206\u6210 {groups}",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "\u9032\u968E\u8A2D\u5B9A",
+  "card.before": "\u5C1A\u672A\u57F7\u884C\u3002\u6309\u4E0B\u300C\u57F7\u884C\u300D\uFF08F5 \u6216 Alt+R\uFF09\uFF0C\u5E7D\u9748\u5C31\u6703\u51FA\u73FE\u5728\u9019\u88E1\u3002",
+  "card.running": "\u57F7\u884C\u4E2D\u3002\u7A0B\u5F0F\u505C\u6B62\u5F8C\uFF0C\u5E7D\u9748\u6703\u51FA\u73FE\u5728\u9019\u88E1\u3002",
+  "card.paused": "\u5DF2\u66AB\u505C\u3002\u4E0B\u4E00\u6B65\uFF1A\u6309\u300C\u57F7\u884C\u300D\u8DD1\u5B8C\u7A0B\u5F0F\uFF0C\u5C31\u80FD\u770B\u5230\u6240\u6709\u5E7D\u9748\u3002",
+  "card.waiting": "\u6B63\u5728\u7B49\u5F85\u8F38\u5165\u3002\u4E0B\u4E00\u6B65\uFF1A\u5728\u8F38\u5165\u6846\u8F38\u5165\u4E00\u500B\u503C\uFF0C\u518D\u6309\u300C\u9001\u51FA\u300D\u3002",
+  "card.asmError": "\u9084\u6C92\u6709\u5E7D\u9748\uFF1A\u7B2C {line} \u884C\u6709\u932F\u8AA4\u3002\u4E0B\u4E00\u6B65\uFF1A\u6309\u7A0B\u5F0F\u4E0B\u65B9\u6E05\u55AE\u7684\u7B2C\u4E00\u500B\u932F\u8AA4\uFF0C\u4FEE\u597D\u8A72\u884C\uFF0C\u518D\u6309\u300C\u57F7\u884C\u300D\u3002",
+  "card.runError": "\u7A0B\u5F0F\u5728\u7D50\u675F\u524D\u56E0\u932F\u8AA4\u800C\u505C\u6B62\u3002\u4E0B\u4E00\u6B65\uFF1A\u770B\u4E0A\u65B9\u7684\u72C0\u614B\u5217\uFF0C\u4FEE\u6B63\u5B83\u6307\u51FA\u7684\u90A3\u4E00\u884C\uFF0C\u518D\u6309\u300C\u91CD\u8A2D\u300D\u548C\u300C\u57F7\u884C\u300D\u3002",
+  "card.summary": "\u51FA\u73FE\u4E86{ghosts}\uFF1A{parts}\u3002",
+  "card.kind.data": "{n} \u500B\u8CC7\u6599",
+  "card.kind.branch": "{n} \u500B\u5206\u652F",
+  "card.join": "\u3001",
+  "card.noneOn": "\u958B\u555F\u8F49\u9001\u6642\u6C92\u6709\u51FA\u73FE\u5E7D\u9748\u3002\u4E0B\u4E00\u6B65\uFF1A\u95DC\u9589\u8F49\u9001\uFF0C\u770B\u770B\u5B83\u85CF\u4F4F\u4E86\u4EC0\u9EBC\u3002",
+  "card.noneOff": "\u5373\u4F7F\u95DC\u9589\u8F49\u9001\u4E5F\u6C92\u6709\u51FA\u73FE\u5E7D\u9748\u3002\u4E0B\u4E00\u6B65\uFF1A\u5728\u9801\u9996\u9078\u53E6\u4E00\u500B\u7BC4\u4F8B\uFF0C\u53BB\u9047\u898B\u5E7E\u96BB\u3002",
+  "card.seeWhy": "\u770B\u539F\u56E0"
 };
 var zhTW = {
   code: "zh-TW",
@@ -38376,7 +38406,22 @@ var messages2 = {
   "cli.predictor": "\uFF0C{kind} \u9884\u6D4B\u5668 x{entries}",
   "cli.fwdLine": "  \u8F6C\u53D1\u5F00\u542F\uFF1A{on}\uFF0C\u8F6C\u53D1\u5173\u95ED\uFF1A{off}",
   "cli.stallLine": "  \u505C\u987F\u5468\u671F\uFF1A{stall}\uFF0C\u51B2\u5237\u5468\u671F\uFF1A{flush}",
-  "cli.ghosts": "\u5E7D\u7075\uFF1A{total} \u4E2A\uFF0C\u5206\u6210 {groups}"
+  "cli.ghosts": "\u5E7D\u7075\uFF1A{total} \u4E2A\uFF0C\u5206\u6210 {groups}",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "\u9AD8\u7EA7\u8BBE\u7F6E",
+  "card.before": "\u5C1A\u672A\u8FD0\u884C\u3002\u6309\u201C\u8FD0\u884C\u201D\uFF08F5 \u6216 Alt+R\uFF09\uFF0C\u5E7D\u7075\u5C31\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u3002",
+  "card.running": "\u8FD0\u884C\u4E2D\u3002\u7A0B\u5E8F\u505C\u6B62\u540E\uFF0C\u5E7D\u7075\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u3002",
+  "card.paused": "\u5DF2\u6682\u505C\u3002\u4E0B\u4E00\u6B65\uFF1A\u6309\u201C\u8FD0\u884C\u201D\u8DD1\u5B8C\u7A0B\u5E8F\uFF0C\u5C31\u80FD\u770B\u5230\u6240\u6709\u5E7D\u7075\u3002",
+  "card.waiting": "\u6B63\u5728\u7B49\u5F85\u8F93\u5165\u3002\u4E0B\u4E00\u6B65\uFF1A\u5728\u8F93\u5165\u6846\u91CC\u8F93\u5165\u4E00\u4E2A\u503C\uFF0C\u518D\u6309\u201C\u63D0\u4EA4\u201D\u3002",
+  "card.asmError": "\u8FD8\u6CA1\u6709\u5E7D\u7075\uFF1A\u7B2C {line} \u884C\u6709\u9519\u8BEF\u3002\u4E0B\u4E00\u6B65\uFF1A\u70B9\u7A0B\u5E8F\u4E0B\u65B9\u5217\u8868\u4E2D\u7684\u7B2C\u4E00\u4E2A\u9519\u8BEF\uFF0C\u6539\u597D\u90A3\u4E00\u884C\uFF0C\u518D\u6309\u201C\u8FD0\u884C\u201D\u3002",
+  "card.runError": "\u7A0B\u5E8F\u5728\u7ED3\u675F\u524D\u56E0\u9519\u8BEF\u800C\u505C\u6B62\u3002\u4E0B\u4E00\u6B65\uFF1A\u770B\u4E0A\u65B9\u7684\u72B6\u6001\u680F\uFF0C\u4FEE\u6B63\u5B83\u6307\u51FA\u7684\u90A3\u4E00\u884C\uFF0C\u518D\u6309\u201C\u91CD\u7F6E\u201D\u548C\u201C\u8FD0\u884C\u201D\u3002",
+  "card.summary": "\u51FA\u73B0\u4E86{ghosts}\uFF1A{parts}\u3002",
+  "card.kind.data": "{n} \u4E2A\u6570\u636E",
+  "card.kind.branch": "{n} \u4E2A\u5206\u652F",
+  "card.join": "\u3001",
+  "card.noneOn": "\u5F00\u542F\u8F6C\u53D1\u65F6\u6CA1\u6709\u51FA\u73B0\u5E7D\u7075\u3002\u4E0B\u4E00\u6B65\uFF1A\u5173\u95ED\u8F6C\u53D1\uFF0C\u770B\u770B\u5B83\u85CF\u4F4F\u4E86\u4EC0\u4E48\u3002",
+  "card.noneOff": "\u5373\u4F7F\u5173\u95ED\u8F6C\u53D1\u4E5F\u6CA1\u6709\u51FA\u73B0\u5E7D\u7075\u3002\u4E0B\u4E00\u6B65\uFF1A\u5728\u9875\u7709\u9009\u53E6\u4E00\u4E2A\u793A\u4F8B\uFF0C\u53BB\u9047\u89C1\u51E0\u53EA\u3002",
+  "card.seeWhy": "\u770B\u539F\u56E0"
 };
 var zhCN = {
   code: "zh-CN",
@@ -38945,7 +38990,22 @@ var messages3 = {
   "cli.predictor": "\u3001{kind} \u4E88\u6E2C\u5668 x{entries}",
   "cli.fwdLine": "  \u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u30AA\u30F3\uFF1A{on}\u3001\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u30AA\u30D5\uFF1A{off}",
   "cli.stallLine": "  \u30B9\u30C8\u30FC\u30EB\u306E\u30B5\u30A4\u30AF\u30EB\uFF1A{stall}\u3001\u30D5\u30E9\u30C3\u30B7\u30E5\u306E\u30B5\u30A4\u30AF\u30EB\uFF1A{flush}",
-  "cli.ghosts": "\u30B4\u30FC\u30B9\u30C8\uFF1A{total}\uFF08{groups}\uFF09"
+  "cli.ghosts": "\u30B4\u30FC\u30B9\u30C8\uFF1A{total}\uFF08{groups}\uFF09",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "\u8A73\u7D30\u8A2D\u5B9A",
+  "card.before": "\u307E\u3060\u5B9F\u884C\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u300C\u5B9F\u884C\u300D\uFF08F5 \u307E\u305F\u306F Alt+R\uFF09\u3092\u62BC\u3059\u3068\u3001\u3053\u3053\u306B\u30B4\u30FC\u30B9\u30C8\u304C\u73FE\u308C\u307E\u3059\u3002",
+  "card.running": "\u5B9F\u884C\u4E2D\u3067\u3059\u3002\u30D7\u30ED\u30B0\u30E9\u30E0\u304C\u6B62\u307E\u308B\u3068\u3001\u3053\u3053\u306B\u30B4\u30FC\u30B9\u30C8\u304C\u73FE\u308C\u307E\u3059\u3002",
+  "card.paused": "\u4E00\u6642\u505C\u6B62\u4E2D\u3067\u3059\u3002\u6B21\u306E\u624B\u9806\uFF1A\u300C\u5B9F\u884C\u300D\u3092\u62BC\u3057\u3066\u6700\u5F8C\u307E\u3067\u9032\u3081\u308B\u3068\u3001\u3059\u3079\u3066\u306E\u30B4\u30FC\u30B9\u30C8\u304C\u898B\u3048\u307E\u3059\u3002",
+  "card.waiting": "\u5165\u529B\u5F85\u3061\u3067\u3059\u3002\u6B21\u306E\u624B\u9806\uFF1A\u5165\u529B\u6B04\u306B\u5024\u3092\u5165\u308C\u3066\u300C\u9001\u4FE1\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "card.asmError": "\u30B4\u30FC\u30B9\u30C8\u306F\u307E\u3060\u3044\u307E\u305B\u3093\uFF1A{line} \u884C\u76EE\u306B\u30A8\u30E9\u30FC\u304C\u3042\u308A\u307E\u3059\u3002\u6B21\u306E\u624B\u9806\uFF1A\u30D7\u30ED\u30B0\u30E9\u30E0\u306E\u4E0B\u306E\u4E00\u89A7\u306E\u6700\u521D\u306E\u30A8\u30E9\u30FC\u3092\u62BC\u3057\u3001\u305D\u306E\u884C\u3092\u76F4\u3057\u3066\u304B\u3089\u300C\u5B9F\u884C\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "card.runError": "\u30D7\u30ED\u30B0\u30E9\u30E0\u304C\u30A8\u30E9\u30FC\u3067\u9014\u4E2D\u3067\u6B62\u307E\u308A\u307E\u3057\u305F\u3002\u6B21\u306E\u624B\u9806\uFF1A\u4E0A\u306E\u30B9\u30C6\u30FC\u30BF\u30B9\u884C\u3092\u8AAD\u307F\u3001\u793A\u3055\u308C\u305F\u884C\u3092\u76F4\u3057\u3066\u300C\u30EA\u30BB\u30C3\u30C8\u300D\u3068\u300C\u5B9F\u884C\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "card.summary": "{ghosts}\u304C\u73FE\u308C\u307E\u3057\u305F\uFF1A{parts}\u3002",
+  "card.kind.data": "\u30C7\u30FC\u30BF {n}",
+  "card.kind.branch": "\u5206\u5C90 {n}",
+  "card.join": "\u3001",
+  "card.noneOn": "\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u304C\u30AA\u30F3\u306E\u3068\u304D\u30B4\u30FC\u30B9\u30C8\u306F\u73FE\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u6B21\u306E\u624B\u9806\uFF1A\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u3092\u30AA\u30D5\u306B\u3057\u3066\u3001\u96A0\u308C\u3066\u3044\u305F\u3082\u306E\u3092\u898B\u3066\u307F\u307E\u3057\u3087\u3046\u3002",
+  "card.noneOff": "\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0\u3092\u30AA\u30D5\u306B\u3057\u3066\u3082\u30B4\u30FC\u30B9\u30C8\u306F\u73FE\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u6B21\u306E\u624B\u9806\uFF1A\u30D8\u30C3\u30C0\u30FC\u3067\u5225\u306E\u4F8B\u3092\u9078\u3093\u3067\u30B4\u30FC\u30B9\u30C8\u306B\u4F1A\u3044\u307E\u3057\u3087\u3046\u3002",
+  "card.seeWhy": "\u7406\u7531\u3092\u898B\u308B"
 };
 var ja = {
   code: "ja",
@@ -39514,7 +39574,22 @@ var messages4 = {
   "cli.predictor": ", {kind} \uC608\uCE21\uAE30 x{entries}",
   "cli.fwdLine": "  \uD3EC\uC6CC\uB529 \uCF1C\uC9D0: {on}, \uD3EC\uC6CC\uB529 \uAEBC\uC9D0: {off}",
   "cli.stallLine": "  \uC2A4\uD1A8 \uC0AC\uC774\uD074: {stall}, \uD50C\uB7EC\uC2DC \uC0AC\uC774\uD074: {flush}",
-  "cli.ghosts": "\uC720\uB839: {total}({groups})"
+  "cli.ghosts": "\uC720\uB839: {total}({groups})",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "\uACE0\uAE09 \uC124\uC815",
+  "card.before": "\uC544\uC9C1 \uC2E4\uD589\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC2E4\uD589(F5 \uB610\uB294 Alt+R)\uC744 \uB204\uB974\uBA74 \uC720\uB839\uC774 \uC5EC\uAE30\uC5D0 \uB098\uD0C0\uB0A9\uB2C8\uB2E4.",
+  "card.running": "\uC2E4\uD589 \uC911\uC785\uB2C8\uB2E4. \uD504\uB85C\uADF8\uB7A8\uC774 \uBA48\uCD94\uBA74 \uC720\uB839\uC774 \uC5EC\uAE30\uC5D0 \uB098\uD0C0\uB0A9\uB2C8\uB2E4.",
+  "card.paused": "\uC77C\uC2DC \uC815\uC9C0\uB428. \uB2E4\uC74C \uB2E8\uACC4: \uC2E4\uD589\uC744 \uB20C\uB7EC \uD504\uB85C\uADF8\uB7A8\uC744 \uB05D\uAE4C\uC9C0 \uB3CC\uB9AC\uBA74 \uBAA8\uB4E0 \uC720\uB839\uC774 \uBCF4\uC785\uB2C8\uB2E4.",
+  "card.waiting": "\uC785\uB825\uC744 \uAE30\uB2E4\uB9AC\uB294 \uC911\uC785\uB2C8\uB2E4. \uB2E4\uC74C \uB2E8\uACC4: \uC785\uB825 \uCE78\uC5D0 \uAC12\uC744 \uB123\uACE0 \uC81C\uCD9C\uC744 \uB204\uB974\uC138\uC694.",
+  "card.asmError": "\uC544\uC9C1 \uC720\uB839\uC774 \uC5C6\uC2B5\uB2C8\uB2E4: {line}\uBC88\uC9F8 \uC904\uC5D0 \uC624\uB958\uAC00 \uC788\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C \uB2E8\uACC4: \uD504\uB85C\uADF8\uB7A8 \uC544\uB798 \uBAA9\uB85D\uC758 \uCCAB \uC624\uB958\uB97C \uB20C\uB7EC \uADF8 \uC904\uC744 \uACE0\uCE5C \uB4A4 \uC2E4\uD589\uC744 \uB204\uB974\uC138\uC694.",
+  "card.runError": "\uD504\uB85C\uADF8\uB7A8\uC774 \uB05D\uB098\uAE30 \uC804\uC5D0 \uC624\uB958\uB85C \uBA48\uCDC4\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C \uB2E8\uACC4: \uC704\uC758 \uC0C1\uD0DC \uC904\uC744 \uC77D\uACE0 \uAC00\uB9AC\uD0A4\uB294 \uC904\uC744 \uACE0\uCE5C \uB4A4 \uCD08\uAE30\uD654\uC640 \uC2E4\uD589\uC744 \uB204\uB974\uC138\uC694.",
+  "card.summary": "{ghosts} \uB4F1\uC7A5: {parts}.",
+  "card.kind.data": "\uB370\uC774\uD130 {n}",
+  "card.kind.branch": "\uBD84\uAE30 {n}",
+  "card.join": ", ",
+  "card.noneOn": "\uD3EC\uC6CC\uB529\uC744 \uCF20 \uC0C1\uD0DC\uC5D0\uC11C\uB294 \uC720\uB839\uC774 \uB098\uD0C0\uB098\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C \uB2E8\uACC4: \uD3EC\uC6CC\uB529\uC744 \uB044\uACE0 \uBB34\uC5C7\uC774 \uAC00\uB824\uC838 \uC788\uC5C8\uB294\uC9C0 \uBCF4\uC138\uC694.",
+  "card.noneOff": "\uD3EC\uC6CC\uB529\uC744 \uAEBC\uB3C4 \uC720\uB839\uC774 \uB098\uD0C0\uB098\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C \uB2E8\uACC4: \uBA38\uB9AC\uAE00\uC5D0\uC11C \uB2E4\uB978 \uC608\uC81C\uB97C \uACE8\uB77C \uC720\uB839\uC744 \uB9CC\uB098 \uBCF4\uC138\uC694.",
+  "card.seeWhy": "\uC774\uC720 \uBCF4\uAE30"
 };
 var ko = {
   code: "ko",
@@ -40083,7 +40158,22 @@ var messages5 = {
   "cli.predictor": ", predictor {kind} x{entries}",
   "cli.fwdLine": "  adelantamiento activado: {on}, desactivado: {off}",
   "cli.stallLine": "  ciclos de parada: {stall}, ciclos de vaciado: {flush}",
-  "cli.ghosts": "Fantasmas: {total} en {groups}"
+  "cli.ghosts": "Fantasmas: {total} en {groups}",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "Ajustes avanzados",
+  "card.before": "A\xFAn no hay ejecuci\xF3n. Pulsa Ejecutar (F5 o Alt+R) y los fantasmas aparecer\xE1n aqu\xED.",
+  "card.running": "Ejecutando. Los fantasmas aparecer\xE1n aqu\xED cuando el programa se detenga.",
+  "card.paused": "En pausa. Siguiente paso: pulsa Ejecutar para terminar el programa y ver todos sus fantasmas.",
+  "card.waiting": "Esperando una entrada. Siguiente paso: escribe un valor en el cuadro de entrada y pulsa Enviar.",
+  "card.asmError": "A\xFAn no hay fantasmas: la l\xEDnea {line} tiene un error. Siguiente paso: pulsa el primer error de la lista bajo el programa, corrige esa l\xEDnea y pulsa Ejecutar.",
+  "card.runError": "El programa se detuvo por un error antes de terminar. Siguiente paso: lee la l\xEDnea de estado de arriba, corrige la l\xEDnea que indica y pulsa Reiniciar y Ejecutar.",
+  "card.summary": "{ghosts} en total: {parts}.",
+  "card.kind.data": "{n} de datos",
+  "card.kind.branch": "{n} de salto",
+  "card.join": ", ",
+  "card.noneOn": "No apareci\xF3 ning\xFAn fantasma con el adelantamiento activado. Siguiente paso: desactiva el adelantamiento para ver qu\xE9 ocultaba.",
+  "card.noneOff": "No apareci\xF3 ning\xFAn fantasma, ni siquiera con el adelantamiento desactivado. Siguiente paso: elige otro ejemplo en la cabecera para conocer a alguno.",
+  "card.seeWhy": "Ver por qu\xE9"
 };
 var es = {
   code: "es",
@@ -40652,7 +40742,22 @@ var messages6 = {
   "cli.predictor": ", b\u1ED9 d\u1EF1 \u0111o\xE1n {kind} x{entries}",
   "cli.fwdLine": "  forwarding b\u1EADt: {on}, forwarding t\u1EAFt: {off}",
   "cli.stallLine": "  chu k\u1EF3 stall: {stall}, chu k\u1EF3 flush: {flush}",
-  "cli.ghosts": "B\xF3ng ma: {total} trong {groups}"
+  "cli.ghosts": "B\xF3ng ma: {total} trong {groups}",
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  "ctl.advanced": "C\xE0i \u0111\u1EB7t n\xE2ng cao",
+  "card.before": "Ch\u01B0a ch\u1EA1y. Nh\u1EA5n Ch\u1EA1y (F5 ho\u1EB7c Alt+R) v\xE0 c\xE1c b\xF3ng ma s\u1EBD hi\u1EC7n \u1EDF \u0111\xE2y.",
+  "card.running": "\u0110ang ch\u1EA1y. C\xE1c b\xF3ng ma s\u1EBD hi\u1EC7n \u1EDF \u0111\xE2y khi ch\u01B0\u01A1ng tr\xECnh d\u1EEBng.",
+  "card.paused": "\u0110\xE3 t\u1EA1m d\u1EEBng. B\u01B0\u1EDBc ti\u1EBFp theo: nh\u1EA5n Ch\u1EA1y \u0111\u1EC3 ch\u1EA1y h\u1EBFt ch\u01B0\u01A1ng tr\xECnh v\xE0 th\u1EA5y m\u1ECDi b\xF3ng ma.",
+  "card.waiting": "\u0110ang ch\u1EDD d\u1EEF li\u1EC7u nh\u1EADp. B\u01B0\u1EDBc ti\u1EBFp theo: g\xF5 m\u1ED9t gi\xE1 tr\u1ECB v\xE0o \xF4 nh\u1EADp v\xE0 nh\u1EA5n G\u1EEDi.",
+  "card.asmError": "Ch\u01B0a c\xF3 b\xF3ng ma: d\xF2ng {line} c\xF3 l\u1ED7i. B\u01B0\u1EDBc ti\u1EBFp theo: nh\u1EA5n l\u1ED7i \u0111\u1EA7u ti\xEAn trong danh s\xE1ch d\u01B0\u1EDBi ch\u01B0\u01A1ng tr\xECnh, s\u1EEDa d\xF2ng \u0111\xF3 r\u1ED3i nh\u1EA5n Ch\u1EA1y.",
+  "card.runError": "Ch\u01B0\u01A1ng tr\xECnh d\u1EEBng v\xEC l\u1ED7i tr\u01B0\u1EDBc khi k\u1EBFt th\xFAc. B\u01B0\u1EDBc ti\u1EBFp theo: \u0111\u1ECDc d\xF2ng tr\u1EA1ng th\xE1i \u1EDF tr\xEAn, s\u1EEDa d\xF2ng n\xF3 n\xEAu r\u1ED3i nh\u1EA5n \u0110\u1EB7t l\u1EA1i v\xE0 Ch\u1EA1y.",
+  "card.summary": "{ghosts} xu\u1EA5t hi\u1EC7n: {parts}.",
+  "card.kind.data": "{n} d\u1EEF li\u1EC7u",
+  "card.kind.branch": "{n} r\u1EBD nh\xE1nh",
+  "card.join": ", ",
+  "card.noneOn": "Kh\xF4ng c\xF3 b\xF3ng ma n\xE0o khi b\u1EADt forwarding. B\u01B0\u1EDBc ti\u1EBFp theo: t\u1EAFt forwarding \u0111\u1EC3 xem n\xF3 \u0111\xE3 che gi\u1EA5u \u0111i\u1EC1u g\xEC.",
+  "card.noneOff": "Kh\xF4ng c\xF3 b\xF3ng ma n\xE0o, k\u1EC3 c\u1EA3 khi t\u1EAFt forwarding. B\u01B0\u1EDBc ti\u1EBFp theo: ch\u1ECDn m\u1ED9t v\xED d\u1EE5 kh\xE1c \u1EDF \u0111\u1EA7u trang \u0111\u1EC3 g\u1EB7p v\xE0i b\xF3ng ma.",
+  "card.seeWhy": "Xem l\xFD do"
 };
 var vi = {
   code: "vi",

@@ -475,6 +475,21 @@ export const enMessages = {
   'cli.fwdLine': '  forwarding on: {on}, forwarding off: {off}',
   'cli.stallLine': '  stall cycles: {stall}, flush cycles: {flush}',
   'cli.ghosts': 'Ghosts: {total} in {groups}',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': 'Advanced settings',
+  'card.before': 'No run yet. Press Run (F5 or Alt+R) and the ghosts will appear here.',
+  'card.running': 'Running. The ghosts will appear here when the program stops.',
+  'card.paused': 'Paused. Next: press Run to finish the program and see all its ghosts.',
+  'card.waiting': 'Waiting for input. Next: type a value in the input box and press Submit.',
+  'card.asmError': 'No ghosts yet: line {line} has an error. Next: press the first error in the list under the program, fix that line, then press Run.',
+  'card.runError': 'The program stopped on an error before it finished. Next: read the status line above, fix the line it names, then press Reset and Run.',
+  'card.summary': '{ghosts} appeared: {parts}.',
+  'card.kind.data': '{n} data',
+  'card.kind.branch': '{n} branch',
+  'card.join': ', ',
+  'card.noneOn': 'No ghosts appeared with forwarding on. Next: turn forwarding off to see what it was hiding.',
+  'card.noneOff': 'No ghosts appeared, even with forwarding off. Next: pick another example in the header to meet some.',
+  'card.seeWhy': 'See why',
 } as const;
 export type MessageKey = keyof typeof enMessages;
 /** The English catalogue as a plain record, so it can be indexed with any key. */

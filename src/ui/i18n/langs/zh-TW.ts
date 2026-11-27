@@ -560,6 +560,21 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'cli.fwdLine': '  轉送開啟：{on}，轉送關閉：{off}',
   'cli.stallLine': '  停頓週期：{stall}，清除週期：{flush}',
   'cli.ghosts': '幽靈：{total} 個，分成 {groups}',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': '進階設定',
+  'card.before': '尚未執行。按下「執行」（F5 或 Alt+R），幽靈就會出現在這裡。',
+  'card.running': '執行中。程式停止後，幽靈會出現在這裡。',
+  'card.paused': '已暫停。下一步：按「執行」跑完程式，就能看到所有幽靈。',
+  'card.waiting': '正在等待輸入。下一步：在輸入框輸入一個值，再按「送出」。',
+  'card.asmError': '還沒有幽靈：第 {line} 行有錯誤。下一步：按程式下方清單的第一個錯誤，修好該行，再按「執行」。',
+  'card.runError': '程式在結束前因錯誤而停止。下一步：看上方的狀態列，修正它指出的那一行，再按「重設」和「執行」。',
+  'card.summary': '出現了{ghosts}：{parts}。',
+  'card.kind.data': '{n} 個資料',
+  'card.kind.branch': '{n} 個分支',
+  'card.join': '、',
+  'card.noneOn': '開啟轉送時沒有出現幽靈。下一步：關閉轉送，看看它藏住了什麼。',
+  'card.noneOff': '即使關閉轉送也沒有出現幽靈。下一步：在頁首選另一個範例，去遇見幾隻。',
+  'card.seeWhy': '看原因',
 };
 export const zhTW: LanguageDefinition = {
   code: 'zh-TW',

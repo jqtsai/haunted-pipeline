@@ -145,20 +145,19 @@ a {
   gap: 1rem;
   padding: 0.5rem 1.25rem 1.25rem;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  /* v6 R1.1: ghosts first. The timeline follows the program and the controls; registers and the rest come after. */
   grid-template-areas:
     'editor controls'
-    'editor registers'
-    'editor memory'
-    'console totals'
-    'fpregisters fpregisters'
-    'timetravel timetravel'
     'timeline timeline'
     'hazards hazards'
+    'totals timetravel'
+    'registers console'
+    'fpregisters fpregisters'
+    'memory memory'
     'predictor predictor'
     'cache cache'
     'challenges challenges';
 }
-
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -186,7 +185,7 @@ a {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'editor' 'controls' 'console' 'registers' 'fpregisters' 'memory' 'totals' 'timetravel' 'timeline' 'hazards' 'predictor' 'cache' 'challenges';
+    grid-template-areas: 'editor' 'controls' 'timeline' 'hazards' 'totals' 'timetravel' 'registers' 'console' 'fpregisters' 'memory' 'predictor' 'cache' 'challenges';
   }
 }
 
@@ -348,8 +347,9 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
-  height: min(70vh, 38rem);
-  min-height: 16rem;
+  /* v6 R1.2: short enough that the timeline starts inside a 1280 x 720 screen; long programs scroll in the editor. */
+  height: clamp(12rem, 30vh, 20rem);
+  min-height: 12rem;
   overflow: hidden;
 }
 
@@ -972,3 +972,40 @@ html.record #files-mount, html.record #share-mount, html.record #examples-mount,
 html.record .panel-challenges, html.record .site-footer, html.record .haunt-art { display: none; }
 html.record .layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 html.record .tagline { font-size: 1.1rem; }
+
+/* ---- v6 R1.4: the result card, directly under the Run row ---- */
+.result-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface2);
+}
+.result-card .card-text { margin: 0; flex: 1 1 14rem; font-weight: 700; }
+.result-card .card-button { min-height: 24px; }
+.result-card[data-state='before'], .result-card[data-state='running'], .result-card[data-state='paused'] { border-color: var(--border); }
+.result-card[data-state='before'] .card-text, .result-card[data-state='running'] .card-text, .result-card[data-state='paused'] .card-text { font-weight: 400; }
+.panel-hazards h2:focus-visible, .panel-timeline:focus-visible { outline-offset: 4px; }
+/* ---- v6 R2: disclosures ---- */
+.disclosure > summary { cursor: pointer; min-height: 24px; }
+.disclosure > summary h2, .disclosure > summary h3 { display: inline; margin: 0; }
+.disclosure[open] > summary { margin-bottom: 0.5rem; }
+.advanced { margin: 0 0 0.75rem; }
+.advanced-body { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.advanced-body .switch { margin-right: 0.5rem; }
+
+/* ---- v6 R1.2: a compact first screen ---- */
+.editor-tools { display: flex; flex-wrap: wrap; gap: 0 0.75rem; align-items: flex-start; margin-top: 0.5rem; }
+.editor-tools .button-row { margin-bottom: 0.5rem; }
+.editor-tools p:empty { display: none; }
+@media (min-width: 961px) {
+  .site-header { gap: 0.5rem 1rem; padding-bottom: 0.25rem; }
+  .examples .note { display: none; } /* still the description of the select (aria-describedby) */
+}
+@media (max-width: 1400px) {
+  .haunt-art { display: none; }
+}

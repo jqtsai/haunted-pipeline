@@ -27,6 +27,12 @@ export interface Controls {
   render(view: ControlsView): void;
   /** Slot after the buttons, for the forwarding switch. */
   readonly extra: HTMLElement;
+  /** v6 R1.4: the result card, directly under the status line. */
+  readonly card: HTMLElement;
+  /** v6 R2.2: the body of the "Advanced settings" disclosure. */
+  readonly advanced: HTMLElement;
+  /** The "Advanced settings" and shortcut disclosures, for the auto-open logic. */
+  readonly advancedDetails: HTMLDetailsElement;
 }
 
 export function createControls(mount: HTMLElement, actions: ControlsActions): Controls {
@@ -35,16 +41,23 @@ export function createControls(mount: HTMLElement, actions: ControlsActions): Co
   const run = h('button', { type: 'button', class: 'primary', onclick: () => actions.runOrPause() }, t('ctl.run'));
   const reset = h('button', { type: 'button', onclick: () => actions.reset() }, t('ctl.reset'));
   const extra = h('div', { class: 'button-row' });
+  const card = h('div', { id: 'result-card' });
+  const advanced = h('div', { class: 'advanced-body' });
+  const advancedDetails = h('details', { class: 'disclosure advanced', id: 'd-advanced' },
+    h('summary', {}, t('ctl.advanced')), advanced);
   const status = h('p', { class: 'status-line', id: 'status-line' });
-  const shortcuts = h('div', { class: 'shortcuts' },
-    h('h3', { id: 'h-shortcuts' }, t('ctl.shortcuts')),
+  const shortcuts = h('details', { class: 'shortcuts disclosure' },
+    h('summary', {}, h('h3', { id: 'h-shortcuts' }, t('ctl.shortcuts'))),
     h('dl', { 'aria-labelledby': 'h-shortcuts' },
       ...SHORTCUTS.flatMap((s) => [h('dt', {}, h('kbd', {}, s.keys)), h('dd', {}, t(s.label))])));
 
-  mount.append(h('div', { class: 'button-row' }, assemble, step, run, reset), extra, status, shortcuts);
+  mount.append(h('div', { class: 'button-row' }, assemble, step, run, reset), status, card, extra, advancedDetails, shortcuts);
 
   return {
     extra,
+    card,
+    advanced,
+    advancedDetails,
     render(v) {
       step.disabled = !v.canStep || v.running;
       run.disabled = !v.canRun && !v.running;

@@ -561,6 +561,21 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'cli.fwdLine': '  转发开启：{on}，转发关闭：{off}',
   'cli.stallLine': '  停顿周期：{stall}，冲刷周期：{flush}',
   'cli.ghosts': '幽灵：{total} 个，分成 {groups}',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': '高级设置',
+  'card.before': '尚未运行。按“运行”（F5 或 Alt+R），幽灵就会出现在这里。',
+  'card.running': '运行中。程序停止后，幽灵会出现在这里。',
+  'card.paused': '已暂停。下一步：按“运行”跑完程序，就能看到所有幽灵。',
+  'card.waiting': '正在等待输入。下一步：在输入框里输入一个值，再按“提交”。',
+  'card.asmError': '还没有幽灵：第 {line} 行有错误。下一步：点程序下方列表中的第一个错误，改好那一行，再按“运行”。',
+  'card.runError': '程序在结束前因错误而停止。下一步：看上方的状态栏，修正它指出的那一行，再按“重置”和“运行”。',
+  'card.summary': '出现了{ghosts}：{parts}。',
+  'card.kind.data': '{n} 个数据',
+  'card.kind.branch': '{n} 个分支',
+  'card.join': '、',
+  'card.noneOn': '开启转发时没有出现幽灵。下一步：关闭转发，看看它藏住了什么。',
+  'card.noneOff': '即使关闭转发也没有出现幽灵。下一步：在页眉选另一个示例，去遇见几只。',
+  'card.seeWhy': '看原因',
 };
 export const zhCN: LanguageDefinition = {
   code: 'zh-CN',

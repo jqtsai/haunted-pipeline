@@ -40,6 +40,7 @@ import { createPredictorControls, createPredictorPanel } from './predictorPanel'
 import { CACHE_CHALLENGES } from '../examples/cacheChallenges';
 import { bindShortcuts } from './shortcuts';
 import { createStore, type Store } from './store';
+import { cardText, createResultCard, summarizeGhosts, type CardView } from './resultCard';
 
 export interface AppState {
   source: string;
@@ -207,7 +208,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (m.status !== before || m.isStopped) announceStatus(m);
   }
 
-  function run(): void {
+  function run(quiet = false): void {
     const s = store.get();
     if (s.running) {
       runner?.pause();
@@ -226,6 +227,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
         store.set({ running: false, machine: m, page: lastPage(m) });
         if (reason === 'input') inputBox.focus();
         announceStatus(m);
+        if (!quiet) revealResult();
       },
     });
     store.set({ running: true, cycle: null });
@@ -338,16 +340,61 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   }
 
   function announceStatus(m: Machine): void {
-    const { text, tone } = statusOf({ ...store.get(), machine: m });
+    const s = { ...store.get(), machine: m };
+    const { text, tone } = statusOf(s);
     if (tone === 'error') announcer.error(text);
-    else announcer.status(text);
+    // v6 R1.6: the result card's sentence goes through the same live region, not a second one.
+    else announcer.status(m.status === 'exited' ? `${text} ${cardText(cardViewOf(s, currentResult(s)))}` : text);
+  }
+
+  /** v6 R1.4: what the result card shows for the current state. */
+  function cardViewOf(s: AppState, result: PipelineResult | null): CardView {
+    if (s.running) return { kind: 'running' };
+    if (s.errors.length > 0) return { kind: 'asm-error', line: s.errors[0]!.line };
+    const m = s.machine;
+    if (m === null) return { kind: 'before' };
+    switch (m.status) {
+      case 'ready': return { kind: 'before' };
+      case 'running': return { kind: 'paused' };
+      case 'awaiting-input': return { kind: 'waiting' };
+      case 'error':
+      case 'limit': return { kind: 'run-error' };
+      case 'exited': return { kind: 'done', counts: summarizeGhosts(result?.hazards ?? []), forwarding: s.forwarding };
+    }
+  }
+
+  const reducedMotion = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /**
+   * v6 R1.3: after a run the user started, scroll just enough to show the result card and the first
+   * rows of the timeline. The card is never scrolled out of view, so the Run button stays close.
+   */
+  function revealResult(): void {
+    const card = controls.card.getBoundingClientRect();
+    const vh = window.innerHeight;
+    let dy = 0;
+    if (card.bottom > vh) dy = card.bottom - vh + 8;
+    else if (card.top < 0) dy = card.top - 8;
+    const rows = document.querySelectorAll('table.timeline tbody tr');
+    const row = rows[Math.min(2, rows.length - 1)];
+    if (row !== undefined) {
+      const over = row.getBoundingClientRect().bottom - vh;
+      if (over > 0) dy = Math.max(dy, Math.min(over + 8, card.top - 8));
+    }
+    if (dy === 0) return;
+    // Recording mode scrolls inside the body (theme.css), everything else scrolls the window.
+    const inBody = document.documentElement.classList.contains('record');
+    (inBody ? document.body : window).scrollBy({ top: dy, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
+  /** "See why": the ghost list heading takes focus (it has tabindex -1) and scrolls into view. */
+  function seeWhy(): void {
+    byId('h-hazards').focus();
   }
 
   // ---------- panels ----------
 
   const editor: Editor = createEditor(byId('editor-mount'), onEdit);
   const errorsMount = byId('errors-mount');
-  const controls: Controls = createControls(byId('controls-mount'), { assemble: () => void doAssemble(), step, runOrPause: run, reset });
+  const controls: Controls = createControls(byId('controls-mount'), { assemble: () => void doAssemble(), step, runOrPause: () => run(), reset });
   const consoleMount = byId('console-mount');
   const inputBox: InputBox = createInputBox(consoleMount, submitInput);
   const consolePanel = createConsolePanel(consoleMount);
@@ -357,9 +404,10 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const timeline = createTimeline(byId('timeline-mount'), { setPage, selectHazard, exportSvg });
   const hazardList = createHazardList(byId('hazards-mount'), selectHazard);
   const forwardingSwitch = createForwardingSwitch(controls.extra, toggleForwarding);
-  const branchSelect = createBranchSelect(controls.extra, setBranchResolution);
-  const delayedSwitch = createDelayedSwitch(controls.extra, setDelayed);
-  const predictorControls = createPredictorControls(controls.extra, (c) => {
+  const resultCard = createResultCard(controls.card, seeWhy);
+  const branchSelect = createBranchSelect(controls.advanced, setBranchResolution);
+  const delayedSwitch = createDelayedSwitch(controls.advanced, setDelayed);
+  const predictorControls = createPredictorControls(controls.advanced, (c) => {
     // Recomputed from the existing trace, like forwarding; the program is not run again.
     store.set({ predictor: c, selected: null });
     announcer.status(t('status.predictor', { predictor: t(`pred.${c.kind}`), entries: c.entries, summary: lastSummary ?? '' }).trim());
@@ -397,7 +445,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const unbindShortcuts = bindShortcuts(document, {
     assemble: () => void doAssemble(),
     step,
-    runOrPause: run,
+    runOrPause: () => run(),
     reset,
     toggleForwarding,
   });
@@ -438,12 +486,16 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     branchSelect.render(s.branchResolution);
     delayedSwitch.render(s.delayed);
     predictorControls.render(s.predictor);
-    if (s.running) return; // the timeline is drawn when Run stops
+    if (s.running) { // the timeline is drawn when Run stops
+      resultCard.render({ kind: 'running' });
+      return;
+    }
 
     const both = pipelines(s.machine, s.branchResolution, s.predictor);
     lastSummary = totals.render({ on: both?.on ?? null, off: both?.off ?? null, forwarding: s.forwarding, finished: s.machine?.isStopped ?? false });
 
     const result = currentResult(s);
+    resultCard.render(cardViewOf(s, result));
     const sentence = (hz: Hazard) => ghostText(hz, { forwarding: s.forwarding });
     const selected = s.selected !== null && result !== null && s.selected < result.hazards.length ? s.selected : null;
     const cycle = viewedCycle(s);
@@ -495,7 +547,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     return new Promise((resolve) => {
       const s = store.get();
       if (s.machine?.isStopped === true) store.set({ machine: null }); // run again from the start
-      run();
+      run(true); // the tour moves the page itself
       if (!store.get().running) return resolve();
       const off = store.subscribe((st) => {
         if (!st.running) {

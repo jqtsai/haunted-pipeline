@@ -562,6 +562,21 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'cli.fwdLine': '  forwarding bật: {on}, forwarding tắt: {off}',
   'cli.stallLine': '  chu kỳ stall: {stall}, chu kỳ flush: {flush}',
   'cli.ghosts': 'Bóng ma: {total} trong {groups}',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': 'Cài đặt nâng cao',
+  'card.before': 'Chưa chạy. Nhấn Chạy (F5 hoặc Alt+R) và các bóng ma sẽ hiện ở đây.',
+  'card.running': 'Đang chạy. Các bóng ma sẽ hiện ở đây khi chương trình dừng.',
+  'card.paused': 'Đã tạm dừng. Bước tiếp theo: nhấn Chạy để chạy hết chương trình và thấy mọi bóng ma.',
+  'card.waiting': 'Đang chờ dữ liệu nhập. Bước tiếp theo: gõ một giá trị vào ô nhập và nhấn Gửi.',
+  'card.asmError': 'Chưa có bóng ma: dòng {line} có lỗi. Bước tiếp theo: nhấn lỗi đầu tiên trong danh sách dưới chương trình, sửa dòng đó rồi nhấn Chạy.',
+  'card.runError': 'Chương trình dừng vì lỗi trước khi kết thúc. Bước tiếp theo: đọc dòng trạng thái ở trên, sửa dòng nó nêu rồi nhấn Đặt lại và Chạy.',
+  'card.summary': '{ghosts} xuất hiện: {parts}.',
+  'card.kind.data': '{n} dữ liệu',
+  'card.kind.branch': '{n} rẽ nhánh',
+  'card.join': ', ',
+  'card.noneOn': 'Không có bóng ma nào khi bật forwarding. Bước tiếp theo: tắt forwarding để xem nó đã che giấu điều gì.',
+  'card.noneOff': 'Không có bóng ma nào, kể cả khi tắt forwarding. Bước tiếp theo: chọn một ví dụ khác ở đầu trang để gặp vài bóng ma.',
+  'card.seeWhy': 'Xem lý do',
 };
 export const vi: LanguageDefinition = {
   code: 'vi',

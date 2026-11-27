@@ -562,6 +562,21 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'cli.fwdLine': '  포워딩 켜짐: {on}, 포워딩 꺼짐: {off}',
   'cli.stallLine': '  스톨 사이클: {stall}, 플러시 사이클: {flush}',
   'cli.ghosts': '유령: {total}({groups})',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': '고급 설정',
+  'card.before': '아직 실행하지 않았습니다. 실행(F5 또는 Alt+R)을 누르면 유령이 여기에 나타납니다.',
+  'card.running': '실행 중입니다. 프로그램이 멈추면 유령이 여기에 나타납니다.',
+  'card.paused': '일시 정지됨. 다음 단계: 실행을 눌러 프로그램을 끝까지 돌리면 모든 유령이 보입니다.',
+  'card.waiting': '입력을 기다리는 중입니다. 다음 단계: 입력 칸에 값을 넣고 제출을 누르세요.',
+  'card.asmError': '아직 유령이 없습니다: {line}번째 줄에 오류가 있습니다. 다음 단계: 프로그램 아래 목록의 첫 오류를 눌러 그 줄을 고친 뒤 실행을 누르세요.',
+  'card.runError': '프로그램이 끝나기 전에 오류로 멈췄습니다. 다음 단계: 위의 상태 줄을 읽고 가리키는 줄을 고친 뒤 초기화와 실행을 누르세요.',
+  'card.summary': '{ghosts} 등장: {parts}.',
+  'card.kind.data': '데이터 {n}',
+  'card.kind.branch': '분기 {n}',
+  'card.join': ', ',
+  'card.noneOn': '포워딩을 켠 상태에서는 유령이 나타나지 않았습니다. 다음 단계: 포워딩을 끄고 무엇이 가려져 있었는지 보세요.',
+  'card.noneOff': '포워딩을 꺼도 유령이 나타나지 않았습니다. 다음 단계: 머리글에서 다른 예제를 골라 유령을 만나 보세요.',
+  'card.seeWhy': '이유 보기',
 };
 export const ko: LanguageDefinition = {
   code: 'ko',

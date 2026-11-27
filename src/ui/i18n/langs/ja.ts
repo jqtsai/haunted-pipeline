@@ -561,6 +561,21 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'cli.fwdLine': '  フォワーディングオン：{on}、フォワーディングオフ：{off}',
   'cli.stallLine': '  ストールのサイクル：{stall}、フラッシュのサイクル：{flush}',
   'cli.ghosts': 'ゴースト：{total}（{groups}）',
+  // ---- v6 first look: result card (R1) and advanced settings (R2) ----
+  'ctl.advanced': '詳細設定',
+  'card.before': 'まだ実行していません。「実行」（F5 または Alt+R）を押すと、ここにゴーストが現れます。',
+  'card.running': '実行中です。プログラムが止まると、ここにゴーストが現れます。',
+  'card.paused': '一時停止中です。次の手順：「実行」を押して最後まで進めると、すべてのゴーストが見えます。',
+  'card.waiting': '入力待ちです。次の手順：入力欄に値を入れて「送信」を押してください。',
+  'card.asmError': 'ゴーストはまだいません：{line} 行目にエラーがあります。次の手順：プログラムの下の一覧の最初のエラーを押し、その行を直してから「実行」を押してください。',
+  'card.runError': 'プログラムがエラーで途中で止まりました。次の手順：上のステータス行を読み、示された行を直して「リセット」と「実行」を押してください。',
+  'card.summary': '{ghosts}が現れました：{parts}。',
+  'card.kind.data': 'データ {n}',
+  'card.kind.branch': '分岐 {n}',
+  'card.join': '、',
+  'card.noneOn': 'フォワーディングがオンのときゴーストは現れませんでした。次の手順：フォワーディングをオフにして、隠れていたものを見てみましょう。',
+  'card.noneOff': 'フォワーディングをオフにしてもゴーストは現れませんでした。次の手順：ヘッダーで別の例を選んでゴーストに会いましょう。',
+  'card.seeWhy': '理由を見る',
 };
 export const ja: LanguageDefinition = {
   code: 'ja',
