@@ -264,6 +264,16 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Memory** has no condition that opens it; it is one click away.
 - **Tests:** V6-1 to V6-3 in `tests/ui/disclosure.property.test.ts`.
 
+### Tasks 3 to 5 and checkpoint: v6 first look
+- **Counts:** 75 test files, 921 tests, 138 `fc.assert(` properties (v5: 72, 902, 130), 74 e2e tests in 9 files (v5: 64 in 8). New: `resultCard.property` (V6-4, V6-5), `disclosure.property` (V6-1 to V6-3), `friendly.property` (V6-6), `tests/e2e/v6.spec.ts` (10 tests: V6-8, V6-9, 375 px order, See why, live region, closed sections, friendly errors, empty states, recording mode, tour).
+- **e2e:** 74 of 74 pass locally, one worker, 4.0 minutes (`npx playwright test --workers=1`). It was run on the owner's laptop because pushing was not allowed this round; it was not run on GitHub.
+- **axe (serious or critical), per language:** 0 violations in English, 繁體中文, 简体中文, 日本語, 한국어, Español and Tiếng Việt in four states (first load, after Run, tour open, challenge loaded; `i18n.spec.ts`), plus recording mode and the open-sections state in English (`v6.spec.ts`). No axe rule was silenced.
+- **Layout:** no page-level horizontal scroll and no clipped control text at 375 and 640 px in all seven languages (`i18n.spec.ts`, unchanged checks, all pass).
+- **First look at 1280 x 720:** after Run on the default example the result card, the timeline heading, its first rows and the first ghost cell are on screen (the page scrolls up to about 190 px by itself). Page height: see task 2.
+- **Fixed on the way:** the first version of the e2e check found that the first ghost cell was 830 px down (below the fold). The scroll after Run now also brings the first ghost into view while keeping the result card visible.
+- **Recording mode:** `?record=1` ignores a share link, hides the tagline, language switch, advanced settings, file and share tools; program, Run, result card, timeline and a ghost fit in the first 1280 x 720 screen.
+- **Known gaps:** the README has no screenshots, so none were updated. The tour text was not changed (its 11 steps already follow the new order); the tour opens a collapsed section when a step targets it. All new strings in the six non-English languages are machine-translated, including Traditional Chinese, and unreviewed. Memory has no condition that opens it. In recording mode the status line is hidden, so an error there is only shown in the result card and the errors list. Nothing was pushed.
+
 ## How Kiro was used
 
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2`, `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5) and `haunted-pipeline-v4` (9 requirements in EARS form, a design with 32 numbered properties V4-1 to V4-32, 16 tasks). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9, V4-1 to V4-32). Each top-level task is one commit.

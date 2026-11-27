@@ -1,6 +1,7 @@
 // v3 R2.5: zero serious or critical axe violations on first load, after Run, with the tour open
 // and with a challenge loaded.
 import AxeBuilder from '@axe-core/playwright';
+import { openDisclosure } from './helpers';
 import { expect, test, type Page } from '@playwright/test';
 async function serious(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
@@ -40,6 +41,7 @@ test('with the tour open has no serious or critical violations', async ({ page }
 });
 test('with a challenge loaded has no serious or critical violations', async ({ page }) => {
   await page.goto('./');
+  await openDisclosure(page, 'challenges');
   await page.locator('#challenges-mount .challenge-list button').first().click();
   await expect(page.locator('#h-challenge-active')).toBeVisible();
   expect(await serious(page)).toEqual([]);

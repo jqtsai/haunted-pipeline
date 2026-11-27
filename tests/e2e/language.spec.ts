@@ -1,6 +1,7 @@
 // v3 R8: the language switch. English by default, 繁體中文 on request, remembered in localStorage,
 // <html lang> follows, and the accessibility rules hold in Chinese too.
 import AxeBuilder from '@axe-core/playwright';
+import { openDisclosure } from './helpers';
 import { expect, test, type Page } from '@playwright/test';
 async function serious(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
@@ -59,6 +60,7 @@ test('Chinese: no serious or critical axe violations (first load, after Run, tou
   await expect(page.getByRole('dialog')).toContainText('第 1 步，共 11 步');
   expect(await serious(page)).toEqual([]);
   await page.keyboard.press('Escape');
+  await openDisclosure(page, 'challenges');
   await page.locator('#challenges-mount .challenge-list button').first().click();
   await expect(page.locator('#h-challenge-active')).toContainText('第 1 關');
   expect(await serious(page)).toEqual([]);

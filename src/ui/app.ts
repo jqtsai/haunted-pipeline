@@ -378,7 +378,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
   const reducedMotion = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /**
    * v6 R1.3: after a run the user started, scroll just enough to show the result card and the first
-   * rows of the timeline. The card is never scrolled out of view, so the Run button stays close.
+   * ghost of the timeline. The card is never scrolled out of view, so the Run button stays close.
    */
   function revealResult(): void {
     const card = controls.card.getBoundingClientRect();
@@ -386,10 +386,11 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     let dy = 0;
     if (card.bottom > vh) dy = card.bottom - vh + 8;
     else if (card.top < 0) dy = card.top - 8;
+    // The first ghost cell, or the third row when there is none, should be on screen too, as long as the card stays in view.
     const rows = document.querySelectorAll('table.timeline tbody tr');
-    const row = rows[Math.min(2, rows.length - 1)];
-    if (row !== undefined) {
-      const over = row.getBoundingClientRect().bottom - vh;
+    const target = document.querySelector('table.timeline button.ghost-button') ?? rows[Math.min(2, rows.length - 1)];
+    if (target !== null && target !== undefined) {
+      const over = target.getBoundingClientRect().bottom - vh;
       if (over > 0) dy = Math.max(dy, Math.min(over + 8, card.top - 8));
     }
     if (dy === 0) return;

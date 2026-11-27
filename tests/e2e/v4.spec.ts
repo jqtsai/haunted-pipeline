@@ -1,6 +1,7 @@
 // v4 e2e: time travel (R1) and the later v4 panels. axe 0 serious/critical in English and Chinese,
 // keyboard operation without document-level single-key shortcuts, and no horizontal scroll at 375 px.
 import AxeBuilder from '@axe-core/playwright';
+import { openDisclosure } from './helpers';
 import { expect, test, type Page } from '@playwright/test';
 async function serious(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
@@ -105,6 +106,7 @@ test('MARS compatibility: delayed branching switch and a line of text for syscal
   await page.locator('#syscall-input').press('Enter');
   await expect(page.locator('#console-output')).toContainText('boo hoo\n0');
   // Delayed branching: the slot after `j next` runs, so 7 is printed.
+  await openDisclosure(page, 'advanced');
   await page.getByLabel('Delayed branching').check();
   await expect(page.locator('#live-status')).toContainText('Delayed branching is on');
   await page.getByRole('button', { name: /^Run/ }).click();
@@ -120,6 +122,7 @@ test('MARS compatibility: delayed branching switch and a line of text for syscal
 
 test('Haunted Cache: a level, miss ghosts with reasons, the sets at an earlier cycle, the challenge check', async ({ page }) => {
   await page.goto('./');
+  await openDisclosure(page, 'cache');
   const panel = page.locator('#cache-mount');
   await expect(panel.locator('#cache-ways')).toBeHidden(); // off by default
   await panel.getByRole('button', { name: 'Load Cache level 2: Copy an array' }).click();
@@ -156,6 +159,7 @@ test('branch prediction: 2-bit counters turn flushes into fewer mispredict ghost
   await page.getByRole('button', { name: /^Run/ }).click();
   await expect(page.locator('#console-output')).toContainText('55');
   const before = await page.locator('.hazard-list').innerText();
+  await openDisclosure(page, 'advanced');
   expect(before).toContain('FLUSH');
   await page.locator('#predictor-select').selectOption('2bit');
   await expect(page.locator('#live-status')).toContainText('Branch predictor: 2-bit counters');
@@ -184,7 +188,7 @@ test('recording mode: ?record=1 fixes 1280 x 720, 20 px text, hides non-essentia
   await expect(page.locator('html')).toHaveClass(/record/);
   const size = await page.evaluate(() => ({ w: document.documentElement.getBoundingClientRect().width, h: document.documentElement.getBoundingClientRect().height, font: getComputedStyle(document.body).fontSize }));
   expect(size).toEqual({ w: 1280, h: 720, font: '20px' });
-  for (const sel of ['#files-mount', '#share-mount', '#examples-mount', '.shortcuts', '.panel-challenges', '.site-footer']) await expect(page.locator(sel).first()).toBeHidden();
+  for (const sel of ['#files-mount', '#share-mount', '#examples-mount', '#lang-mount', '.tagline', '.advanced', '.shortcuts', '.panel-challenges', '.site-footer']) await expect(page.locator(sel).first()).toBeHidden();
   await expect(page.getByRole('button', { name: /^Run/ })).toBeVisible();
   await expect(page.locator('#tour-button')).toBeVisible();
   expect(await serious(page)).toEqual([]);

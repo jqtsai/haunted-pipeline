@@ -29,6 +29,12 @@ Programs that use syscall 5 read integers from the input box under the console. 
 
 Tab is never captured by the editor, so keyboard focus can always leave it. In the timeline, the arrow keys move between cells, and Enter on a ghost explains it.
 
+## New in v6: first look
+- **Ghosts first.** After Run, the page shows a result card right under the controls ("19 ghosts appeared: 19 branch.") with a **See why** button, then the pipeline timeline and the ghost list. Registers, console and the rest come after. At 1280 x 720 the timeline and the first ghost are on screen after Run (the page scrolls a little by itself when needed).
+- **Simple by default.** Floating-point registers, memory, branch predictor, Haunted Cache, exorcism challenges and **Advanced settings** (branch decided in, delayed branching, predictor and table size) are closed sections. A section opens by itself only when it matters (the program uses `$f` registers or an FP syscall, a predictor is chosen, the cache is on, a challenge is loaded, an advanced setting is not at its default), and it keeps your choice if you open or close it yourself. Page height at 1280 px wide after Run: 5,229 px in v5, 2,811 px in v6 (see `docs/acceptance.md`).
+- **Friendly errors.** Every assembler and runtime error keeps its line and column and adds a short ghost line and one next step ("Next: on line 2, column 7, fix the spelling of the instruction ... then press Run"). The empty panels say what to press. The CLI, teacher report and MCP server keep the plain messages.
+- **`?record=1`** always loads the default example (a share link in the address is ignored) and shows only the title, the program, Run, the result card and the ghosts.
+- The README has no screenshots; none needed updating. The tour keeps its 11 steps, and now opens the collapsed section a step talks about.
 ## New in v2
 - **Grouped ghosts.** Identical ghosts (same kind, lines, register and cycles) are one entry with a count such as "x9". The arrow buttons step through the individual ghosts and move the timeline. Totals and the timeline still count every one.
 - **Forwarding paths.** With forwarding on, the cell where an instruction receives a forwarded value shows the path, `EX/MEM -> EX` or `MEM/WB -> EX`, with a small arrow.
@@ -124,7 +130,7 @@ node bin/haunted-pipeline.mjs grade docs/examples/sum-pack docs/examples/submiss
 ```
 A pack is a folder with `assignment.json` (title, cases with input lines and expected output, optional cycle limits and pipeline settings). Every `.s`/`.asm` file is graded against every case, with a reason for each failure (assembly error with line and column, runtime error, missing input, first differing output line, cycles over the limit) and a score. Text, JSON or Markdown report; exit code 0 when everything passes, 1 when something fails, 2 for a bad pack. See [`docs/teacher-mode.md`](docs/teacher-mode.md) and the GitHub Actions template [`docs/autograde-workflow.yml`](docs/autograde-workflow.yml).
 ### Demo and recording
-The tour has 11 stops, now including time travel, branch prediction, floating point and the cache. Open the page with **`?record=1`** for screen recording: a fixed 1280 x 720 layout, 20 px text, and no file buttons, share link, examples list, shortcut list, challenges or footer.
+The tour has 11 stops, now including time travel, branch prediction, floating point and the cache. Open the page with **`?record=1`** for screen recording: a fixed 1280 x 720 layout, 20 px text, and no tagline, language switch, file buttons, share link, examples list, advanced settings, shortcut list, challenges or footer. It always starts from the default example, and one click on Run shows the timeline and the ghosts on the first screen.
 ## Limitations
 - `mult`, `div`, `mul`, `mfhi`, `mflo` and all floating-point operations take 1 cycle in EX, a simplification. Real hardware takes longer.
 - The cache is an overlay: misses are counted and explained, and AMAT is reported, but they add no cycles to the pipeline timeline.

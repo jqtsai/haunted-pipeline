@@ -3,6 +3,7 @@
 // scroll and for text that overflows or is clipped inside controls. The language comes from ?lang=,
 // which is also what the test of the URL parameter covers. Run on GitHub or in the Codespace (tech.md).
 import AxeBuilder from '@axe-core/playwright';
+import { openDisclosure } from './helpers';
 import { expect, test, type Page } from '@playwright/test';
 interface Lang {
   code: string;
@@ -81,6 +82,7 @@ for (const lang of LANGS) {
       expect(await serious(page), 'tour open').toEqual([]);
       await page.keyboard.press('Escape');
       await expect(page.locator('#tour-button')).toBeFocused();
+      await openDisclosure(page, 'challenges');
       await page.locator('#challenges-mount .challenge-list button').first().click();
       await expect(page.locator('#h-challenge-active')).toBeVisible();
       expect(await serious(page), 'challenge loaded').toEqual([]);
@@ -99,7 +101,8 @@ for (const lang of LANGS) {
         expect(await noPageScroll(page), 'tour: page scroll').toBe(true);
         expect(await clippedControls(page), 'tour').toEqual([]);
         await page.keyboard.press('Escape');
-        await page.locator('#challenges-mount .challenge-list button').first().click();
+        await openDisclosure(page, 'challenges');
+      await page.locator('#challenges-mount .challenge-list button').first().click();
         await expect(page.locator('#h-challenge-active')).toBeVisible();
         expect(await noPageScroll(page), 'challenge: page scroll').toBe(true);
         expect(await clippedControls(page), 'challenge').toEqual([]);

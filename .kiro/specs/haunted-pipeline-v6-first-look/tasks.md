@@ -22,8 +22,8 @@ Conventions for every task:
   - _Requirements: 3_
 - [x] 4. Recording mode
   - _Requirements: 4_
-- [ ] 5. Tests, tour, README and checkpoint
-  - [ ] 5.1 Update the e2e specs; add the viewport test (V6-9) and the order test (V6-8).
-  - [ ] 5.2 Tour text and order; README screenshots.
-  - [ ] 5.3 Full `npm test`, build, e2e, axe per language; acceptance.md entry.
+- [x] 5. Tests, tour, README and checkpoint
+  - [x] 5.1 Update the e2e specs; add the viewport test (V6-9) and the order test (V6-8).
+  - [x] 5.2 Tour text and order; README screenshots.
+  - [x] 5.3 Full `npm test`, build, e2e, axe per language; acceptance.md entry.
   - _Requirements: 5_
