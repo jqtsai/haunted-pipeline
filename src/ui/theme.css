@@ -715,6 +715,11 @@ td.is-changed {
   outline-offset: -3px;
 }
 
+.timeline .ghost-button .ghost-sprite {
+  width: 1.85rem;
+  height: 2.05rem;
+}
+
 .ghost-sprite {
   width: 1.55rem;
   height: 1.8rem;
@@ -1334,6 +1339,57 @@ select {
 
 .result-card .card-button {
   min-height: 2rem;
+}
+
+/* After a run, keep the settings available but compact the control tail so the teaching diagram
+   and its first stall/flush ghosts carry a 1280 x 720 frame. The referenced help remains available
+   to assistive technology and in the tour. */
+@media (min-width: 961px) and (max-height: 800px) {
+  html:not(.record) #result-card[data-state='done'] {
+    position: sticky;
+    top: 8px;
+    z-index: 3;
+    background: var(--bg);
+  }
+
+  html:not(.record) .layout:has(#result-card[data-state='done']) .editor {
+    height: 7rem;
+    min-height: 7rem;
+  }
+
+  .layout:has(#result-card[data-state='done']) .panel-timeline > h2 {
+    float: left;
+    margin-right: 1rem;
+  }
+
+  .layout:has(#result-card[data-state='done']) .panel-timeline .timeline-intro {
+    min-height: 2.75rem;
+    align-items: center;
+    padding-top: 0.2rem;
+  }
+
+  .layout:has(#result-card[data-state='done']) .panel-timeline .timeline-nav {
+    clear: both;
+  }
+
+  html:not(.record) #controls-mount:has(#result-card[data-state='done']) #forwarding-help {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  html:not(.record) #controls-mount:has(#result-card[data-state='done']) .advanced,
+  html:not(.record) #controls-mount:has(#result-card[data-state='done']) .shortcuts {
+    display: inline-block;
+    margin: 0 0.75rem 0 0;
+    vertical-align: top;
+  }
 }
 
 .timeline-nav button {

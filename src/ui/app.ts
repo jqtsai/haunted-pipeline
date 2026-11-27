@@ -386,12 +386,21 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     let dy = 0;
     if (card.bottom > vh) dy = card.bottom - vh + 8;
     else if (card.top < 0) dy = card.top - 8;
-    // The first ghost cell, or the third row when there is none, should be on screen too, as long as the card stays in view.
+    // Keep the first three ghosts on the 1280 x 720 teaching frame when space allows. The third
+    // target makes the first stall/flush pair and the next ghost visible; the cap below keeps the
+    // result strip in view. Fall back to the third instruction row when there are no ghosts.
     const rows = document.querySelectorAll('table.timeline tbody tr');
-    const target = document.querySelector('table.timeline button.ghost-button') ?? rows[Math.min(2, rows.length - 1)];
+    const ghosts = document.querySelectorAll('table.timeline button.ghost-button');
+    const target = ghosts[Math.min(2, ghosts.length - 1)] ?? rows[Math.min(2, rows.length - 1)];
     if (target !== null && target !== undefined) {
       const over = target.getBoundingClientRect().bottom - vh;
-      if (over > 0) dy = Math.max(dy, Math.min(over + 8, card.top - 8));
+      if (over > 0) {
+        const parent = controls.card.parentElement?.getBoundingClientRect();
+        const stickyRoom = getComputedStyle(controls.card).position === 'sticky' && parent !== undefined
+          ? Math.max(0, parent.bottom - card.bottom)
+          : 0;
+        dy = Math.max(dy, Math.min(over + 8, card.top - 8 + stickyRoom));
+      }
     }
     if (dy === 0) return;
     // Recording mode scrolls inside the body (theme.css), everything else scrolls the window.

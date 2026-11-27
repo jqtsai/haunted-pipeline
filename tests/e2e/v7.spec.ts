@@ -49,6 +49,30 @@ test('the timeline and cache draw the shared ghost in event-specific poses', asy
   await expect(page.locator('.cache-misses .ghost-pose-cache-miss').first()).toBeVisible();
 });
 
+test('1280 x 720 keeps three large teaching ghosts visible in normal and recording modes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const url of ['./', './?record=1']) {
+    await page.goto(url);
+    await run(page).click();
+    await expect(page.locator('table.timeline')).toBeVisible();
+    const ghosts = await page.locator('.timeline .ghost-button').evaluateAll((els) => els.slice(0, 3).map((el) => {
+      const button = el.getBoundingClientRect();
+      const sprite = el.querySelector('svg')!.getBoundingClientRect();
+      return { text: el.textContent?.trim(), top: button.top, bottom: button.bottom, spriteWidth: sprite.width, spriteHeight: sprite.height };
+    }));
+    expect(ghosts.map((g) => g.text), url).toEqual(['stall', 'flush', 'stall']);
+    for (const ghost of ghosts) {
+      expect(ghost.top, `${url} ${ghost.text} top`).toBeGreaterThanOrEqual(0);
+      expect(ghost.bottom, `${url} ${ghost.text} bottom`).toBeLessThanOrEqual(720);
+      // At 50% video scale this remains roughly 15 by 16 CSS px.
+      expect(ghost.spriteWidth, `${url} ${ghost.text} width`).toBeGreaterThanOrEqual(29);
+      expect(ghost.spriteHeight, `${url} ${ghost.text} height`).toBeGreaterThanOrEqual(32);
+    }
+    const stageSize = await page.locator('.timeline td.stage-if').first().evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+    expect(stageSize, `${url} stage label size`).toBeGreaterThanOrEqual(13.6);
+  }
+});
+
 test('375 px keeps page reflow, touch targets and a locally scrolling timeline', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('./');
