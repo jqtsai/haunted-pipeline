@@ -66,7 +66,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
   const prev = h('button', { type: 'button', onclick: () => actions.setPage(current - 1) }, t('tl.prev'));
   const next = h('button', { type: 'button', onclick: () => actions.setPage(current + 1) }, t('tl.next'));
   const exportButton = h('button', { type: 'button', id: 'export-svg', onclick: () => actions.exportSvg() }, t('tl.export'));
-  const indicator = h('span', { 'aria-live': 'polite' });
+  const indicator = h('span', { class: 'timeline-page-indicator', 'aria-live': 'polite' });
   // axe landmark-unique: the scrolling region needs its own name, not the panel heading's.
   const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-label': t('tl.region') });
   const detail = `${t('tl.noteStrong')}${t('tl.note2')}`;
@@ -150,6 +150,9 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         current = 0;
         prev.disabled = true;
         next.disabled = true;
+        prev.hidden = true;
+        next.hidden = true;
+        indicator.hidden = true;
         exportButton.disabled = true;
         indicator.textContent = '';
         wrap.replaceChildren(h('p', { class: 'note', style: 'padding: 0.5rem' },
@@ -158,11 +161,17 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       }
       const w = pageWindow(view.result, view.page);
       current = w.page;
+      const paged = w.pageCount > 1;
+      prev.hidden = !paged;
+      next.hidden = !paged;
+      indicator.hidden = !paged;
       exportButton.disabled = false;
       prev.disabled = w.page === 0;
       next.disabled = w.page >= w.pageCount - 1;
       const total = view.result.rows.length;
-      indicator.textContent = t('tl.rows', { from: formatNumber(w.firstRow + 1), to: formatNumber(w.lastRow + 1), total: formatNumber(total), page: w.page + 1, pages: w.pageCount });
+      indicator.textContent = paged
+        ? t('tl.rows', { from: formatNumber(w.firstRow + 1), to: formatNumber(w.lastRow + 1), total: formatNumber(total), page: w.page + 1, pages: w.pageCount })
+        : '';
 
       // Ghost placement: stall hazards in their first stall cell, control hazards in the flush cell.
       const ghostAt = new Map<string, number>();

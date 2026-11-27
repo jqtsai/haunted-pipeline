@@ -35,7 +35,7 @@ Tab is never captured by the editor, so keyboard focus can always leave it. In t
 
 - **The timeline is the lesson.** Stage columns read like a timing diagram, while one hand-drawn SVG ghost changes pose for stalls, flushes, load-use hazards and cache misses.
 - **One visual hierarchy.** Warm paper, dark ink and one brick-red accent replace the purple card grid. Run is the only filled action; code and machine state alone use monospace.
-- **Less reading before learning.** Visible first-screen prose after Run fell from 129 to 73 words. Longer pipeline details sit behind keyboard-operable `?` disclosures or in the tour.
+- **Less reading before learning.** Visible first-screen prose after Run fell from 129 to 59 words. Longer pipeline details sit behind keyboard-operable `?` disclosures or in the tour.
 - **Same simulator.** The v6 order, closed sections, recording mode, keyboard paths, 375 px layout and all seven languages remain. See the [mobile](docs/screenshots/haunted-pipeline-v7-mobile-375x812.png) and [recording-mode](docs/screenshots/haunted-pipeline-v7-recording-1280x720.png) captures.
 
 ## New in v6: first look

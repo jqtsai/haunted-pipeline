@@ -73,7 +73,7 @@ Fixed with `max-width` and wrapping; no font size was reduced.
 Kiro rendered the same completed Loop sum state in two deliberately different directions before changing the app:
 Field Notes, a warm teaching handout, and Night Shift, a dark lab instrument. There was no third compromise option.
 The owner chose Field Notes. The implementation then used paper, ink and one brick-red annotation color, made the
-pipeline diagram dominant, and reduced measured first-screen prose from 129 to 73 words. The four decision images
+pipeline diagram dominant, and reduced measured first-screen prose from 129 to 59 words. The four decision images
 and their rationales remain in `docs/design/`; final product images are in `docs/screenshots/`.
 
 ### 27 November: the v6 e2e check found the first ghost below the fold (`39e6f69`)

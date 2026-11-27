@@ -73,6 +73,30 @@ test('1280 x 720 keeps three large teaching ghosts visible in normal and recordi
   }
 });
 
+test('pagination controls appear only when the trace needs another page', async ({ page }) => {
+  await page.goto('./');
+  await run(page).click();
+  await expect(page.getByRole('button', { name: /Previous rows/ })).toBeHidden();
+  await expect(page.getByRole('button', { name: /Next rows/ })).toBeHidden();
+  await expect(page.locator('.timeline-page-indicator')).toBeHidden();
+  await expect(page.locator('#export-svg')).toBeVisible();
+
+  await page.locator('#editor-input').fill(`.text
+main:
+  li $t0, 0
+  li $t1, 120
+loop:
+  addiu $t0, $t0, 1
+  bne $t0, $t1, loop
+  li $v0, 10
+  syscall
+`);
+  await run(page).click();
+  await expect(page.getByRole('button', { name: /Previous rows/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Next rows/ })).toBeVisible();
+  await expect(page.locator('.timeline-page-indicator')).toContainText(/page 2 of 2/);
+});
+
 test('375 px keeps page reflow, touch targets and a locally scrolling timeline', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('./');
