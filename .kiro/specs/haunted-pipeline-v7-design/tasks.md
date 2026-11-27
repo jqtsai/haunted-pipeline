@@ -27,10 +27,10 @@ Conventions for every task:
   - [x] 3.2 Add a reproducible first-screen word-count measurement and record v6 and v7 counts in `docs/acceptance.md`.
   - _Requirements: 3_
 
-- [ ] 4. Seven-language microcopy
-  - [ ] 4.1 Revise English wording with brief useful mischief while retaining all message keys and placeholders.
-  - [ ] 4.2 Update Spanish, Japanese, Korean, Vietnamese, Simplified Chinese, and Traditional Chinese; retain machine-translation notices.
-  - [ ] 4.3 Keep catalogue parity and accessible-name rules green.
+- [x] 4. Seven-language microcopy
+  - [x] 4.1 Revise English wording with brief useful mischief while retaining all message keys and placeholders.
+  - [x] 4.2 Update Spanish, Japanese, Korean, Vietnamese, Simplified Chinese, and Traditional Chinese; retain machine-translation notices.
+  - [x] 4.3 Keep catalogue parity and accessible-name rules green.
   - _Requirements: 4_
 
 - [ ] 5. Verification and handoff

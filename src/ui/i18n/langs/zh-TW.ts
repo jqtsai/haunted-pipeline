@@ -1,4 +1,5 @@
-// 繁體中文訊息 (v3 R8; v5 語言定義)。鍵值與佔位符必須和 en.ts 完全一致（型別與 tests/ui/i18n.property.test.ts 會檢查）。
+// 繁體中文訊息 (v3 R8; v5 語言定義)。AI 翻譯，尚未經過母語者審閱（見 docs/i18n/zh-TW.md 與 README）。
+// 鍵值與佔位符必須和 en.ts 完全一致（型別與 tests/ui/i18n.property.test.ts 會檢查）。
 // MIPS 助記符、暫存器名稱、危障標籤 (RAW、LOAD、BRANCH、FLUSH) 與管線階段名稱不翻譯。
 import type { MessageKey } from './en';
 import type { LanguageDefinition } from '../types';

@@ -5,6 +5,7 @@
 import type { Hazard, HazardKind } from '../core/pipeline';
 import { h } from './dom';
 import { formatNumber, t, tn } from './i18n';
+import { uiT } from './i18n/uiCopy';
 export interface GhostCounts {
   total: number;
   data: number;
@@ -23,7 +24,7 @@ export function ghostSummaryText(c: GhostCounts): string {
   const parts: string[] = [];
   if (c.branch > 0) parts.push(t('card.kind.branch', { n: formatNumber(c.branch) }));
   if (c.data > 0) parts.push(t('card.kind.data', { n: formatNumber(c.data) }));
-  return t('card.summary', { ghosts: tn('unit.ghost', c.total), parts: parts.join(t('card.join')) });
+  return uiT('card.summary', { ghosts: tn('unit.ghost', c.total), parts: parts.join(t('card.join')) });
 }
 export type CardView =
   | { kind: 'before' }
@@ -35,13 +36,13 @@ export type CardView =
   | { kind: 'done'; counts: GhostCounts; forwarding: boolean };
 export function cardText(v: CardView): string {
   switch (v.kind) {
-    case 'before': return t('card.before');
-    case 'running': return t('card.running');
-    case 'paused': return t('card.paused');
-    case 'waiting': return t('card.waiting');
-    case 'asm-error': return t('card.asmError', { line: v.line });
-    case 'run-error': return t('card.runError');
-    case 'done': return v.counts.total > 0 ? ghostSummaryText(v.counts) : t(v.forwarding ? 'card.noneOn' : 'card.noneOff');
+    case 'before': return uiT('card.before');
+    case 'running': return uiT('card.running');
+    case 'paused': return uiT('card.paused');
+    case 'waiting': return uiT('card.waiting');
+    case 'asm-error': return uiT('card.asmError', { line: v.line });
+    case 'run-error': return uiT('card.runError');
+    case 'done': return v.counts.total > 0 ? ghostSummaryText(v.counts) : uiT(v.forwarding ? 'card.noneOn' : 'card.noneOff');
   }
 }
 export interface ResultCard {

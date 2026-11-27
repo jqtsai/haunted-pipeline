@@ -33,9 +33,9 @@ describe('V6-5 result card text', () => {
       expect(text.includes(`${branch.toLocaleString('en-US')} branch`)).toBe(branch > 0);
     }));
   });
-  it('the example from the brief reads "19 ghosts appeared: 10 branch, 9 data."', () => {
-    expect(ghostSummaryText({ total: 19, data: 9, branch: 10 })).toBe('19 ghosts appeared: 10 branch, 9 data.');
-    expect(ghostSummaryText({ total: 1, data: 1, branch: 0 })).toBe('1 ghost appeared: 1 data.');
+  it('the example from the brief keeps the counts and adds the v7 next step', () => {
+    expect(ghostSummaryText({ total: 19, data: 9, branch: 10 })).toBe('19 ghosts clocked in: 10 branch, 9 data. Inspect below.');
+    expect(ghostSummaryText({ total: 1, data: 1, branch: 0 })).toBe('1 ghost clocked in: 1 data. Inspect below.');
   });
   it('every state has a text, and every language keeps the placeholders of the card messages', () => {
     const en = CATALOGS['en']!;
