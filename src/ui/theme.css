@@ -1070,3 +1070,446 @@ html.record .button-row { margin-bottom: 0.4rem; }
 }
 /* ---- v6 R3: ghost line and next step under each error ---- */
 .errors .friendly { display: block; margin: 0.15rem 0 0.5rem; }
+
+/* ========================================================================== *
+ * v7 Field Notes: selected visual direction
+ * Warm paper, dark ink, one annotation red. Hierarchy comes from type, rules,
+ * and whitespace rather than a grid of equal rounded cards (v7 R2).
+ * ========================================================================== */
+:root {
+  --radius: 2px;
+  color-scheme: light;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text);
+  letter-spacing: -0.025em;
+}
+
+h1 { font-size: clamp(1.35rem, 2vw, 1.7rem); }
+h2 { font-size: clamp(1.2rem, 1.7vw, 1.5rem); }
+h3 { font-size: 1.05rem; }
+
+.site-header {
+  min-height: 4.25rem;
+  padding: 0.7rem 1.875rem;
+  border-bottom: 1px solid var(--text);
+  background: var(--bg);
+}
+
+.brand {
+  gap: 0.65rem;
+}
+
+.brand-ghost {
+  width: 2rem;
+  height: 2.25rem;
+}
+
+.brand-ghost .ghost-sprite {
+  width: 2rem;
+  height: 2.25rem;
+}
+
+.tagline {
+  max-width: 38rem;
+  font-size: 0.78rem;
+}
+
+.layout {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.875rem 3rem;
+  column-gap: 0;
+  row-gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 0.72fr);
+}
+
+.panel {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.panel > h2,
+.disclosure > summary h2 {
+  margin-bottom: 0.7rem;
+}
+
+.panel-editor {
+  padding-right: 1.75rem;
+}
+
+.panel-controls {
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--border);
+}
+
+.panel-timeline,
+.panel-hazards,
+.panel-fpregisters,
+.panel-memory,
+.panel-predictor,
+.panel-cache,
+.panel-challenges {
+  padding-top: 1rem;
+  border-top: 1px solid var(--text);
+}
+
+.panel-totals,
+.panel-registers {
+  padding-right: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.panel-timetravel,
+.panel-console {
+  padding-left: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+button,
+input[type='text'],
+input[type='number'],
+select {
+  border-radius: 0;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--surface2);
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 3px 3px 0 #74251e;
+}
+
+button.primary:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--accent);
+}
+
+button.primary:disabled {
+  border-color: var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+button.link {
+  min-height: 24px;
+  padding: 0;
+  background: transparent;
+  text-underline-offset: 0.2em;
+}
+
+input[type='text'],
+input[type='number'],
+select {
+  background: var(--surface);
+}
+
+.button-row {
+  gap: 0.5rem;
+}
+
+.switch button[role='switch'] {
+  min-width: 4.5rem;
+}
+
+.switch button[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.status-line {
+  margin: 0.2rem 0 0.65rem;
+  padding: 0.35rem 0 0.35rem 0.65rem;
+  border-left: 3px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.85rem;
+}
+
+.editor {
+  height: clamp(11rem, 26vh, 16rem);
+  min-height: 11rem;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  background: #202a33;
+  box-shadow: 4px 4px 0 #c9c3b7;
+}
+
+.editor-gutter {
+  min-width: 3rem;
+  border-right: 1px solid #536069;
+  background: #2b353e;
+  color: #b5c0bf;
+}
+
+.editor textarea {
+  color: #fffdf8;
+  caret-color: #fffdf8;
+}
+
+.editor-bands .is-current,
+.editor-bands .is-highlight,
+.editor-gutter .is-current,
+.editor-gutter .is-highlight {
+  background: rgba(255, 253, 248, 0.16);
+}
+
+.editor-gutter .is-current,
+.editor-gutter .is-highlight {
+  color: #fffdf8;
+}
+
+.editor-tools button {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-card {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-top: 2px solid var(--text);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.result-card[data-state='done'] {
+  border-top-color: var(--accent);
+}
+
+.result-card .card-button {
+  min-height: 2rem;
+}
+
+.timeline-nav button {
+  min-height: 2rem;
+  padding-block: 0.25rem;
+}
+
+.timeline-nav {
+  margin-bottom: 0.65rem;
+}
+
+.panel-timeline > h2 {
+  margin-bottom: 0.2rem;
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+}
+
+.panel-timeline > h2::before,
+.panel-editor > h2::before,
+.panel-controls > h2::before {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.panel-editor > h2::before { content: '01 /'; }
+.panel-controls > h2::before { content: '02 /'; }
+.panel-timeline > h2::before { content: '03 /'; }
+
+.timeline-wrap {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.timeline th[scope='row'] {
+  background: var(--bg);
+}
+
+.timeline thead th:first-child {
+  background: var(--surface2);
+}
+
+.console-output {
+  border-radius: 0;
+  background: #202a33;
+  color: #fffdf8;
+}
+
+.hazard-list li,
+.ghost-list li,
+.challenge-list li {
+  border-bottom-color: var(--border);
+}
+
+.hazard-kind {
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  text-align: left;
+}
+
+.disclosure > summary {
+  padding: 0.25rem 0;
+}
+
+.disclosure > summary::marker {
+  color: var(--accent);
+}
+
+.tour-card {
+  border: 2px solid var(--text);
+  border-left: 6px solid var(--accent);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: 6px 6px 0 var(--border);
+}
+
+.tour-card h2 {
+  color: var(--text);
+}
+
+.tt-stages li,
+.cache-settings {
+  border-radius: 0;
+}
+
+.site-footer {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding-inline: 1.875rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    padding-inline: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.2rem;
+  }
+
+  .panel-editor,
+  .panel-controls,
+  .panel-totals,
+  .panel-timetravel,
+  .panel-registers,
+  .panel-console {
+    padding-right: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .panel-controls,
+  .panel-totals,
+  .panel-timetravel,
+  .panel-registers,
+  .panel-console {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    padding: 0.6rem 1rem;
+    gap: 0.6rem;
+  }
+
+  .brand {
+    flex: 1 1 16rem;
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .layout {
+    padding-top: 0.65rem;
+  }
+
+  .editor {
+    height: 14.5rem;
+  }
+
+  .timeline {
+    --tl-instr: 9rem;
+    --tl-cycle: 3rem;
+  }
+
+  .timeline-wrap {
+    max-height: 22rem;
+  }
+
+  .timeline td {
+    height: 2.25rem;
+  }
+
+  .panel-timeline > h2 {
+    font-size: 1.55rem;
+  }
+
+  .panel-editor > h2::before,
+  .panel-controls > h2::before,
+  .panel-timeline > h2::before {
+    display: inline;
+    margin-right: 0.35rem;
+  }
+}
+
+/* Recording mode keeps its deterministic canvas while using the same Field Notes hierarchy. */
+html.record .site-header {
+  min-height: 3rem;
+  padding: 0.35rem 1.25rem;
+}
+
+html.record .layout {
+  padding-inline: 1.25rem;
+  row-gap: 0.6rem;
+}
+
+html.record .panel {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+html.record .panel-editor { padding-right: 1rem; }
+html.record .panel-controls { padding-left: 1rem; }
+html.record .panel-timeline { padding-top: 0.6rem; }
+html.record .editor { height: 10rem; }

@@ -16,10 +16,10 @@ Conventions for every task:
   - [x] 1.3 Restyle the timeline as the dominant teaching diagram with equal cycle columns and internal scrolling.
   - _Requirements: 1_
 
-- [ ] 2. Field Notes visual hierarchy
-  - [ ] 2.1 Replace purple/orange tokens with the accessible paper, ink, neutral, and brick-red palette.
-  - [ ] 2.2 Replace equal-weight cards and pill controls with section rules, spacing, square controls, and a real type scale.
-  - [ ] 2.3 Keep Run as the only filled button; verify keyboard focus, reduced motion, 200% zoom, and 375 px reflow.
+- [x] 2. Field Notes visual hierarchy
+  - [x] 2.1 Replace purple/orange tokens with the accessible paper, ink, neutral, and brick-red palette.
+  - [x] 2.2 Replace equal-weight cards and pill controls with section rules, spacing, square controls, and a real type scale.
+  - [x] 2.3 Keep Run as the only filled button; verify keyboard focus, reduced motion, 200% zoom, and 375 px reflow.
   - _Requirements: 2_
 
 - [ ] 3. Focused controls and measured copy

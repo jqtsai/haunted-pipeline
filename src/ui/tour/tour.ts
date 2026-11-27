@@ -84,7 +84,7 @@ export function createTour(button: HTMLElement, host: TourHost, steps: readonly 
     const mine = ++token;
     const step = steps[index]!;
     const last = index === steps.length - 1;
-    const next = h('button', { type: 'button', class: 'primary', id: 'tour-next', onclick: () => (last ? close() : go(nextIndex(index, steps.length))) }, t(last ? 'tour.done' : 'tour.next'));
+    const next = h('button', { type: 'button', id: 'tour-next', onclick: () => (last ? close() : go(nextIndex(index, steps.length))) }, t(last ? 'tour.done' : 'tour.next'));
     const back = h('button', { type: 'button', id: 'tour-back', onclick: () => go(prevIndex(index)) }, t('tour.back'));
     if (index === 0) back.disabled = true;
     const hadFocus = card.contains(document.activeElement) || document.activeElement === button;

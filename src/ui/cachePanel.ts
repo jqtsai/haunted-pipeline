@@ -116,7 +116,6 @@ export function createCachePanel(mount: HTMLElement, levels: readonly CacheChall
       h('details', {}, h('summary', {}, t('ch.hint')), h('p', {}, t(`cc.${active.id}.hint`))),
       h('button', {
         type: 'button',
-        class: 'primary',
         onclick: () => {
           if (active === null) return;
           const r = evaluateCacheChallenge(active, actions.getSource());

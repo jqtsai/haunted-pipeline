@@ -65,7 +65,7 @@ export function createChallengesPanel(mount: HTMLElement, deps: ChallengesDeps):
         h('p', {}, t(`challenge.${active.id}.goal`)),
         h('p', { class: 'note' }, t('ch.target', { output: active.expectedOutput, cycles: tn('unit.cycle', active.targetCycles) })),
         h('details', {}, h('summary', {}, t('ch.hint')), h('p', {}, t(`challenge.${active.id}.hint`))),
-        h('button', { type: 'button', class: 'primary', onclick: check }, t('ch.check')));
+        h('button', { type: 'button', onclick: check }, t('ch.check')));
     }
     outcome.textContent = result === null ? '' : result.message;
     outcome.dataset['tone'] = result === null ? '' : result.status === 'pass' ? 'ok' : 'error';
