@@ -566,7 +566,15 @@ td.is-changed {
 }
 
 .exorcism {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 700;
+}
+
+.exorcism .ghost-sprite {
+  width: 1.6rem;
+  height: 1.8rem;
 }
 
 /* ---------- Timeline: the primary teaching diagram ---------- */
@@ -1387,6 +1395,52 @@ select {
 
 .disclosure > summary::marker {
   color: var(--accent);
+}
+
+.timeline-intro {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.timeline-intro > .note {
+  flex: 1 1 auto;
+}
+
+.help-disclosure {
+  position: relative;
+  flex: none;
+}
+
+.help-disclosure > summary {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.help-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-disclosure[open] > p {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface2);
+}
+
+.timeline-intro .help-disclosure[open] {
+  flex: 1 1 22rem;
+}
+
+.timeline-intro .help-disclosure[open] + * {
+  display: none;
 }
 
 .tour-card {

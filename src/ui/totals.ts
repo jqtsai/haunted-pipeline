@@ -7,6 +7,8 @@
 import { cpi, type PipelineResult } from '../core/pipeline';
 import { h } from './dom';
 import { t, tn, formatDecimal, formatNumber } from './i18n';
+import { uiT } from './i18n/uiCopy';
+import { ghostSprite } from './ghosts';
 
 export function createForwardingSwitch(mount: HTMLElement, toggle: () => void): { render(on: boolean): void } {
   const button = h('button', { type: 'button', role: 'switch', id: 'forwarding-switch', 'aria-describedby': 'forwarding-help', onclick: toggle });
@@ -14,7 +16,7 @@ export function createForwardingSwitch(mount: HTMLElement, toggle: () => void): 
     h('span', { class: 'switch' },
       h('label', { for: 'forwarding-switch' }, t('fwd.label')),
       button),
-    h('span', { id: 'forwarding-help', class: 'note' }, t('fwd.help')),
+    h('span', { id: 'forwarding-help', class: 'note' }, uiT('fwd.help')),
   );
   return {
     render(on) {
@@ -39,7 +41,7 @@ export function createBranchSelect(
   mount.append(
     h('span', { class: 'switch' }, h('label', { for: 'branch-select' }, t('branch.label')), select),
     h('span', { id: 'branch-help', class: 'note' },
-      t('branch.help')));
+      uiT('branch.help')));
   return {
     render(value) {
       select.value = value;
@@ -56,7 +58,7 @@ export function createDelayedSwitch(mount: HTMLElement, change: (on: boolean) =>
   box.addEventListener('change', () => change(box.checked));
   mount.append(
     h('span', { class: 'switch' }, box, h('label', { for: 'delayed-check' }, t('delay.label'))),
-    h('span', { id: 'delayed-help', class: 'note' }, t('delay.help')));
+    h('span', { id: 'delayed-help', class: 'note' }, uiT('delay.help')));
   return {
     render(on) {
       box.checked = on;
@@ -115,7 +117,7 @@ export function createTotals(mount: HTMLElement): { render(view: TotalsView): st
         dl,
         h('div', { class: 'scroll-x' }, table),
         h('p', {}, t('tot.diff', { cycles: tn('unit.cycle', diff), off: formatNumber(off.totalCycles), on: formatNumber(on.totalCycles) })),
-        h('p', { class: 'exorcism' }, '👻 ', summary));
+        h('p', { class: 'exorcism' }, ghostSprite('guide'), h('span', {}, summary)));
       return summary;
     },
   };

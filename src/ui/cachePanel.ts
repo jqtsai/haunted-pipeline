@@ -12,6 +12,7 @@ import { h } from './dom';
 import { hex32 } from './format';
 import { ghostSprite } from './ghosts';
 import { t, formatDecimal, formatPercent } from './i18n';
+import { uiT } from './i18n/uiCopy';
 
 /** At most this many sets are drawn (a 4 KB direct-mapped cache with 4-byte blocks has 1,024). */
 export const MAX_SETS_SHOWN = 64;
@@ -89,11 +90,11 @@ export function createCachePanel(mount: HTMLElement, levels: readonly CacheChall
   let active: CacheChallenge | null = null;
   const levelDetail = h('div', { class: 'challenge-detail' });
   mount.append(
-    h('p', { class: 'note', id: 'cache-note' }, t('cache.note')),
+    h('p', { class: 'note', id: 'cache-note' }, uiT('cache.note')),
     h('span', { class: 'switch' }, enable, h('label', { for: 'cache-enable' }, t('cache.enable'))),
     body,
     h('h3', { id: 'h-cache-challenges' }, t('cc.title')),
-    h('p', { class: 'note' }, t('cc.intro')),
+    h('p', { class: 'note' }, uiT('cc.intro')),
     levelList, levelDetail, levelResult);
   function renderLevels(): void {
     levelList.replaceChildren(...levels.map((level) => h('li', { class: level === active ? 'is-selected' : '' },

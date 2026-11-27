@@ -6,6 +6,7 @@
 import type { StageSlot } from '../core/pipeline/moment';
 import { h } from './dom';
 import { t } from './i18n';
+import { uiT } from './i18n/uiCopy';
 
 export interface TimeTravelView {
   /** Last cycle of the run, or 0 when there is nothing to travel through. */
@@ -61,7 +62,7 @@ export function createTimeTravel(mount: HTMLElement, actions: TimeTravelActions)
     move();
   });
   mount.append(
-    h('p', { class: 'note', id: 'tt-help' }, t('tt.help')),
+    h('p', { class: 'note', id: 'tt-help' }, uiT('tt.help')),
     group,
     h('div', { class: 'tt-slider-row' }, h('label', { for: 'tt-slider' }, t('tt.slider')), slider),
     form,

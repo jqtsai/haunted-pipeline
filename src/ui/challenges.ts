@@ -5,6 +5,7 @@ import type { Challenge } from '../examples/challenges';
 import { evaluateChallenge, type ChallengeResult } from './challengeCheck';
 import { h } from './dom';
 import { t, tn } from './i18n';
+import { uiT } from './i18n/uiCopy';
 import { loadProgress, recordPass, type Progress, type StorageLike } from './progress';
 
 export interface ChallengesDeps {
@@ -28,7 +29,7 @@ export function createChallengesPanel(mount: HTMLElement, deps: ChallengesDeps):
   const detail = h('div', { class: 'challenge-detail' });
   const outcome = h('p', { class: 'challenge-result', role: 'status' });
   mount.append(
-    h('p', { class: 'note' }, t('ch.intro')),
+    h('p', { class: 'note' }, uiT('ch.intro')),
     summary, list, detail, outcome);
 
   function check(): void {

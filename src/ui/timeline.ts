@@ -10,6 +10,7 @@ import type { TraceEntry } from '../core/cpu/trace';
 import type { ForwardUse, Hazard, PipelineResult } from '../core/pipeline';
 import { h } from './dom';
 import { t, tn, formatNumber } from './i18n';
+import { uiT } from './i18n/uiCopy';
 import { disassemble, labelsByAddress, pseudoMnemonic } from './format';
 import { forwardShort, forwardTitle } from './forwardText';
 import { ghostSprite } from './ghosts';
@@ -68,11 +69,13 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
   const indicator = h('span', { 'aria-live': 'polite' });
   // axe landmark-unique: the scrolling region needs its own name, not the panel heading's.
   const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-label': t('tl.region') });
+  const detail = `${t('tl.noteStrong')}${t('tl.note2')}`;
   mount.append(
-    h('p', { class: 'note' },
-      t('tl.note1'),
-      h('strong', {}, t('tl.noteStrong')),
-      t('tl.note2')),
+    h('div', { class: 'timeline-intro' },
+      h('p', { class: 'note' }, uiT('tl.note1')),
+      h('details', { class: 'help-disclosure' },
+        h('summary', { 'aria-label': `? ${detail}` }, '?'),
+        h('p', { class: 'note' }, h('strong', {}, t('tl.noteStrong')), t('tl.note2')))),
     h('div', { class: 'timeline-nav' }, prev, next, exportButton, indicator),
     wrap,
   );

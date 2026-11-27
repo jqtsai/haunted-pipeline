@@ -4,6 +4,7 @@
 import { ENTRY_CHOICES, predictsTaken, tableAt, type Prediction, type PredictorConfig, type PredictorKind } from '../core/pipeline';
 import { h } from './dom';
 import { t, formatPercent } from './i18n';
+import { uiT } from './i18n/uiCopy';
 
 export const MAX_ENTRIES_SHOWN = 64;
 export function stateText(kind: PredictorKind, state: number): string {
@@ -20,7 +21,7 @@ export function createPredictorControls(mount: HTMLElement, change: (c: Predicto
   mount.append(
     h('span', { class: 'switch' }, h('label', { for: 'predictor-select' }, t('pred.label')), kind),
     h('span', { class: 'switch' }, h('label', { for: 'predictor-entries' }, t('pred.entries')), entries),
-    h('span', { id: 'predictor-help', class: 'note' }, t('pred.help')));
+    h('span', { id: 'predictor-help', class: 'note' }, uiT('pred.help')));
   return {
     render(c) {
       current = c;
@@ -40,7 +41,13 @@ export interface PredictorView {
 export function createPredictorPanel(mount: HTMLElement): { render(v: PredictorView): void } {
   const summary = h('p', { id: 'predictor-summary' });
   const wrap = h('div', { class: 'scroll-x scroll-y predictor-table', tabindex: '0', role: 'region', 'aria-label': t('pred.tableLabel') });
-  mount.append(h('p', { class: 'note' }, t('pred.note')), summary, wrap);
+  const note = t('pred.note');
+  mount.append(
+    h('details', { class: 'help-disclosure' },
+      h('summary', { 'aria-label': `? ${note}` }, '?'),
+      h('p', { class: 'note' }, note)),
+    summary,
+    wrap);
   return {
     render({ config, predictions, upTo, cycle }) {
       if (config.kind === 'none') {

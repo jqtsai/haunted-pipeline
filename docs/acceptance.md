@@ -274,6 +274,13 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Recording mode:** `?record=1` ignores a share link, hides the tagline, language switch, advanced settings, file and share tools; program, Run, result card, timeline and a ghost fit in the first 1280 x 720 screen.
 - **Known gaps:** the README has no screenshots, so none were updated. The tour text was not changed (its 11 steps already follow the new order); the tour opens a collapsed section when a step targets it. All new strings in the six non-English languages are machine-translated, including Traditional Chinese, and unreviewed. Memory has no condition that opens it. In recording mode the status line is hidden, so an error there is only shown in the result card and the errors list. Nothing was pushed.
 
+## v7 (spec `haunted-pipeline-v7-design`)
+### Task 3: focused first-screen copy
+- **State:** Chromium at 1280 x 720, English, default Loop sum after Run, forwarding on, reduced motion, and the automatic post-run scroll left in place. The count includes rendered prose and control labels intersecting the viewport. It excludes the program editor, timeline/table data, visually hidden and `aria-hidden` text, live regions, and content inside closed disclosures. Words are `Intl.Segmenter('en', { granularity: 'word' })` segments whose `isWordLike` value is true.
+- **Before (v6 commit `dd51a38`): 129 visible words.** The long editor instruction, forwarding explanation, and complete pipeline limitation were always visible.
+- **After (v7 task 3): 70 visible words**, a reduction of 59 words (46%). The editor, forwarding, and timeline each use one short line. The mult/div/floating-point limitation moved behind the timeline's keyboard-operable `?` disclosure; detailed predictor behavior moved behind the same native disclosure pattern.
+- **Reproduction:** build the target revision, serve it with `vite preview`, run Loop sum, walk visible text nodes with a DOM `TreeWalker`, reject the excluded regions above and text ranges outside the viewport, then segment the joined text with `Intl.Segmenter`. Closed `<details>` descendants other than their `<summary>` are rejected explicitly because Chromium reports geometry for them.
+
 ## Kiro Power (`power/`)
 ### Installed and used from a Kiro chat (2026-11-27)
 - **Install (owner):** Kiro IDE, Powers panel, Add Custom Power, Import power from a folder, `power/`. The panel shows "haunted-pipeline by jqtsai". Kiro copied the folder to `~/.kiro/powers/installed/power/` (byte-identical to `power/` at commit `aa8e0bf`, checked with `diff -r`), created an empty `~/.kiro/powers/data/power/` (the plugin data directory), and wrote no `~/.kiro/settings/mcp.json`.

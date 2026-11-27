@@ -22,9 +22,9 @@ Conventions for every task:
   - [x] 2.3 Keep Run as the only filled button; verify keyboard focus, reduced motion, 200% zoom, and 375 px reflow.
   - _Requirements: 2_
 
-- [ ] 3. Focused controls and measured copy
-  - [ ] 3.1 Reduce visible helper text to one short line per control group and move details to `?` disclosures or the tour.
-  - [ ] 3.2 Add a reproducible first-screen word-count measurement and record v6 and v7 counts in `docs/acceptance.md`.
+- [x] 3. Focused controls and measured copy
+  - [x] 3.1 Reduce visible helper text to one short line per control group and move details to `?` disclosures or the tour.
+  - [x] 3.2 Add a reproducible first-screen word-count measurement and record v6 and v7 counts in `docs/acceptance.md`.
   - _Requirements: 3_
 
 - [ ] 4. Seven-language microcopy

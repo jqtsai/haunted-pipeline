@@ -5,6 +5,7 @@
 
 import { h } from './dom';
 import { t } from './i18n';
+import { uiT } from './i18n/uiCopy';
 
 export const MAX_SOURCE_CHARS = 200 * 1024;
 
@@ -35,7 +36,7 @@ export function createEditor(mount: HTMLElement, onChange: (value: string) => vo
     h('label', { for: 'editor-input', class: 'visually-hidden' }, t('editor.label')),
     h('div', { class: 'editor' }, gutter, h('div', { class: 'editor-body' }, bands, textarea)),
     h('p', { id: 'editor-help', class: 'note' },
-      t('editor.help')),
+      uiT('editor.help')),
   );
 
   let lineCount = 0;
