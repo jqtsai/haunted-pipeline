@@ -68,7 +68,7 @@ test('recording mode keeps the Field Notes hero and stays accessible', async ({ 
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./?record=1');
   await run(page).click();
-  await expect(page.locator('#result-card')).toContainText('ghosts clocked in');
+  await expect(page.locator('#result-card')).toContainText('19 ghosts: 10 branch stalls, 9 flushes.');
   await expect(page.locator('table.timeline')).toBeVisible();
   await expect(page.locator('.timeline .ghost-sprite').first()).toBeInViewport();
   await expect(page.locator('#tour-button')).toBeVisible();

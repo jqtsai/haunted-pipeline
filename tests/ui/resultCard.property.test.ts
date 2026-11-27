@@ -1,49 +1,66 @@
-// v6 R1.4 to R1.6. V6-4: the ghost counts of the result card; V6-5: its sentence, in every language.
+// v6 R1.4 to R1.6. V6-4: card counts match the grouped ghost-list kinds; V6-5: text in every language.
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { HazardKind } from '../../src/core/pipeline';
 import { LANGUAGES, setLang, placeholders, CATALOGS } from '../../src/ui/i18n';
-import { cardText, ghostSummaryText, summarizeGhosts } from '../../src/ui/resultCard';
+import { cardText, ghostSummaryText, summarizeGhosts, type GhostCounts } from '../../src/ui/resultCard';
+
 const KINDS: HazardKind[] = ['raw', 'load-use', 'branch-data', 'control', 'mispredict'];
 const kinds = fc.array(fc.constantFrom(...KINDS), { maxLength: 80 });
+const ZERO: GhostCounts = { total: 0, raw: 0, loadUse: 0, branchStall: 0, flush: 0, mispredict: 0 };
 afterEach(() => setLang('en'));
+
 describe('V6-4 summarizeGhosts', () => {
-  it('the total is the number of hazards and the kind counts add up to it', () => {
+  it('uses the ghost-list kind partition and every kind count adds up to the total', () => {
     fc.assert(fc.property(kinds, (ks) => {
       const c = summarizeGhosts(ks.map((kind) => ({ kind })));
       expect(c.total).toBe(ks.length);
-      expect(c.data + c.branch).toBe(c.total);
-      expect(c.data).toBe(ks.filter((k) => k === 'raw' || k === 'load-use').length);
+      expect(c.raw + c.loadUse + c.branchStall + c.flush + c.mispredict).toBe(c.total);
+      expect(c.raw).toBe(ks.filter((k) => k === 'raw').length);
+      expect(c.loadUse).toBe(ks.filter((k) => k === 'load-use').length);
+      expect(c.branchStall).toBe(ks.filter((k) => k === 'branch-data').length);
+      expect(c.flush).toBe(ks.filter((k) => k === 'control').length);
+      expect(c.mispredict).toBe(ks.filter((k) => k === 'mispredict').length);
     }));
   });
-  it('the order of the hazards does not change the counts', () => {
+
+  it('the order of hazards does not change any count', () => {
     fc.assert(fc.property(kinds, fc.nat(), (ks, seed) => {
       const rotated = ks.length === 0 ? ks : [...ks.slice(seed % ks.length), ...ks.slice(0, seed % ks.length)];
       expect(summarizeGhosts(rotated.map((kind) => ({ kind })))).toEqual(summarizeGhosts(ks.map((kind) => ({ kind }))));
     }));
   });
 });
+
 describe('V6-5 result card text', () => {
-  it('English: names the total and every non-zero kind, and leaves out the zero ones', () => {
-    fc.assert(fc.property(fc.nat(5000), fc.nat(5000), (data, branch) => {
-      const text = ghostSummaryText({ total: data + branch, data, branch });
-      if (data + branch === 0) return;
-      expect(text).toContain((data + branch).toLocaleString('en-US'));
-      expect(text.includes(`${data.toLocaleString('en-US')} data`)).toBe(data > 0);
-      expect(text.includes(`${branch.toLocaleString('en-US')} branch`)).toBe(branch > 0);
+  it('English names the total and every non-zero ghost-list kind', () => {
+    fc.assert(fc.property(fc.record({ raw: fc.nat(5000), loadUse: fc.nat(5000), branchStall: fc.nat(5000), flush: fc.nat(5000), mispredict: fc.nat(5000) }), (parts) => {
+      const total = Object.values(parts).reduce((a, b) => a + b, 0);
+      if (total === 0) return;
+      const text = ghostSummaryText({ total, ...parts });
+      expect(text).toContain(total.toLocaleString('en-US'));
+      for (const [field, label] of [['raw', 'RAW stalls'], ['loadUse', 'load-use stalls'], ['branchStall', 'branch stalls'], ['flush', 'flushes'], ['mispredict', 'mispredicts']] as const) {
+        expect(text.includes(`${parts[field].toLocaleString('en-US')} ${label}`)).toBe(parts[field] > 0);
+      }
     }));
   });
-  it('the example from the brief keeps the counts and adds the v7 next step', () => {
-    expect(ghostSummaryText({ total: 19, data: 9, branch: 10 })).toBe('19 ghosts clocked in: 10 branch, 9 data. Inspect below.');
-    expect(ghostSummaryText({ total: 1, data: 1, branch: 0 })).toBe('1 ghost clocked in: 1 data. Inspect below.');
+
+  it('loop-sum agrees with its two grouped ghost-list entries', () => {
+    const counts = summarizeGhosts([
+      ...Array.from({ length: 10 }, () => ({ kind: 'branch-data' as const })),
+      ...Array.from({ length: 9 }, () => ({ kind: 'control' as const })),
+    ]);
+    expect(ghostSummaryText(counts)).toBe('19 ghosts: 10 branch stalls, 9 flushes.');
   });
-  it('every state has a text, and every language keeps the placeholders of the card messages', () => {
+
+  it('every state has text in all seven languages with no unresolved placeholder', () => {
     const en = CATALOGS['en']!;
+    const mixed: GhostCounts = { total: 5, raw: 1, loadUse: 1, branchStall: 1, flush: 1, mispredict: 1 };
     for (const l of LANGUAGES) {
       setLang(l.code);
       for (const text of [cardText({ kind: 'before' }), cardText({ kind: 'running' }), cardText({ kind: 'paused' }), cardText({ kind: 'waiting' }), cardText({ kind: 'asm-error', line: 7 }),
-        cardText({ kind: 'run-error' }), cardText({ kind: 'done', counts: { total: 3, data: 1, branch: 2 }, forwarding: true }),
-        cardText({ kind: 'done', counts: { total: 0, data: 0, branch: 0 }, forwarding: true }), cardText({ kind: 'done', counts: { total: 0, data: 0, branch: 0 }, forwarding: false })]) {
+        cardText({ kind: 'run-error' }), cardText({ kind: 'done', counts: mixed, forwarding: true }),
+        cardText({ kind: 'done', counts: ZERO, forwarding: true }), cardText({ kind: 'done', counts: ZERO, forwarding: false })]) {
         expect(text.trim(), l.code).not.toBe('');
         expect(text, l.code).not.toMatch(/\{\w+\}/);
       }

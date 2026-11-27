@@ -4,7 +4,16 @@
 // The six non-English sets are machine-translated and have not been reviewed by native speakers.
 import { format, getLang, t, type Lang, type MessageKey, type Params } from './index';
 
-type UiCopy = Partial<Record<MessageKey, string>>;
+export const UI_ONLY_KEYS = [
+  'card.kind.raw',
+  'card.kind.loadUse',
+  'card.kind.branchStall',
+  'card.kind.flush',
+  'card.kind.mispredict',
+] as const;
+export type UiOnlyKey = (typeof UI_ONLY_KEYS)[number];
+export type UiCopyKey = MessageKey | UiOnlyKey;
+type UiCopy = Partial<Record<UiCopyKey, string>>;
 
 export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
   en: {
@@ -26,7 +35,12 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': 'The run hit a wall. Fix the error, then press Reset and Run.',
     'card.noneOn': 'No ghosts. Turn forwarding off to invite a few.',
     'card.noneOff': 'No ghosts. Load an example, then press Run.',
-    'card.summary': '{ghosts} clocked in: {parts}. Inspect below.',
+    'card.kind.raw': '{n} RAW stalls',
+    'card.kind.loadUse': '{n} load-use stalls',
+    'card.kind.branchStall': '{n} branch stalls',
+    'card.kind.flush': '{n} flushes',
+    'card.kind.mispredict': '{n} mispredicts',
+    'card.summary': '{ghosts}: {parts}.',
   },
   'zh-TW': {
     'editor.help': '在這裡貼上 MIPS，或載入範例。Tab 會移到下一個控制項。',
@@ -47,7 +61,12 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': '執行撞牆了。修正錯誤，再按「重設」與「執行」。',
     'card.noneOn': '沒有幽靈。關閉轉送，邀幾隻出來。',
     'card.noneOff': '沒有幽靈。載入範例，再按「執行」。',
-    'card.summary': '{ghosts} 來報到了：{parts}。請往下查看。',
+    'card.kind.raw': '{n} 次 RAW 停頓',
+    'card.kind.loadUse': '{n} 次載入使用停頓',
+    'card.kind.branchStall': '{n} 次分支停頓',
+    'card.kind.flush': '{n} 次清除',
+    'card.kind.mispredict': '{n} 次預測錯誤',
+    'card.summary': '{ghosts}：{parts}。',
   },
   'zh-CN': {
     'editor.help': '在这里粘贴 MIPS，或加载示例。Tab 会移到下一个控件。',
@@ -68,7 +87,12 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': '运行撞墙了。修正错误，再按“重置”和“运行”。',
     'card.noneOn': '没有幽灵。关闭转发，邀请几只出来。',
     'card.noneOff': '没有幽灵。加载示例，再按“运行”。',
-    'card.summary': '{ghosts} 来报到了：{parts}。请往下查看。',
+    'card.kind.raw': '{n} 次 RAW 停顿',
+    'card.kind.loadUse': '{n} 次加载使用停顿',
+    'card.kind.branchStall': '{n} 次分支停顿',
+    'card.kind.flush': '{n} 次冲刷',
+    'card.kind.mispredict': '{n} 次预测错误',
+    'card.summary': '{ghosts}：{parts}。',
   },
   ja: {
     'editor.help': 'ここに MIPS を貼るか、例を読み込みます。Tab で次の操作へ移ります。',
@@ -89,7 +113,12 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': '実行が壁に当たりました。エラーを直し、「リセット」「実行」の順に押してください。',
     'card.noneOn': '幽霊はいません。フォワーディングを切って招いてみましょう。',
     'card.noneOff': '幽霊はいません。例を読み込み、「実行」を押してください。',
-    'card.summary': '{ghosts} が出勤しました：{parts}。下で確認してください。',
+    'card.kind.raw': 'RAW ストール {n} 回',
+    'card.kind.loadUse': 'ロードユース・ストール {n} 回',
+    'card.kind.branchStall': '分岐ストール {n} 回',
+    'card.kind.flush': 'フラッシュ {n} 回',
+    'card.kind.mispredict': '予測ミス {n} 回',
+    'card.summary': '{ghosts}：{parts}。',
   },
   ko: {
     'editor.help': '여기에 MIPS를 붙여 넣거나 예제를 불러오세요. Tab은 다음 컨트롤로 이동합니다.',
@@ -110,7 +139,12 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': '실행이 벽에 부딪혔습니다. 오류를 고치고 재설정한 뒤 실행하세요.',
     'card.noneOn': '유령이 없습니다. 포워딩을 꺼서 몇 마리 불러보세요.',
     'card.noneOff': '유령이 없습니다. 예제를 불러온 뒤 실행하세요.',
-    'card.summary': '{ghosts}이 출근했습니다: {parts}. 아래에서 살펴보세요.',
+    'card.kind.raw': 'RAW 스톨 {n}회',
+    'card.kind.loadUse': 'load-use 스톨 {n}회',
+    'card.kind.branchStall': '분기 스톨 {n}회',
+    'card.kind.flush': '플러시 {n}회',
+    'card.kind.mispredict': '예측 실패 {n}회',
+    'card.summary': '{ghosts}: {parts}입니다.',
   },
   es: {
     'editor.help': 'Pega MIPS aquí o carga un ejemplo. Tab pasa al control siguiente.',
@@ -131,7 +165,12 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': 'La ejecución chocó con una pared. Corrige el error, reinicia y ejecuta.',
     'card.noneOn': 'No hay fantasmas. Desactiva el forwarding para invitar a alguno.',
     'card.noneOff': 'No hay fantasmas. Carga un ejemplo y pulsa Ejecutar.',
-    'card.summary': '{ghosts} ficharon: {parts}. Revísalos abajo.',
+    'card.kind.raw': '{n} paradas RAW',
+    'card.kind.loadUse': '{n} paradas load-use',
+    'card.kind.branchStall': '{n} paradas de salto',
+    'card.kind.flush': '{n} vaciados',
+    'card.kind.mispredict': '{n} predicciones fallidas',
+    'card.summary': '{ghosts}: {parts} en total.',
   },
   vi: {
     'editor.help': 'Dán MIPS vào đây hoặc tải ví dụ. Tab chuyển sang điều khiển kế tiếp.',
@@ -152,12 +191,17 @@ export const UI_COPY: Readonly<Record<Lang, UiCopy>> = {
     'card.runError': 'Lần chạy đụng tường. Sửa lỗi, Đặt lại rồi Chạy.',
     'card.noneOn': 'Không có ma. Tắt forwarding để mời vài con ra.',
     'card.noneOff': 'Không có ma. Tải ví dụ rồi nhấn Chạy.',
-    'card.summary': '{ghosts} đã tới ca: {parts}. Xem bên dưới.',
+    'card.kind.raw': '{n} RAW stall',
+    'card.kind.loadUse': '{n} load-use stall',
+    'card.kind.branchStall': '{n} branch stall',
+    'card.kind.flush': '{n} flush',
+    'card.kind.mispredict': '{n} lần dự đoán sai',
+    'card.summary': '{ghosts}: gồm {parts}.',
   },
 };
 
-export function uiT(key: MessageKey, params?: Params): string {
+export function uiT(key: UiCopyKey, params?: Params): string {
   const copy: UiCopy = UI_COPY[getLang()]!;
   const text = copy[key];
-  return text === undefined ? t(key, params) : format(text, params);
+  return text === undefined ? t(key as MessageKey, params) : format(text, params);
 }
