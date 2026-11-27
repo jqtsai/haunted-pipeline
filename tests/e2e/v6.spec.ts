@@ -17,7 +17,7 @@ test('V6-9: at 1280 x 720, after Run on the default example, the timeline and th
   await page.goto('./');
   await run(page).click();
   await expect(page.locator('table.timeline')).toBeVisible();
-  await expect(page.locator('#result-card')).toContainText(/\d+ ghosts? appeared: /);
+  await expect(page.locator('#result-card')).toContainText(/\d+ ghosts? clocked in: /);
   await page.waitForTimeout(300); // the page may have moved a little to show the result
   expect(await inViewport(page, '#result-card'), 'result card').toBe(true);
   expect(await inViewport(page, '#h-timeline'), 'timeline heading').toBe(true);
@@ -66,7 +66,7 @@ test('"See why" moves focus to the ghost list', async ({ page }) => {
 test('the result card is announced through the status region, not a second live region', async ({ page }) => {
   await page.goto('./');
   await run(page).click();
-  await expect(page.locator('#live-status')).toContainText(/ghosts? appeared/);
+  await expect(page.locator('#live-status')).toContainText(/ghosts? clocked in/);
   expect(await page.locator('#result-card[aria-live], #result-card [role="status"], #result-card [role="alert"]').count()).toBe(0);
 });
 test('R2: five sections and Advanced settings are closed at first load, and open by themselves only when they matter', async ({ page }) => {
@@ -114,7 +114,7 @@ test('R3: an assembly error says what happened, which line and column, and what 
   await expect(errors).toContainText('Next: on line 2, column 7');
   await expect(errors).toContainText('then press Run');
   await expect(page.locator('#live-alert')).toContainText('Next: on line 2');
-  await expect(page.locator('#result-card')).toContainText('line 2 has an error');
+  await expect(page.locator('#result-card')).toContainText('Line 2 tripped');
   expect(await serious(page)).toEqual([]);
   // Traditional Chinese: same structure
   await page.locator('#lang-select').selectOption('zh-TW');

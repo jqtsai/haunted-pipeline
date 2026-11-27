@@ -1,7 +1,7 @@
-// v5 R4: every language is checked in four states (first load, after Run, tour open, challenge loaded)
-// with axe (zero serious or critical violations), and at 375 and 640 CSS px for page-level horizontal
-// scroll and for text that overflows or is clipped inside controls. The language comes from ?lang=,
-// which is also what the test of the URL parameter covers. Run on GitHub or in the Codespace (tech.md).
+// v5 R4 + v7 R5: every language is checked on first load, after Run, with the tour open,
+// with a challenge loaded, and in recording mode with axe (zero serious or critical violations);
+// 375 and 640 CSS px are also checked for page-level horizontal scroll and clipped control text.
+// The language comes from ?lang=. Run the full matrix on GitHub or in the Codespace (tech.md).
 import AxeBuilder from '@axe-core/playwright';
 import { openDisclosure } from './helpers';
 import { expect, test, type Page } from '@playwright/test';
@@ -71,7 +71,7 @@ for (const lang of LANGS) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('#h-editor')).toBeVisible();
     });
-    test('axe: no serious or critical violations on first load, after Run, with the tour open and with a challenge loaded', async ({ page }) => {
+    test('axe: no serious or critical violations on first load, after Run, tour, challenge and recording mode', async ({ page }) => {
       test.slow();
       await open(page, lang);
       expect(await serious(page), 'first load').toEqual([]);
@@ -86,6 +86,10 @@ for (const lang of LANGS) {
       await page.locator('#challenges-mount .challenge-list button').first().click();
       await expect(page.locator('#h-challenge-active')).toBeVisible();
       expect(await serious(page), 'challenge loaded').toEqual([]);
+      await page.goto(`./?record=1&lang=${lang.code}`);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang.htmlLang);
+      await runProgram(page);
+      expect(await serious(page), 'recording mode').toEqual([]);
     });
     for (const width of [375, 640]) {
       test(`${width} px: no page-level horizontal scroll and no clipped control text (first load, after Run, tour, challenge)`, async ({ page }) => {

@@ -33,9 +33,9 @@ Conventions for every task:
   - [x] 4.3 Keep catalogue parity and accessible-name rules green.
   - _Requirements: 4_
 
-- [ ] 5. Verification and handoff
-  - [ ] 5.1 Update e2e layout, ghost-pose, recording, narrow-width, and axe language checks.
-  - [ ] 5.2 Capture 1280 by 720 after Run, 375 px, and recording-mode screenshots in `docs/screenshots/`.
-  - [ ] 5.3 Add the Field Notes selection to `docs/kiro-story.md`; update README screenshot references if present.
-  - [ ] 5.4 Run `npm test`, `npm run build`, and the full e2e suite; record counts and remaining work.
+- [x] 5. Verification and handoff
+  - [x] 5.1 Update e2e layout, ghost-pose, recording, narrow-width, and axe language checks.
+  - [x] 5.2 Capture 1280 by 720 after Run, 375 px, and recording-mode screenshots in `docs/screenshots/`.
+  - [x] 5.3 Add the Field Notes selection to `docs/kiro-story.md`; update README screenshot references if present.
+  - [x] 5.4 Run `npm test`, `npm run build`, and the full e2e suite; record counts and remaining work.
   - _Requirements: 5_

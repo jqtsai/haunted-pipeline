@@ -281,6 +281,15 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **After (v7 Field Notes): 73 visible words**, a reduction of 56 words (43%). The editor, forwarding, and timeline each use one short line. The mult/div/floating-point limitation moved behind the timeline's keyboard-operable `?` disclosure; detailed predictor behavior moved behind the same native disclosure pattern.
 - **Reproduction:** build the target revision, serve it with `vite preview`, run Loop sum, walk visible text nodes with a DOM `TreeWalker`, reject the excluded regions above and text ranges outside the viewport, then segment the joined text with `Intl.Segmenter`. Closed `<details>` descendants other than their `<summary>` are rejected explicitly because Chromium reports geometry for them.
 
+### Task 5 and checkpoint: v7 Field Notes
+- **Counts:** 77 unit-test files, **931 unit tests**, 78 e2e tests in 10 files. The v7 additions are the five-pose ghost unit test, seven-language browser-copy parity test, and four Field Notes e2e scenarios.
+- **Build:** production build passed; JavaScript 454.30 kB (146.37 kB gzip), CSS 23.22 kB (5.65 kB gzip). The CLI, MCP source and generated tool bundles remained byte-for-byte current; `tests/tools/fresh.test.ts` passed.
+- **e2e:** **78 of 78 passed** with one worker in 9.5 minutes in the existing GitHub Codespace. The unpushed working tree was copied to a temporary Codespace directory, so no branch or commit was pushed.
+- **axe (serious or critical), per language:** **0** in English, 繁體中文, 简体中文, 日本語, 한국어, Español and Tiếng Việt. Each language was checked on first load, after Run, with the tour open, with a challenge loaded, and in recording mode. English also keeps the focused forwarding, time-travel, floating-point, cache and open-section checks. No axe rule was disabled.
+- **Layout:** all seven languages passed the existing 375 px and 640 px checks in first-load, after-Run, tour and challenge states. The v7 check also confirms 24 px touch targets, no page-level horizontal scroll, and timeline-only horizontal scrolling at 375 px. The 200% zoom and equal cycle-column checks passed.
+- **Screenshots:** `docs/screenshots/haunted-pipeline-v7-after-run-1280x720.png`, `docs/screenshots/haunted-pipeline-v7-mobile-375x812.png`, and `docs/screenshots/haunted-pipeline-v7-recording-1280x720.png`.
+- **Known gap:** all six non-English v7 microcopy sets are machine-translated and have not been reviewed by native speakers. No screen-reader session was run; axe, keyboard e2e and the structural accessibility audit passed.
+
 ## Kiro Power (`power/`)
 ### Installed and used from a Kiro chat (2026-11-27)
 - **Install (owner):** Kiro IDE, Powers panel, Add Custom Power, Import power from a folder, `power/`. The panel shows "haunted-pipeline by jqtsai". Kiro copied the folder to `~/.kiro/powers/installed/power/` (byte-identical to `power/` at commit `aa8e0bf`, checked with `diff -r`), created an empty `~/.kiro/powers/data/power/` (the plugin data directory), and wrote no `~/.kiro/settings/mcp.json`.

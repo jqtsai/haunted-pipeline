@@ -69,6 +69,13 @@ In v5 (`390bf08`) the same process raised `lexer.ts` from 76.37% to 88.76% and `
 At 375 px, Spanish (the predictor select) and Vietnamese (the examples select) made the page 15 to 21 px too wide.
 Fixed with `max-width` and wrapping; no font size was reduced.
 
+### 27 November: two visual directions made the redesign a real choice (`7d1f28a`, implemented from `ea05024`)
+Kiro rendered the same completed Loop sum state in two deliberately different directions before changing the app:
+Field Notes, a warm teaching handout, and Night Shift, a dark lab instrument. There was no third compromise option.
+The owner chose Field Notes. The implementation then used paper, ink and one brick-red annotation color, made the
+pipeline diagram dominant, and reduced measured first-screen prose from 129 to 73 words. The four decision images
+and their rationales remain in `docs/design/`; final product images are in `docs/screenshots/`.
+
 ### 27 November: the v6 e2e check found the first ghost below the fold (`39e6f69`)
 The first version of the check found the first ghost cell 830 px down at 1280 x 720. The scroll after Run now brings
 it into view while keeping the result card visible.
