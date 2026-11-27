@@ -13,7 +13,7 @@ import { DEFAULT_EXAMPLE_ID, EXAMPLES, findExample } from '../examples';
 import { CHALLENGES } from '../examples/challenges';
 import { findCacheChallenge } from '../examples/cacheChallenges';
 import { registerServiceWorker } from './pwa';
-import { parseRecordMode } from './record';
+import { firstRecordingCodeLine, parseRecordMode } from './record';
 import type { CacheConfig } from '../core/cache';
 import type { PredictorConfig } from '../core/pipeline';
 import { createFileControls } from './fileButtons';
@@ -26,7 +26,8 @@ const storage = browserStorage();
 setLang(detectLang({ search: window.location.search, stored: storedLang(storage), browser: navigator.languages }));
 applyTokens(document.documentElement);
 // v4 R9.2: ?record=1 fixes the layout to 1280 x 720 for screen recording.
-if (parseRecordMode(window.location.search)) document.documentElement.classList.add('record');
+const recording = parseRecordMode(window.location.search);
+if (recording) document.documentElement.classList.add('record');
 registerServiceWorker();
 byId('brand-ghost').append(ghostSprite('decorative'));
 const hintFor = (id: string): string => t('hint.example', { title: t(`example.${id}.title`) });
@@ -36,7 +37,7 @@ const first = findExample(DEFAULT_EXAMPLE_ID)!;
 async function initialProgram(): Promise<{ source: string; hint: string }> {
   const fallback = { source: first.source, hint: hintFor(first.id) };
   // v6 R4.1: a recording always starts from the default example, so the first frame never depends on the address.
-  if (parseRecordMode(window.location.search)) return fallback;
+  if (recording) return fallback;
   const payload = payloadFromHash(window.location.hash);
   if (payload === null) return fallback;
   try {
@@ -62,6 +63,13 @@ function build(source: string, hint: string | null, carry: { challengeActive: bo
   applyStatic();
   const a = mountApp(source, hint);
   app = a;
+  if (recording) {
+    const editor = byId<HTMLTextAreaElement>('editor-input');
+    const lineHeight = Number.parseFloat(getComputedStyle(editor).lineHeight) || 24;
+    editor.scrollTop = Math.max(0, (firstRecordingCodeLine(source) - 1) * lineHeight);
+    editor.scrollLeft = 0;
+    editor.dispatchEvent(new Event('scroll'));
+  }
   if (carry !== null) {
     a.setForwarding(carry.forwarding);
     a.store.set({ branchResolution: carry.branchResolution, delayed: carry.delayed, challengeActive: carry.challengeActive, cacheOn: carry.cacheOn, cacheConfig: carry.cacheConfig, predictor: carry.predictor });

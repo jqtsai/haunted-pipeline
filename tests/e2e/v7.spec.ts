@@ -93,6 +93,26 @@ test('recording mode keeps the Field Notes hero and stays accessible', async ({ 
   await page.goto('./?record=1');
   await run(page).click();
   await expect(page.locator('#result-card')).toContainText('19 ghosts: 10 branch stalls, 9 flushes.');
+  const editorFrame = await page.locator('#editor-input').evaluate((editor) => {
+    const textarea = editor as HTMLTextAreaElement;
+    const style = getComputedStyle(textarea);
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    const lines = textarea.value.split('\n');
+    const first = Math.floor(textarea.scrollTop / lineHeight);
+    const count = Math.ceil(textarea.clientHeight / lineHeight);
+    const visible = lines.slice(first, first + count);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d')!;
+    context.font = style.font;
+    const widest = Math.max(...visible.map((line) => context.measureText(line).width));
+    const available = textarea.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+    return { firstLine: first + 1, firstText: visible[0]?.trim(), widest, available, scrollLeft: textarea.scrollLeft };
+  });
+  expect(editorFrame.firstLine).toBe(11);
+  expect(editorFrame.firstText).toMatch(/^main:\s+li/);
+  expect(editorFrame.scrollLeft).toBe(0);
+  expect(editorFrame.widest).toBeLessThanOrEqual(editorFrame.available);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await expect(page.locator('table.timeline')).toBeVisible();
   await expect(page.locator('.timeline .ghost-sprite').first()).toBeInViewport();
   await expect(page.locator('#tour-button')).toBeVisible();

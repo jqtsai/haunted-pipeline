@@ -1,7 +1,7 @@
 // V4-31 (design.md section 10): recording mode is on only for record=1.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseRecordMode } from '../../src/ui/record';
+import { firstRecordingCodeLine, parseRecordMode } from '../../src/ui/record';
 
 describe('recording mode', () => {
   it('V4-31: true exactly when the query has a record parameter equal to 1', () => {
@@ -18,5 +18,11 @@ describe('recording mode', () => {
     fc.assert(fc.property(fc.string(), (s) => {
       expect(typeof parseRecordMode(s)).toBe('boolean');
     }), { numRuns: 500 });
+  });
+
+  it('starts the recording editor at the first instruction, not the header comment', () => {
+    expect(firstRecordingCodeLine('# title\n\n.text\n.globl main\nmain:\n  addiu $t0, $zero, 1 # code')).toBe(6);
+    expect(firstRecordingCodeLine('# title\n.data\nx: .word 1\n.text\nmain: addiu $v0, $zero, 10')).toBe(5);
+    expect(firstRecordingCodeLine('# comments only\n.data\nlabel:')).toBe(1);
   });
 });
