@@ -101,7 +101,8 @@ var CORE_MESSAGES = {
   "rt.delaySlot": "A branch or jump in a delay slot is not supported (delayed branching is on)",
   "rt.noInstructions": "The program has no instructions",
   "rt.leftProgram": "Execution left the program at address {addr} (missing exit syscall?)",
-  "rt.needInput": "The program asked for input (syscall {service}) but no more input lines were given. Use --input or --input-file."
+  "rt.needInput": "The program asked for input (syscall {service}) but no more input lines were given. Use --input or --input-file.",
+  "rt.needInputMcp": 'The program asked for input (syscall {service}) but no more input lines were given. Pass them in the "input" argument.'
 };
 function formatEnglish(code, args) {
   return CORE_MESSAGES[code].replace(/\{(\w+)\}/g, (whole, name) => {
@@ -1181,6 +1182,7 @@ var messages = {
   "rt.noInstructions": "\u7A0B\u5F0F\u6C92\u6709\u4EFB\u4F55\u6307\u4EE4",
   "rt.leftProgram": "\u57F7\u884C\u96E2\u958B\u4E86\u7A0B\u5F0F\uFF0C\u4F4D\u5740 {addr}\uFF08\u7F3A\u5C11\u7D50\u675F syscall\uFF1F\uFF09",
   "rt.needInput": "\u7A0B\u5F0F\u8981\u6C42\u8F38\u5165\uFF08syscall {service}\uFF09\uFF0C\u4F46\u5DF2\u6C92\u6709\u66F4\u591A\u8F38\u5165\u884C\u3002\u8ACB\u4F7F\u7528 --input \u6216 --input-file\u3002",
+  "rt.needInputMcp": '\u7A0B\u5F0F\u8981\u6C42\u8F38\u5165\uFF08syscall {service}\uFF09\uFF0C\u4F46\u5DF2\u6C92\u6709\u66F4\u591A\u8F38\u5165\u884C\u3002\u8ACB\u5728 "input" \u53C3\u6578\u4E2D\u63D0\u4F9B\u3002',
   "grade.settings": "\u8A2D\u5B9A\uFF1A\u8F49\u9001{state}\uFF0C\u5206\u652F\u6C7A\u5B9A\u65BC {branch}{limit}",
   "grade.limit": "\uFF0C\u9031\u671F\u4E0A\u9650 {n}",
   "grade.noFiles": "\u627E\u4E0D\u5230 .s \u6216 .asm \u6A94\u6848\u3002",
@@ -1808,6 +1810,7 @@ var messages2 = {
   "rt.noInstructions": "\u7A0B\u5E8F\u6CA1\u6709\u4EFB\u4F55\u6307\u4EE4",
   "rt.leftProgram": "\u6267\u884C\u79BB\u5F00\u4E86\u7A0B\u5E8F\uFF0C\u5730\u5740 {addr}\uFF08\u7F3A\u5C11\u9000\u51FA syscall\uFF1F\uFF09",
   "rt.needInput": "\u7A0B\u5E8F\u8BF7\u6C42\u8F93\u5165\uFF08syscall {service}\uFF09\uFF0C\u4F46\u5DF2\u6CA1\u6709\u66F4\u591A\u8F93\u5165\u884C\u3002\u8BF7\u4F7F\u7528 --input \u6216 --input-file\u3002",
+  "rt.needInputMcp": '\u7A0B\u5E8F\u8BF7\u6C42\u8F93\u5165\uFF08syscall {service}\uFF09\uFF0C\u4F46\u5DF2\u6CA1\u6709\u66F4\u591A\u8F93\u5165\u884C\u3002\u8BF7\u5728 "input" \u53C2\u6570\u4E2D\u63D0\u4F9B\u3002',
   "grade.settings": "\u8BBE\u7F6E\uFF1A\u8F6C\u53D1{state}\uFF0C\u5206\u652F\u51B3\u5B9A\u4E8E {branch}{limit}",
   "grade.limit": "\uFF0C\u5468\u671F\u4E0A\u9650 {n}",
   "grade.noFiles": "\u627E\u4E0D\u5230 .s \u6216 .asm \u6587\u4EF6\u3002",
@@ -2435,6 +2438,7 @@ var messages3 = {
   "rt.noInstructions": "\u30D7\u30ED\u30B0\u30E9\u30E0\u306B\u547D\u4EE4\u304C\u3042\u308A\u307E\u305B\u3093",
   "rt.leftProgram": "\u5B9F\u884C\u304C\u30D7\u30ED\u30B0\u30E9\u30E0\u306E\u5916\u306B\u51FA\u307E\u3057\u305F\uFF08\u30A2\u30C9\u30EC\u30B9 {addr}\u3002\u7D42\u4E86\u306E syscall \u304C\u3042\u308A\u307E\u305B\u3093\u304B\uFF1F\uFF09",
   "rt.needInput": "\u30D7\u30ED\u30B0\u30E9\u30E0\u304C\u5165\u529B\uFF08syscall {service}\uFF09\u3092\u6C42\u3081\u307E\u3057\u305F\u304C\u3001\u5165\u529B\u884C\u304C\u6B8B\u3063\u3066\u3044\u307E\u305B\u3093\u3002--input \u307E\u305F\u306F --input-file \u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044\u3002",
+  "rt.needInputMcp": '\u30D7\u30ED\u30B0\u30E9\u30E0\u304C\u5165\u529B\uFF08syscall {service}\uFF09\u3092\u6C42\u3081\u307E\u3057\u305F\u304C\u3001\u5165\u529B\u884C\u304C\u6B8B\u3063\u3066\u3044\u307E\u305B\u3093\u3002"input" \u5F15\u6570\u3067\u6E21\u3057\u3066\u304F\u3060\u3055\u3044\u3002',
   "grade.settings": "\u8A2D\u5B9A\uFF1A\u30D5\u30A9\u30EF\u30FC\u30C7\u30A3\u30F3\u30B0{state}\u3001\u5206\u5C90\u306F {branch} \u3067\u6C7A\u5B9A{limit}",
   "grade.limit": "\u3001\u30B5\u30A4\u30AF\u30EB\u4E0A\u9650 {n}",
   "grade.noFiles": ".s \u307E\u305F\u306F .asm \u30D5\u30A1\u30A4\u30EB\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002",
@@ -3062,6 +3066,7 @@ var messages4 = {
   "rt.noInstructions": "\uD504\uB85C\uADF8\uB7A8\uC5D0 \uBA85\uB839\uC5B4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
   "rt.leftProgram": "\uC2E4\uD589\uC774 \uD504\uB85C\uADF8\uB7A8\uC744 \uBC97\uC5B4\uB0AC\uC2B5\uB2C8\uB2E4(\uC8FC\uC18C {addr}, \uC885\uB8CC syscall\uC774 \uC5C6\uB098\uC694?)",
   "rt.needInput": "\uD504\uB85C\uADF8\uB7A8\uC774 \uC785\uB825(syscall {service})\uC744 \uC694\uAD6C\uD588\uC9C0\uB9CC \uB0A8\uC740 \uC785\uB825 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. --input \uB610\uB294 --input-file\uC744 \uC0AC\uC6A9\uD558\uC138\uC694.",
+  "rt.needInputMcp": '\uD504\uB85C\uADF8\uB7A8\uC774 \uC785\uB825(syscall {service})\uC744 \uC694\uAD6C\uD588\uC9C0\uB9CC \uB0A8\uC740 \uC785\uB825 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. "input" \uC778\uC218\uB85C \uC804\uB2EC\uD558\uC138\uC694.',
   "grade.settings": "\uC124\uC815: \uD3EC\uC6CC\uB529 {state}, \uBD84\uAE30\uB294 {branch}\uC5D0\uC11C \uACB0\uC815{limit}",
   "grade.limit": ", \uC0AC\uC774\uD074 \uD55C\uB3C4 {n}",
   "grade.noFiles": ".s \uB610\uB294 .asm \uD30C\uC77C\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
@@ -3689,6 +3694,7 @@ var messages5 = {
   "rt.noInstructions": "El programa no tiene instrucciones",
   "rt.leftProgram": "La ejecuci\xF3n sali\xF3 del programa en la direcci\xF3n {addr} (\xBFfalta la syscall de salida?)",
   "rt.needInput": "El programa pidi\xF3 una entrada (syscall {service}), pero no quedan m\xE1s l\xEDneas de entrada. Usa --input o --input-file.",
+  "rt.needInputMcp": 'El programa pidi\xF3 una entrada (syscall {service}), pero no quedan m\xE1s l\xEDneas de entrada. P\xE1salas en el argumento "input".',
   "grade.settings": "Ajustes: adelantamiento {state}, saltos decididos en {branch}{limit}",
   "grade.limit": ", l\xEDmite de ciclos {n}",
   "grade.noFiles": "No se encontraron archivos .s ni .asm.",
@@ -4316,6 +4322,7 @@ var messages6 = {
   "rt.noInstructions": "Ch\u01B0\u01A1ng tr\xECnh kh\xF4ng c\xF3 l\u1EC7nh n\xE0o",
   "rt.leftProgram": "Vi\u1EC7c th\u1EF1c thi \u0111\xE3 ra kh\u1ECFi ch\u01B0\u01A1ng tr\xECnh t\u1EA1i \u0111\u1ECBa ch\u1EC9 {addr} (thi\u1EBFu syscall tho\xE1t?)",
   "rt.needInput": "Ch\u01B0\u01A1ng tr\xECnh y\xEAu c\u1EA7u d\u1EEF li\u1EC7u nh\u1EADp (syscall {service}) nh\u01B0ng kh\xF4ng c\xF2n d\xF2ng nh\u1EADp n\xE0o. H\xE3y d\xF9ng --input ho\u1EB7c --input-file.",
+  "rt.needInputMcp": 'Ch\u01B0\u01A1ng tr\xECnh y\xEAu c\u1EA7u d\u1EEF li\u1EC7u nh\u1EADp (syscall {service}) nh\u01B0ng kh\xF4ng c\xF2n d\xF2ng nh\u1EADp n\xE0o. H\xE3y truy\u1EC1n ch\xFAng qua \u0111\u1ED1i s\u1ED1 "input".',
   "grade.settings": "C\xE0i \u0111\u1EB7t: forwarding {state}, nh\xE1nh \u0111\u01B0\u1EE3c quy\u1EBFt \u0111\u1ECBnh \u1EDF {branch}{limit}",
   "grade.limit": ", gi\u1EDBi h\u1EA1n chu k\u1EF3 {n}",
   "grade.noFiles": "Kh\xF4ng t\xECm th\u1EA5y t\u1EC7p .s ho\u1EB7c .asm n\xE0o.",
@@ -7358,7 +7365,7 @@ function analyse(source2, opts = {}) {
     sentence: ghostText(g.first, { forwarding })
   }));
   const outcome = m.status === "exited" ? "exited" : m.status === "awaiting-input" ? "input" : m.status === "limit" ? "limit" : "error";
-  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: t("rt.needInput", { service: m.waitingService ?? 5 }) } : m.error === null ? null : { line: m.error.line, message: runtimeErrorText(m.error) };
+  const runtimeError = outcome === "input" ? { line: m.currentLine ?? 0, message: t(opts.caller === "mcp" ? "rt.needInputMcp" : "rt.needInput", { service: m.waitingService ?? 5 }) } : m.error === null ? null : { line: m.error.line, message: runtimeErrorText(m.error) };
   return {
     ok: outcome === "exited",
     outcome,

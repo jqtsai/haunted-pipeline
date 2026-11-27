@@ -528,6 +528,7 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'rt.noInstructions': 'プログラムに命令がありません',
   'rt.leftProgram': '実行がプログラムの外に出ました（アドレス {addr}。終了の syscall がありませんか？）',
   'rt.needInput': 'プログラムが入力（syscall {service}）を求めましたが、入力行が残っていません。--input または --input-file を使ってください。',
+  'rt.needInputMcp': 'プログラムが入力（syscall {service}）を求めましたが、入力行が残っていません。"input" 引数で渡してください。',
   'grade.settings': '設定：フォワーディング{state}、分岐は {branch} で決定{limit}',
   'grade.limit': '、サイクル上限 {n}',
   'grade.noFiles': '.s または .asm ファイルが見つかりません。',

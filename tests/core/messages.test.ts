@@ -53,7 +53,7 @@ describe('V5-5: assembler errors carry a code and arguments', () => {
       }
     }
     const missing = (Object.keys(CORE_MESSAGES) as MessageCode[]).filter((c) =>
-      !reached.has(c) && !ASM_ONLY_UNREACHABLE.includes(c) && !/^asm\.(ord|kind|want)\./.test(c) && c !== 'rt.line' && c !== 'rt.needInput' && c !== 'rt.divzero');
+      !reached.has(c) && !ASM_ONLY_UNREACHABLE.includes(c) && !/^asm\.(ord|kind|want)\./.test(c) && c !== 'rt.line' && c !== 'rt.needInput' && c !== 'rt.needInputMcp' && c !== 'rt.divzero');
     expect(missing).toEqual([]);
   });
   it('coded() fills nested "@" arguments and groups numbers', () => {

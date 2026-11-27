@@ -24,6 +24,9 @@ export interface AnalyseOptions {
   /** v4: branch predictor (default none). */
   predictor?: PredictorConfig;
   stepLimit?: number;
+  /** Who is asking, so the missing-input message names the right way to give input: the CLI flags
+   *  --input/--input-file (default) or the MCP tools' "input" argument. */
+  caller?: 'cli' | 'mcp';
 }
 export type Outcome = 'exited' | 'error' | 'limit' | 'input' | 'assembly-error';
 export interface GroupReport {
@@ -97,7 +100,7 @@ export function analyse(source: string, opts: AnalyseOptions = {}): Report {
   const outcome: Outcome = m.status === 'exited' ? 'exited' : m.status === 'awaiting-input' ? 'input' : m.status === 'limit' ? 'limit' : 'error';
   const runtimeError =
     outcome === 'input'
-      ? { line: m.currentLine ?? 0, message: tr('rt.needInput', { service: m.waitingService ?? 5 }) }
+      ? { line: m.currentLine ?? 0, message: tr(opts.caller === 'mcp' ? 'rt.needInputMcp' : 'rt.needInput', { service: m.waitingService ?? 5 }) }
       : m.error === null ? null : { line: m.error.line, message: runtimeErrorText(m.error) };
   // Note: syscall 5 waiting is reported above; syscalls 6, 7, 8 and 12 wait the same way.
   return {

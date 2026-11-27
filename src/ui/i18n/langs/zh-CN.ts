@@ -528,6 +528,7 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'rt.noInstructions': '程序没有任何指令',
   'rt.leftProgram': '执行离开了程序，地址 {addr}（缺少退出 syscall？）',
   'rt.needInput': '程序请求输入（syscall {service}），但已没有更多输入行。请使用 --input 或 --input-file。',
+  'rt.needInputMcp': '程序请求输入（syscall {service}），但已没有更多输入行。请在 "input" 参数中提供。',
   'grade.settings': '设置：转发{state}，分支决定于 {branch}{limit}',
   'grade.limit': '，周期上限 {n}',
   'grade.noFiles': '找不到 .s 或 .asm 文件。',

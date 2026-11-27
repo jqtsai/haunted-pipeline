@@ -529,6 +529,7 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'rt.noInstructions': '프로그램에 명령어가 없습니다',
   'rt.leftProgram': '실행이 프로그램을 벗어났습니다(주소 {addr}, 종료 syscall이 없나요?)',
   'rt.needInput': '프로그램이 입력(syscall {service})을 요구했지만 남은 입력 줄이 없습니다. --input 또는 --input-file을 사용하세요.',
+  'rt.needInputMcp': '프로그램이 입력(syscall {service})을 요구했지만 남은 입력 줄이 없습니다. "input" 인수로 전달하세요.',
   'grade.settings': '설정: 포워딩 {state}, 분기는 {branch}에서 결정{limit}',
   'grade.limit': ', 사이클 한도 {n}',
   'grade.noFiles': '.s 또는 .asm 파일을 찾지 못했습니다.',

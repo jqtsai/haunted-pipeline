@@ -37,6 +37,17 @@ describe('MCP server', () => {
       expect(r.console).toBe('7');
     }
   });
+  it('a missing input names the tools\' "input" argument, not the CLI flags', async () => {
+    const src = '.text\nmain: li $v0, 5\nsyscall\nli $v0, 10\nsyscall\n';
+    for (const name of ['run_program', 'explain_hazards']) {
+      const r = JSON.parse(textOf(await client.callTool({ name, arguments: { source: src } })));
+      expect(r.outcome).toBe('input');
+      expect(r.runtimeError).toEqual({ line: 3, message: 'The program asked for input (syscall 5) but no more input lines were given. Pass them in the "input" argument.' });
+    }
+    const zh = JSON.parse(textOf(await client.callTool({ name: 'run_program', arguments: { source: src, lang: 'zh-TW' } })));
+    expect(zh.runtimeError.message).toContain('"input"');
+    expect(zh.runtimeError.message).not.toContain('--input');
+  });
   it('assemble reports errors with line and column, and explain_hazards gives sentences', async () => {
     const bad = JSON.parse(textOf(await client.callTool({ name: 'assemble', arguments: { source: '.text\nmain: nope $t0\n' } })));
     expect(bad.ok).toBe(false);

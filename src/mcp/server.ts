@@ -32,7 +32,7 @@ function run(a: Args) {
   } else if (a.input !== undefined) input = a.input;
   const entries = a.predictorEntries ?? 16;
   if ((entries & (entries - 1)) !== 0) return { bad: 'predictorEntries must be a power of two from 1 to 1024' } as const;
-  return { report: analyse(a.source, { input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID', delayed: a.delayedBranching ?? false, predictor: { kind: a.predictor ?? 'none', entries } }) } as const;
+  return { report: analyse(a.source, { caller: 'mcp', input, forwarding: a.forwarding ?? true, branch: a.branch ?? 'ID', delayed: a.delayedBranching ?? false, predictor: { kind: a.predictor ?? 'none', entries } }) } as const;
 }
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'haunted-pipeline', version: '0.1.0' });

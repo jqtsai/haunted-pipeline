@@ -529,6 +529,7 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'rt.noInstructions': 'El programa no tiene instrucciones',
   'rt.leftProgram': 'La ejecución salió del programa en la dirección {addr} (¿falta la syscall de salida?)',
   'rt.needInput': 'El programa pidió una entrada (syscall {service}), pero no quedan más líneas de entrada. Usa --input o --input-file.',
+  'rt.needInputMcp': 'El programa pidió una entrada (syscall {service}), pero no quedan más líneas de entrada. Pásalas en el argumento "input".',
   'grade.settings': 'Ajustes: adelantamiento {state}, saltos decididos en {branch}{limit}',
   'grade.limit': ', límite de ciclos {n}',
   'grade.noFiles': 'No se encontraron archivos .s ni .asm.',

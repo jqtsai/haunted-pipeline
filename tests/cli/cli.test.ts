@@ -55,6 +55,9 @@ describe('CLI', () => {
     const missing = cli([p]);
     expect(missing.code).toBe(1);
     expect(missing.err).toMatch(/--input/);
+    // The CLI names its own flags, not the MCP tools' "input" argument.
+    expect(missing.err).toContain('no more input lines were given. Use --input or --input-file.');
+    expect(missing.err).not.toContain('"input" argument');
   });
   it('exits 1 with file:line:column for an assembly error', () => {
     const p = tmp('bad.s', '.text\nmain: frobnicate $t0\n');

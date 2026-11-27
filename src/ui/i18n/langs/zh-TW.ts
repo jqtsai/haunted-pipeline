@@ -527,6 +527,7 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'rt.noInstructions': '程式沒有任何指令',
   'rt.leftProgram': '執行離開了程式，位址 {addr}（缺少結束 syscall？）',
   'rt.needInput': '程式要求輸入（syscall {service}），但已沒有更多輸入行。請使用 --input 或 --input-file。',
+  'rt.needInputMcp': '程式要求輸入（syscall {service}），但已沒有更多輸入行。請在 "input" 參數中提供。',
   'grade.settings': '設定：轉送{state}，分支決定於 {branch}{limit}',
   'grade.limit': '，週期上限 {n}',
   'grade.noFiles': '找不到 .s 或 .asm 檔案。',

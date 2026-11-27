@@ -529,6 +529,7 @@ const messages: Readonly<Record<MessageKey, string>> = {
   'rt.noInstructions': 'Chương trình không có lệnh nào',
   'rt.leftProgram': 'Việc thực thi đã ra khỏi chương trình tại địa chỉ {addr} (thiếu syscall thoát?)',
   'rt.needInput': 'Chương trình yêu cầu dữ liệu nhập (syscall {service}) nhưng không còn dòng nhập nào. Hãy dùng --input hoặc --input-file.',
+  'rt.needInputMcp': 'Chương trình yêu cầu dữ liệu nhập (syscall {service}) nhưng không còn dòng nhập nào. Hãy truyền chúng qua đối số "input".',
   'grade.settings': 'Cài đặt: forwarding {state}, nhánh được quyết định ở {branch}{limit}',
   'grade.limit': ', giới hạn chu kỳ {n}',
   'grade.noFiles': 'Không tìm thấy tệp .s hoặc .asm nào.',

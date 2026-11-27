@@ -26,7 +26,7 @@ const TABLE: Readonly<Record<Exclude<FriendlyCategory, 'generic'>, readonly stri
   break: ['rt.break'],
   align: ['rt.alignWord', 'rt.alignDouble'],
   syscall: ['rt.syscallUnsupported'],
-  input: ['rt.inputChar', 'rt.inputInt', 'rt.inputFloat', 'rt.inputDouble', 'rt.needInput'],
+  input: ['rt.inputChar', 'rt.inputInt', 'rt.inputFloat', 'rt.inputDouble', 'rt.needInput', 'rt.needInputMcp'],
   heap: ['rt.sbrkNegative', 'rt.sbrkTooBig'],
   loop: ['rt.stepLimit'],
   wander: ['rt.leftProgram'],

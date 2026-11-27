@@ -100,6 +100,7 @@ export const CORE_MESSAGES = {
   'rt.noInstructions': 'The program has no instructions',
   'rt.leftProgram': 'Execution left the program at address {addr} (missing exit syscall?)',
   'rt.needInput': 'The program asked for input (syscall {service}) but no more input lines were given. Use --input or --input-file.',
+  'rt.needInputMcp': 'The program asked for input (syscall {service}) but no more input lines were given. Pass them in the "input" argument.',
 } as const;
 export type MessageCode = keyof typeof CORE_MESSAGES;
 export type MsgArgs = Readonly<Record<string, string | number>>;
