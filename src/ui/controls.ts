@@ -29,6 +29,8 @@ export interface Controls {
   readonly extra: HTMLElement;
   /** v6 R1.4: the result card, directly under the status line. */
   readonly card: HTMLElement;
+  /** Wrapper of the card and the forwarding switch; it is the sticky element after a run. */
+  readonly dock: HTMLElement;
   /** v6 R2.2: the body of the "Advanced settings" disclosure. */
   readonly advanced: HTMLElement;
   /** The "Advanced settings" and shortcut disclosures, for the auto-open logic. */
@@ -42,6 +44,9 @@ export function createControls(mount: HTMLElement, actions: ControlsActions): Co
   const reset = h('button', { type: 'button', onclick: () => actions.reset() }, t('ctl.reset'));
   const extra = h('div', { class: 'button-row' });
   const card = h('div', { id: 'result-card' });
+  // v7 design 1: the card and the forwarding switch stick together, so the card never covers the switch.
+  const dock = h('div', { class: 'result-dock' }, card, extra);
+  // Advanced settings and shortcuts move into the dock below, after both are created.
   const advanced = h('div', { class: 'advanced-body' });
   const advancedDetails = h('details', { class: 'disclosure advanced', id: 'd-advanced' },
     h('summary', {}, t('ctl.advanced')), advanced);
@@ -51,11 +56,13 @@ export function createControls(mount: HTMLElement, actions: ControlsActions): Co
     h('dl', { 'aria-labelledby': 'h-shortcuts' },
       ...SHORTCUTS.flatMap((s) => [h('dt', {}, h('kbd', {}, s.keys)), h('dd', {}, t(s.label))])));
 
-  mount.append(h('div', { class: 'button-row' }, assemble, step, run, reset), status, card, extra, advancedDetails, shortcuts);
+  mount.append(h('div', { class: 'button-row' }, assemble, step, run, reset), status, dock);
+  dock.append(advancedDetails, shortcuts);
 
   return {
     extra,
     card,
+    dock,
     advanced,
     advancedDetails,
     render(v) {

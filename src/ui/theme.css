@@ -1345,7 +1345,7 @@ select {
    and its first stall/flush ghosts carry a 1280 x 720 frame. The referenced help remains available
    to assistive technology and in the tour. */
 @media (min-width: 961px) and (max-height: 800px) {
-  html:not(.record) #result-card[data-state='done'] {
+  html:not(.record) .result-dock:has(#result-card[data-state='done']):not(:has(details[open])) {
     position: sticky;
     top: 8px;
     z-index: 3;
@@ -1357,6 +1357,18 @@ select {
     min-height: 7rem;
   }
 
+  /* After a run the controls column gets half the width: the card is one line and the forwarding
+     switch shares a row with the two disclosures, so the dock is short enough to stick without
+     covering anything and the first three ghosts still fit a 1280 x 720 frame. */
+  html:not(.record) .layout:has(#result-card[data-state='done']) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 0.75rem;
+  }
+  html:not(.record) .result-dock:has(#result-card[data-state='done']) > .button-row {
+    display: inline-flex;
+    margin: 0 1rem 0 0;
+    vertical-align: middle;
+  }
   .layout:has(#result-card[data-state='done']) .panel-timeline > h2 {
     float: left;
     margin-right: 1rem;

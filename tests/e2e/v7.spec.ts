@@ -142,3 +142,69 @@ test('recording mode keeps the Field Notes hero and stays accessible', async ({ 
   await expect(page.locator('#tour-button')).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
+// v7 design round.
+test('after Run at 1280 x 720 no control is covered by the sticky result card', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('./');
+  await run(page).click();
+  await expect(page.locator('table.timeline')).toBeVisible();
+  const covered = await page.evaluate(() => {
+    const dock = document.querySelector('.result-dock')!;
+    const controls = [...document.querySelectorAll('button, input, select, textarea, summary, a[href], [role="switch"]')];
+    return controls.filter((el) => {
+      if (dock.contains(el) && el.closest('#result-card') !== null) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > innerHeight) return false;
+      // Probe the corners and the centre that lie inside the viewport.
+      const pts = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]] as const;
+      return pts.some(([fx, fy]) => {
+        const x = r.left + r.width * fx, y = r.top + r.height * fy;
+        if (y < 0 || y > innerHeight) return false;
+        const top = document.elementFromPoint(x, y);
+        return top !== null && top !== el && !el.contains(top) && dock.contains(top) && !dock.contains(el) || (top !== null && top.closest('#result-card') !== null && el.closest('#result-card') === null);
+      });
+    }).map((el) => (el.textContent ?? '').trim().slice(0, 30) || el.id);
+  });
+  expect(covered).toEqual([]);
+  await expect(page.locator('.result-dock [role="switch"], .result-dock button[aria-pressed], .result-dock input').first()).toBeVisible();
+});
+test('every ghost label fits its timeline cell in all seven languages', async ({ page }) => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 720 : 812 });
+    for (const lang of ['en', 'es', 'ja', 'ko', 'vi', 'zh-CN', 'zh-TW']) {
+      await page.goto('./');
+      await page.locator('#lang-select').selectOption(lang);
+      await run(page).click();
+      await expect(page.locator('.timeline .ghost-button').first()).toBeVisible();
+      const bad = await page.locator('.timeline .ghost-button').evaluateAll((btns) => btns.flatMap((btn) => {
+        const cell = btn.closest('td')!.getBoundingClientRect();
+        // Everything that is painted: the drawing and any text that is not visually hidden.
+        const parts = [...btn.children].filter((c) => !c.classList.contains('visually-hidden'));
+        return parts.filter((c) => {
+          const r = c.getBoundingClientRect();
+          return r.left < cell.left - 0.5 || r.right > cell.right + 0.5 || r.top < cell.top - 0.5 || r.bottom > cell.bottom + 0.5;
+        }).map(() => btn.getAttribute('aria-label') ?? '');
+      }));
+      expect(bad, `${lang} at ${width}`).toEqual([]);
+      // The word stays available as text and as the start of the accessible name.
+      const first = page.locator('.timeline .ghost-button').first();
+      const word = (await first.textContent())?.trim() ?? '';
+      expect(word.length).toBeGreaterThan(0);
+      expect(await first.getAttribute('aria-label')).toMatch(new RegExp(`^${word}`));
+    }
+  }
+});
+test('recording mode lands the scroll after Run on the result card, with no button row half cut', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('./?record=1');
+  await run(page).click();
+  await expect(page.locator('table.timeline')).toBeVisible();
+  const cut = await page.evaluate(() => {
+    const card = document.querySelector('#result-card')!.getBoundingClientRect();
+    const row = document.querySelector('#controls-mount .button-row')!.getBoundingClientRect();
+    return { cardTop: card.top, rowBottom: row.bottom, partial: row.top < 0 && row.bottom > 0 };
+  });
+  expect(cut.partial).toBe(false);
+  expect(cut.cardTop).toBeGreaterThanOrEqual(0);
+  expect(cut.cardTop).toBeLessThanOrEqual(8);
+});

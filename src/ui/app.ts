@@ -381,7 +381,7 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
    * ghost of the timeline. The card is never scrolled out of view, so the Run button stays close.
    */
   function revealResult(): void {
-    const card = controls.card.getBoundingClientRect();
+    const card = controls.dock.getBoundingClientRect();
     const vh = window.innerHeight;
     let dy = 0;
     if (card.bottom > vh) dy = card.bottom - vh + 8;
@@ -395,8 +395,8 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
     if (target !== null && target !== undefined) {
       const over = target.getBoundingClientRect().bottom - vh;
       if (over > 0) {
-        const parent = controls.card.parentElement?.getBoundingClientRect();
-        const stickyRoom = getComputedStyle(controls.card).position === 'sticky' && parent !== undefined
+        const parent = controls.dock.parentElement?.getBoundingClientRect();
+        const stickyRoom = getComputedStyle(controls.dock).position === 'sticky' && parent !== undefined
           ? Math.max(0, parent.bottom - card.bottom)
           : 0;
         dy = Math.max(dy, Math.min(over + 8, card.top - 8 + stickyRoom));
