@@ -402,9 +402,12 @@ export function mountApp(initialSource: string, initialHint: string | null = nul
         dy = Math.max(dy, Math.min(over + 8, card.top - 8 + stickyRoom));
       }
     }
-    if (dy === 0) return;
     // Recording mode scrolls inside the body (theme.css), everything else scrolls the window.
     const inBody = document.documentElement.classList.contains('record');
+    // v7 design 3: in recording mode land on a clean edge, the top of the result card, so the button
+    // row above it is out of view instead of half cut.
+    if (inBody) dy = Math.max(dy, card.top - 4);
+    if (dy === 0) return;
     (inBody ? document.body : window).scrollBy({ top: dy, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
   /** "See why": the ghost list heading takes focus (it has tabindex -1) and scrolls into view. */
