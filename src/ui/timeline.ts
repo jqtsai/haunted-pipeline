@@ -237,7 +237,9 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
               'aria-pressed': String(hi === view.selected),
               title: view.sentence(hz),
               onclick: () => actions.selectHazard(hi),
-            }, ghostSprite(hz.kind), h('span', {}, stageText(stage))));
+            }, // v7 design 2: the word is too long for a cell in some languages, so the drawing is shown alone
+            // and the word stays as text for assistive technology (and in the accessible name).
+            ghostSprite(hz.kind), h('span', { class: 'visually-hidden' }, stageText(stage))));
           } else if (stage !== undefined) {
             const uses = fwdAt.get(cycle);
             if (uses === undefined) td.textContent = stageText(stage);
