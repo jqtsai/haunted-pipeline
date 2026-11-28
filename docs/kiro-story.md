@@ -116,6 +116,11 @@ A first "after" run for `coach.ts` on the Codespace started before the new test 
 both runs) and gave 68.23% against 67.96%. The acceptance record keeps that pair as run-to-run noise and reports the
 80.66% run, which ran 290 tests at `c638d2b`.
 
+### v7 design round: 54 hook runs flooded the context
+In one round the save hooks ran 54 times, and each run printed its full progress output into the agent's context.
+The hooks now run `npx vitest run --changed --reporter=dot --silent 2>&1 | tail -n 15` and
+`npx playwright test --only-changed --workers=1 --reporter=line 2>&1 | tail -n 15`, so a save adds at most 15 lines
+(the dot or line reporter plus `tail`) and a failure still shows its last lines.
 ## Contradiction in the records, resolved
 - The v3 entry (`a0191ef`) said the Traditional Chinese wording "was written by the assistant". The v5 README table
   and acceptance entry (`63ca420`) said it "was written by the project author in v3". On 27 November the owner
