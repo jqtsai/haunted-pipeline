@@ -136,7 +136,7 @@ test('R3: a runtime error and the empty states say what to do next', async ({ pa
 });
 test('R4: ?record=1 loads the default example even with a share link, and one click on Run shows the timeline and ghosts on the first screen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('./?record=1#s=notAShareLinkButTreatedAsOne');
+  await page.goto('./?record=1&full=1#s=notAShareLinkButTreatedAsOne');
   await expect(page.locator('textarea').first()).toHaveValue(/Loop sum: adds 1 \+ 2/);
   for (const sel of ['.tagline', '#lang-select', '#examples-mount', '.advanced', '#share-mount', '.shortcuts']) await expect(page.locator(sel).first(), sel).toBeHidden();
   await expect(run(page)).toBeVisible();

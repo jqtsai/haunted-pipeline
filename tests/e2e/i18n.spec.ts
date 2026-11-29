@@ -86,7 +86,7 @@ for (const lang of LANGS) {
       await page.locator('#challenges-mount .challenge-list button').first().click();
       await expect(page.locator('#h-challenge-active')).toBeVisible();
       expect(await serious(page), 'challenge loaded').toEqual([]);
-      await page.goto(`./?record=1&lang=${lang.code}`);
+      await page.goto(`./?record=1&full=1&lang=${lang.code}`);
       await expect(page.locator('html')).toHaveAttribute('lang', lang.htmlLang);
       await runProgram(page);
       expect(await serious(page), 'recording mode').toEqual([]);

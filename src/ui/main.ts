@@ -217,10 +217,13 @@ function enterStart(): void {
       for (const el of fullOnly) el.hidden = false;
       byId('start-main').remove();
       skip.remove();
-      try {
-        storage?.setItem(VIEW_KEY, 'full');
-      } catch {
-        /* private mode: the choice just does not persist */
+      // A recording leaves nothing behind, so the next take starts on the start view again.
+      if (!recording) {
+        try {
+          storage?.setItem(VIEW_KEY, 'full');
+        } catch {
+          /* private mode: the choice just does not persist */
+        }
       }
       freshMounts();
       build(source, sT('carried'), null);

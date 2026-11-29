@@ -11,9 +11,9 @@ Conventions for every task:
   - [x] 1.2 Unit tests: numbers equal the simulator's, gate cases, sentences in every language without open placeholders, key parity, glossary terms.
   - [x] 1.3 Existing e2e specs keep testing the full simulator (stored choice in the Playwright config).
   - _Requirements: 1, 2, 3, 4.1_
-- [ ] 2. Recording mode uses the start view
-  - [ ] 2.1 `?record=1` shows the start view at 1280 x 720; `?record=1&full=1` keeps the v7 recording layout.
-  - [ ] 2.2 Update the recording e2e checks and README.
+- [x] 2. Recording mode uses the start view
+  - [x] 2.1 `?record=1` shows the start view at 1280 x 720; `?record=1&full=1` keeps the v7 recording layout.
+  - [x] 2.2 Update the recording e2e checks and README.
   - _Requirements: 5_
 - [ ] 3. Tour starts from the start view
   - [ ] 3.1 Start tour steps and copy in seven languages; finish action opens the full simulator and its tour.

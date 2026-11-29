@@ -21,6 +21,14 @@ describe('showStartView', () => {
     fc.assert(fc.property(fc.string(), fc.string(), (search, hash) => typeof showStartView({ ...base, search, hash }) === 'boolean'));
   });
 });
+describe('recording', () => {
+  it('?record=1 shows the start view whatever is stored or in the hash', () => {
+    expect(showStartView({ ...base, recording: true, stored: 'full', hasShare: true })).toBe(true);
+  });
+  it('?record=1&full=1 records the full simulator', () => {
+    expect(showStartView({ ...base, recording: true, search: '?record=1&full=1' })).toBe(false);
+  });
+});
 describe('links', () => {
   it('the back link drops full=1 and the share hash, keeps other parameters', () => {
     const href = startHref('https://x.test/haunted-pipeline/?lang=ja&full=1#s=abc');

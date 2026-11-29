@@ -51,7 +51,7 @@ test('the timeline and cache draw the shared ghost in event-specific poses', asy
 
 test('1280 x 720 keeps three large teaching ghosts visible in normal and recording modes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  for (const url of ['./', './?record=1']) {
+  for (const url of ['./', './?record=1&full=1']) {
     await page.goto(url);
     await run(page).click();
     await expect(page.locator('table.timeline')).toBeVisible();
@@ -114,7 +114,7 @@ test('375 px keeps page reflow, touch targets and a locally scrolling timeline',
 
 test('recording mode keeps the Field Notes hero and stays accessible', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('./?record=1');
+  await page.goto('./?record=1&full=1');
   await run(page).click();
   await expect(page.locator('#result-card')).toContainText('19 ghosts: 10 branch stalls, 9 flushes.');
   const editorFrame = await page.locator('#editor-input').evaluate((editor) => {
@@ -196,7 +196,7 @@ test('every ghost label fits its timeline cell in all seven languages', async ({
 });
 test('recording mode lands the scroll after Run on the result card, with no button row half cut', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('./?record=1');
+  await page.goto('./?record=1&full=1');
   await run(page).click();
   await expect(page.locator('table.timeline')).toBeVisible();
   const cut = await page.evaluate(() => {

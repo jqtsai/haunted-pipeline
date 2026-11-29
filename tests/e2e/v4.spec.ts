@@ -184,7 +184,7 @@ test('branch prediction: 2-bit counters turn flushes into fewer mispredict ghost
 });
 
 test('recording mode: ?record=1 fixes 1280 x 720, 20 px text, hides non-essential UI, and stays accessible', async ({ page }) => {
-  await page.goto('./?record=1');
+  await page.goto('./?record=1&full=1'); // v8: ?record=1 alone records the start view
   await expect(page.locator('html')).toHaveClass(/record/);
   const size = await page.evaluate(() => ({ w: document.documentElement.getBoundingClientRect().width, h: document.documentElement.getBoundingClientRect().height, font: getComputedStyle(document.body).fontSize }));
   expect(size).toEqual({ w: 1280, h: 720, font: '20px' });

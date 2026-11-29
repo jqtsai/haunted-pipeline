@@ -1767,3 +1767,13 @@ html.start-mode .skip-link:not(#skip-start) { display: none; }
   font-weight: 700;
 }
 html.record .back-to-start { display: none; }
+
+/* v8: recording mode on the start view (?record=1). The first frame shows the whole story up to Run at
+   1280 x 720; after Run the result card scrolls to the top with the ghosts, the timeline and both buttons. */
+html.record.start-mode .start { padding-top: 0.25rem; padding-bottom: 0.5rem; }
+html.record.start-mode .start-hero h2 { font-size: 2.3rem; margin: 0.25rem 0 0.35rem; }
+html.record.start-mode .start-lead { margin-bottom: 0.6rem; }
+html.record.start-mode .start-card { padding: 0.5rem 1rem 0.75rem; margin-bottom: 0.6rem; }
+html.record.start-mode .start-steps li { padding: 0.3rem 0.25rem; font-size: 1rem; }
+html.record.start-mode .start-code { font-size: 1rem; margin-bottom: 0.6rem; }
+html.record.start-mode .start-code li { padding: 0 0.4rem; }
