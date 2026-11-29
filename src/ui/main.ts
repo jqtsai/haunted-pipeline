@@ -19,10 +19,11 @@ import type { PredictorConfig } from '../core/pipeline';
 import { createFileControls } from './fileButtons';
 import { START_SOURCE } from '../examples';
 import { showStartView, startHref, VIEW_KEY, wantsStart, withoutStartFlag } from './start/gate';
-import { sT } from './start/copy';
+import { sT, type StartKey } from './start/copy';
 import { mountStartView, type StartView } from './start/view';
 import { createAnnouncer } from './announcer';
 import { createTour, type Tour, type TourHost } from './tour/tour';
+import { START_TOUR_STEPS } from './tour/steps';
 import { onLangChange, setLang, storedLang, t } from './i18n';
 import { detectLang } from './i18n/detect';
 import { applyStatic, createLanguageSwitch } from './i18n/apply';
@@ -207,36 +208,85 @@ function enterStart(): void {
   labelSkip();
   const announcer = createAnnouncer(byId('live-status'), byId('live-alert'));
   createLanguageSwitch(byId('lang-mount'), storage);
+  let startTour: Tour | null = null;
+  function openFull(source: string, then: 'focus-editor' | 'tour'): void {
+    if (then === 'focus-editor') startTour?.close(); // puts the start view back first, as the full tour does
+    startTour = null;
+    startView?.destroy();
+    startView = null;
+    document.documentElement.classList.remove('start-mode');
+    for (const el of fullOnly) el.hidden = false;
+    byId('start-main').remove();
+    skip.remove();
+    // A recording leaves nothing behind, so the next take starts on the start view again.
+    if (!recording) {
+      try {
+        storage?.setItem(VIEW_KEY, 'full');
+      } catch {
+        /* private mode: the choice just does not persist */
+      }
+    }
+    freshMounts();
+    build(source, sT('carried'), null);
+    if (then === 'tour') {
+      // v8 requirement 6.2: the tour goes on in the full simulator. Focus is on its button, so it moves into the card.
+      byId('tour-button').focus();
+      tour?.open();
+    } else {
+      byId('editor-input').focus();
+    }
+  }
   startView = mountStartView(byId('start-mount'), {
     source: START_SOURCE,
     announce: (m) => announcer.status(m),
-    openFull: (source) => {
-      startView?.destroy();
-      startView = null;
-      document.documentElement.classList.remove('start-mode');
-      for (const el of fullOnly) el.hidden = false;
-      byId('start-main').remove();
-      skip.remove();
-      // A recording leaves nothing behind, so the next take starts on the start view again.
-      if (!recording) {
-        try {
-          storage?.setItem(VIEW_KEY, 'full');
-        } catch {
-          /* private mode: the choice just does not persist */
-        }
-      }
-      freshMounts();
-      build(source, sT('carried'), null);
-      byId('editor-input').focus();
-    },
+    openFull: (source) => openFull(source, 'focus-editor'),
   });
+  /** v8 requirement 6: the tour starts here. Same button id and dialog as the full simulator's tour. */
+  function mountStartTour(): void {
+    const mount = byId('tour-mount');
+    const button = h('button', { type: 'button', id: 'tour-button', class: 'tour-button', 'aria-controls': 'tour-card', 'aria-expanded': 'false' }, t('tour.button'));
+    mount.replaceChildren(button);
+    let saved: ReturnType<StartView['snapshot']> | null = null;
+    const host: TourHost = {
+      begin: () => {
+        saved = startView?.snapshot() ?? null;
+      },
+      restore: () => {
+        if (saved !== null) startView?.restore(saved);
+        saved = null;
+      },
+      announce: (m) => announcer.status(m),
+      async setup(kind) {
+        switch (kind) {
+          case 'start-run':
+            startView?.run(false);
+            break;
+          case 'start-forwarding-on':
+            startView?.setForwardingOff(false);
+            break;
+          case 'start-forwarding-off':
+            startView?.setForwardingOff(true);
+            break;
+          default:
+            break;
+        }
+      },
+    };
+    startTour = createTour(button, host, START_TOUR_STEPS, {
+      text: (key) => sT(key as StartKey),
+      finish: { label: () => sT('tour.continue'), run: () => openFull(START_SOURCE, 'tour') },
+    });
+  }
+  mountStartTour();
   onLangChange(() => {
     if (startView === null) return;
+    startTour?.close();
     applyStatic();
     labelSkip();
     const mount = byId('lang-mount');
     mount.replaceWith(mount.cloneNode(false));
     createLanguageSwitch(byId('lang-mount'), storage);
+    mountStartTour();
     startView.refresh();
     byId('lang-select').focus();
   });

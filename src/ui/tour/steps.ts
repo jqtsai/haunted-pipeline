@@ -2,7 +2,9 @@
 // Each step highlights one panel (CSS selector) and shows one short caption.
 export type TourSetup = 'default-example' | 'run-forwarding-off' | 'show-ghost' | 'forwarding-on' | 'load-use-example' | 'challenge' | 'none'
   // v4 R9.1
-  | 'time-travel' | 'predictor' | 'fp-example' | 'cache-level';
+  | 'time-travel' | 'predictor' | 'fp-example' | 'cache-level'
+  // v8: steps on the start view
+  | 'start-run' | 'start-forwarding-on' | 'start-forwarding-off';
 export interface TourStep {
   id: string;
   /** CSS selector of the panel to highlight. */
@@ -36,6 +38,23 @@ export const TOUR_STEPS: readonly TourStep[] = [
     caption: 'Each level is a program with too many ghosts. Edit the code until it hits the cycle target, then press Check.' },
   { id: 'share', target: '#share-mount', title: 'Share your program', setup: 'none',
     caption: 'Share link puts your program in the page address. Anyone who opens it sees the same code. Nothing is uploaded.' },
+];
+/**
+ * v8: the tour starts on the start view (.kiro/specs/haunted-pipeline-v8-start, requirement 6). Its last step
+ * hands over to the full simulator, whose tour (TOUR_STEPS) continues from its first step. The UI text lives in
+ * src/ui/start/copy.ts under `tour.<id>.title` and `tour.<id>.caption`; the English here is the same.
+ */
+export const START_TOUR_STEPS: readonly TourStep[] = [
+  { id: 'start-line', target: '#start-steps-card', title: 'Five steps, like an assembly line', setup: 'none',
+    caption: 'Every instruction goes through IF, ID, EX, MEM and WB. A new one starts each cycle, so up to five are inside the CPU at once.' },
+  { id: 'start-run', target: '#start-example', title: 'Press Run', setup: 'start-run',
+    caption: 'Run executes these 8 lines for real. The lines that made the CPU wait most get a ghost tag.' },
+  { id: 'start-ghosts', target: '#start-result', title: 'Read the ghosts', setup: 'start-forwarding-on',
+    caption: 'Each sentence names the line that waits and what it waits for. The timeline shows those cycles as stall and flush.' },
+  { id: 'start-try', target: '.start-try', title: 'Turn forwarding off', setup: 'start-forwarding-off',
+    caption: 'Without the forwarding shortcut, results must be written back first, so more ghosts appear and the cycles go up.' },
+  { id: 'start-open', target: '#start-open', title: 'Open the full simulator', setup: 'start-forwarding-on',
+    caption: 'There you paste your own program and get registers, memory, time travel, a predictor, a cache and challenges.' },
 ];
 export const nextIndex = (i: number, n: number): number => Math.min(Math.max(0, i) + 1, Math.max(0, n - 1));
 export const prevIndex = (i: number): number => Math.max(0, i - 1);

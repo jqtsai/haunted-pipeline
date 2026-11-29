@@ -1652,7 +1652,6 @@ html.record .editor { height: 10rem; }
 html.start-mode .start { display: block; }
 html.start-mode .layout,
 html.start-mode #examples-mount,
-html.start-mode #tour-mount,
 html.start-mode .tagline,
 html.start-mode .skip-link:not(#skip-start) { display: none; }
 .start {

@@ -19,3 +19,22 @@ describe('tour steps', () => {
     }));
   });
 });
+describe('start tour steps (v8 requirement 6)', () => {
+  it('has the five start-view steps with short captions and unique ids', async () => {
+    const { START_TOUR_STEPS } = await import('../../../src/ui/tour/steps');
+    expect(START_TOUR_STEPS.map((s) => s.id)).toEqual(['start-line', 'start-run', 'start-ghosts', 'start-try', 'start-open']);
+    for (const s of START_TOUR_STEPS) expect(s.caption.length).toBeLessThanOrEqual(MAX_CAPTION);
+    expect(new Set([...START_TOUR_STEPS, ...TOUR_STEPS].map((s) => s.id)).size).toBe(START_TOUR_STEPS.length + TOUR_STEPS.length);
+  });
+  it('the English start copy is the step text, and every language has short captions', async () => {
+    const { START_TOUR_STEPS } = await import('../../../src/ui/tour/steps');
+    const { START_COPY } = await import('../../../src/ui/start/copy');
+    for (const s of START_TOUR_STEPS) {
+      expect(START_COPY['en']![`tour.${s.id}.title` as never]).toBe(s.title);
+      expect(START_COPY['en']![`tour.${s.id}.caption` as never]).toBe(s.caption);
+      for (const [lang, c] of Object.entries(START_COPY)) {
+        expect((c[`tour.${s.id}.caption` as never] as string).length, `${lang} ${s.id}`).toBeLessThanOrEqual(MAX_CAPTION);
+      }
+    }
+  });
+});

@@ -15,9 +15,9 @@ Conventions for every task:
   - [x] 2.1 `?record=1` shows the start view at 1280 x 720; `?record=1&full=1` keeps the v7 recording layout.
   - [x] 2.2 Update the recording e2e checks and README.
   - _Requirements: 5_
-- [ ] 3. Tour starts from the start view
-  - [ ] 3.1 Start tour steps and copy in seven languages; finish action opens the full simulator and its tour.
-  - [ ] 3.2 Unit tests for the steps.
+- [x] 3. Tour starts from the start view
+  - [x] 3.1 Start tour steps and copy in seven languages; finish action opens the full simulator and its tour.
+  - [x] 3.2 Unit tests for the steps.
   - _Requirements: 6_
 - [ ] 4. Verification
   - [ ] 4.1 e2e: start view flows, numbers from the simulator, axe in seven languages (before Run, after Run, forwarding off, tour open), 375 px.

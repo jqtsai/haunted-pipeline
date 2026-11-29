@@ -16,10 +16,21 @@ export interface StartHost {
   openFull(source: string): void;
   announce(message: string): void;
 }
+export interface StartState {
+  ran: boolean;
+  forwardingOff: boolean;
+}
 export interface StartView {
   /** Draws the page again (a language change). Keeps what has been run. */
   refresh(): void;
   destroy(): void;
+  /** Runs the program. `focusResult` moves focus to the result, as the Run button does; the tour keeps its own focus. */
+  run(focusResult: boolean): void;
+  /** Shows the run with forwarding off or on, running first if needed (the tour's setups). */
+  setForwardingOff(off: boolean): void;
+  /** What the tour puts back when it closes. */
+  snapshot(): StartState;
+  restore(state: StartState): void;
 }
 /** One plain sentence for a ghost group. Same line twice means the line waits for an earlier step of itself. */
 export function groupSentence(g: GhostGroup): string {
@@ -95,6 +106,11 @@ export function mountStartView(mount: HTMLElement, host: StartHost): StartView {
     forwardingOff = false;
     if (r.ok) { analysis = r.value; failure = null; } else { analysis = null; failure = r.message; }
   };
+  function runAndShow(focusResult: boolean): void {
+    run();
+    render(focusResult ? 'result' : null);
+    if (analysis !== null) host.announce(resultSentence(analysis, analysis.on));
+  }
   function codeList(marks: Map<number, number[]>): HTMLElement {
     return h('ol', { class: 'start-code', 'aria-labelledby': 'start-code-h' },
       ...lines.map((text, i) => {
@@ -114,14 +130,14 @@ export function mountStartView(mount: HTMLElement, host: StartHost): StartView {
     mount.append(
       h('section', { class: 'start-hero', 'aria-labelledby': 'start-title' },
         h('h2', { id: 'start-title' }, sT('title')), h('p', { class: 'start-lead' }, sT('lead'))),
-      h('section', { class: 'start-card', 'aria-labelledby': 'start-steps-h' },
+      h('section', { class: 'start-card', 'aria-labelledby': 'start-steps-h', id: 'start-steps-card' },
         h('h2', { id: 'start-steps-h' }, sT('stepsHeading')),
         h('ol', { class: 'start-steps' }, ...STAGES.map((s) =>
           h('li', {}, h('strong', { class: 'mono' }, s), h('span', {}, sT(`stage.${s}`)))))),
       h('section', { class: 'start-card', 'aria-labelledby': 'start-code-h', id: 'start-example' },
         h('h2', { id: 'start-code-h' }, sT('codeHeading')),
         codeList(marks),
-        h('button', { type: 'button', id: 'start-run', class: 'primary start-run', onclick: () => { run(); render('result'); if (analysis !== null) host.announce(resultSentence(analysis, analysis.on)); } }, sT('run'))));
+        h('button', { type: 'button', id: 'start-run', class: 'primary start-run', onclick: () => runAndShow(true) }, sT('run'))));
     if (ran) {
       const section = h('section', { class: 'start-card start-result', id: 'start-result', 'aria-labelledby': 'start-result-h', tabindex: '-1' },
         h('h2', { id: 'start-result-h' }, sT('resultHeading')));
@@ -168,5 +184,21 @@ export function mountStartView(mount: HTMLElement, host: StartHost): StartView {
     region.scrollLeft = Math.max(0, left - width - label.getBoundingClientRect().width);
   }
   render(null);
-  return { refresh: () => render(null), destroy: () => clear(mount) };
+  return {
+    refresh: () => render(null),
+    destroy: () => clear(mount),
+    run: runAndShow,
+    setForwardingOff(off) {
+      if (!ran) run();
+      forwardingOff = off && analysis !== null;
+      render(null);
+    },
+    snapshot: () => ({ ran, forwardingOff }),
+    restore(state) {
+      if (state.ran && analysis === null) run();
+      ran = state.ran;
+      forwardingOff = state.forwardingOff;
+      render(null);
+    },
+  };
 }
