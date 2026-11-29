@@ -3,6 +3,7 @@ import loopSum from './loop-sum.s?raw';
 import arrayCopy from './array-copy.s?raw';
 import loadUse from './load-use.s?raw';
 import fpAverage from './fp-average.s?raw';
+import startLoop from './start-loop.s?raw';
 
 export interface Example {
   id: string;
@@ -24,3 +25,6 @@ export const DEFAULT_EXAMPLE_ID = 'loop-sum';
 export function findExample(id: string): Example | undefined {
   return EXAMPLES.find((e) => e.id === id);
 }
+
+/** v8: the loop sum as 8 lines of real code, shown on the start page (no header comment, no directives). */
+export const START_SOURCE: string = startLoop;

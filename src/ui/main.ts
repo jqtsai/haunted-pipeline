@@ -17,6 +17,11 @@ import { firstRecordingCodeLine, parseRecordMode } from './record';
 import type { CacheConfig } from '../core/cache';
 import type { PredictorConfig } from '../core/pipeline';
 import { createFileControls } from './fileButtons';
+import { START_SOURCE } from '../examples';
+import { showStartView, startHref, VIEW_KEY, wantsStart, withoutStartFlag } from './start/gate';
+import { sT } from './start/copy';
+import { mountStartView, type StartView } from './start/view';
+import { createAnnouncer } from './announcer';
 import { createTour, type Tour, type TourHost } from './tour/tour';
 import { onLangChange, setLang, storedLang, t } from './i18n';
 import { detectLang } from './i18n/detect';
@@ -161,15 +166,89 @@ function build(source: string, hint: string | null, carry: { challengeActive: bo
     },
   };
   tour = createTour(tourButton, tourHost);
+  // v8: the way back to the start view. A plain link, so it also works in a new tab.
+  byId('tour-mount').append(h('a', { id: 'back-to-start', class: 'back-to-start', href: startHref(window.location.href) }, sT('backToStart')));
   createLanguageSwitch(byId('lang-mount'), storage);
 }
-const start = await initialProgram();
-build(start.source, start.hint, null);
+// v8: a first visit (no share link, no ?full=1, no stored choice) starts on the short start view.
+let startView: StartView | null = null;
+function storedView(): string | null {
+  try {
+    return storage?.getItem(VIEW_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+function enterStart(): void {
+  if (wantsStart(window.location.search)) {
+    try {
+      storage?.setItem(VIEW_KEY, 'start'); // anything but 'full' shows the start view again
+    } catch {
+      /* storage blocked: nothing was stored either */
+    }
+    try {
+      window.history.replaceState(window.history.state, '', withoutStartFlag(window.location.href));
+    } catch {
+      /* no history API: the flag just stays in the address */
+    }
+  }
+  document.documentElement.classList.add('start-mode');
+  // Built here, not in index.html: the full simulator's page keeps exactly one main and its own skip links.
+  const skip = h('a', { class: 'skip-link', id: 'skip-start', href: '#start-example' });
+  document.body.prepend(skip);
+  byId('main').before(h('main', { id: 'start-main', class: 'start', 'aria-labelledby': 'start-title' }, h('div', { id: 'start-mount' })));
+  // Hidden with the attribute too, not only CSS: one main landmark and only the start skip link while it shows.
+  const fullOnly = [byId('main'), ...document.querySelectorAll<HTMLElement>('.skip-link:not(#skip-start)')];
+  for (const el of fullOnly) el.hidden = true;
+  applyStatic();
+  const labelSkip = (): void => {
+    skip.textContent = sT('skip');
+  };
+  labelSkip();
+  const announcer = createAnnouncer(byId('live-status'), byId('live-alert'));
+  createLanguageSwitch(byId('lang-mount'), storage);
+  startView = mountStartView(byId('start-mount'), {
+    source: START_SOURCE,
+    announce: (m) => announcer.status(m),
+    openFull: (source) => {
+      startView?.destroy();
+      startView = null;
+      document.documentElement.classList.remove('start-mode');
+      for (const el of fullOnly) el.hidden = false;
+      byId('start-main').remove();
+      skip.remove();
+      try {
+        storage?.setItem(VIEW_KEY, 'full');
+      } catch {
+        /* private mode: the choice just does not persist */
+      }
+      freshMounts();
+      build(source, sT('carried'), null);
+      byId('editor-input').focus();
+    },
+  });
+  onLangChange(() => {
+    if (startView === null) return;
+    applyStatic();
+    labelSkip();
+    const mount = byId('lang-mount');
+    mount.replaceWith(mount.cloneNode(false));
+    createLanguageSwitch(byId('lang-mount'), storage);
+    startView.refresh();
+    byId('lang-select').focus();
+  });
+}
+if (showStartView({ search: window.location.search, hash: window.location.hash, stored: storedView(), recording, hasShare: payloadFromHash(window.location.hash) !== null })) {
+  enterStart();
+} else {
+  const start = await initialProgram();
+  build(start.source, start.hint, null);
+}
 // v3 R8: a language change rebuilds the panels in the new language. The program text and the
 // forwarding and branch settings stay; a finished run is dropped, so the student presses Run again.
 onLangChange(() => {
   const old = app;
-  if (old === null) return;
+  if (old === null || startView !== null) return;
   tour?.close(); // puts the student's own program back before it is read
   const s = old.store.get();
   old.destroy();

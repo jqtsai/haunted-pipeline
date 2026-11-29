@@ -14,6 +14,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/haunted-pipeline/`,
     reducedMotion: 'reduce', // deterministic screenshots and no animation races
+    // v8: a first visit shows the start view. The specs written for the full simulator start with the stored
+    // choice "full", as after "Open the full simulator"; tests/e2e/v8.spec.ts clears it.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'haunted-pipeline.view', value: 'full' }] }] },
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } }],

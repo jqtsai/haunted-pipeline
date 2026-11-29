@@ -1644,3 +1644,126 @@ html.record .panel-editor { padding-right: 1rem; }
 html.record .panel-controls { padding-left: 1rem; }
 html.record .panel-timeline { padding-top: 0.6rem; }
 html.record .editor { height: 10rem; }
+
+/* ---------- Start view (v8) ----------
+   A short page in front of the full simulator. html.start-mode hides the full layout and its header tools;
+   nothing else in the simulator's styles changes. Colours come from the same tokens. */
+.start { display: none; }
+html.start-mode .start { display: block; }
+html.start-mode .layout,
+html.start-mode #examples-mount,
+html.start-mode #tour-mount,
+html.start-mode .tagline,
+html.start-mode .skip-link:not(#skip-start) { display: none; }
+.start {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 1.5rem;
+}
+.start-hero h2 {
+  margin: 0.5rem 0 0.5rem;
+  font-size: clamp(1.6rem, 4.2vw, 2.6rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.start-lead {
+  margin: 0 0 1rem;
+  max-width: 44rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.start-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem 1rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+.start-card h2 { margin: 0 0 0.6rem; font-size: 1.15rem; }
+.start-card h3 { margin: 1rem 0 0.4rem; font-size: 1rem; }
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.25rem;
+  text-align: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: break-word;
+}
+.start-steps li + li { position: relative; }
+.start-steps strong { font-size: 1.05rem; }
+.start-code {
+  margin: 0 0 0.9rem;
+  padding: 0.5rem 0.5rem 0.5rem 3rem;
+  overflow-x: auto;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+}
+.start-code li { padding: 0.1rem 0.4rem; }
+.start-code code { white-space: pre; }
+.start-code li::marker { color: var(--muted); }
+.start-code li.is-ghost { background: var(--highlight); box-shadow: inset 3px 0 0 var(--accent); }
+.start-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  white-space: nowrap;
+}
+.start-run, .start-open {
+  min-height: 3.25rem;
+  padding: 0.6rem 2.5rem;
+  font-size: 1.3rem;
+}
+.start-open { margin-top: 1rem; }
+.start-result:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+.start-sentence { font-size: 1.15rem; font-weight: 700; margin: 0 0 0.5rem; }
+.start-groups { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.start-scroll { overflow-x: auto; max-width: 100%; }
+.start-timeline caption { text-align: left; padding: 0 0 0.4rem; color: var(--muted); caption-side: top; }
+.start-timeline td { vertical-align: middle; }
+.start-timeline td .ghost-sprite { display: block; width: 1.1rem; height: 1.2rem; margin: 0 auto -0.1rem; }
+.start-try { margin-top: 1rem; }
+.start-try p { margin: 0.5rem 0 0; max-width: 44rem; }
+@media (max-width: 40rem) {
+  .start { padding: 0.25rem 0.75rem 1rem; }
+  .start-steps { gap: 0.25rem; font-size: 0.9rem; }
+  .start-timeline caption { position: sticky; left: 0; box-sizing: border-box; width: calc(100vw - 4.5rem); }
+  .start-run, .start-open { width: 100%; }
+  /* All 8 lines fit at 375 px: smaller code, a narrower number gutter, ghost tags wrap under the line. */
+  .start-code { padding-left: 2.1rem; font-size: 0.8rem; }
+  .start-code li { padding: 0.1rem 0.25rem; }
+  .start-timeline { --tl-cycle: 2.9rem; }
+  .start-timeline { --tl-instr: 10rem; }
+}
+
+/* v8: link from the full simulator back to the start view. Hidden in the fixed recording layout. */
+.back-to-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin-left: 0.75rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+html.record .back-to-start { display: none; }
