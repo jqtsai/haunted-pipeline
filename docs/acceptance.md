@@ -291,6 +291,19 @@ One entry per checkpoint. The MVP numbers were reconstructed by checking out eac
 - **Screenshots:** `docs/screenshots/haunted-pipeline-v7-after-run-1280x720.png`, `docs/screenshots/haunted-pipeline-v7-mobile-375x812.png`, and `docs/screenshots/haunted-pipeline-v7-recording-1280x720.png`.
 - **Known gap:** all six non-English v7 microcopy sets are machine-translated and have not been reviewed by native speakers. No screen-reader session was run; axe, keyboard e2e and the structural accessibility audit passed.
 
+## v8 (spec `haunted-pipeline-v8-start`)
+### Start view checkpoint
+- **Why:** a first-time user said "I open it and I don't know what this is doing." A first visit now opens a short start view; the v7 simulator is unchanged behind **Open the full simulator**, `?full=1`, a share link or the stored choice.
+- **Numbers (from the core, not literals):** the 8-line loop sum runs 10 passes in **68 cycles with 19 ghosts**; with forwarding off **101 cycles and 31 ghosts**. The unit tests and the e2e spec compute these with `analyze()` on `src/examples/start-loop.s` and compare them with `simulatePipeline`. The v7 example (with its print lines) gives 71 and 106; the start program leaves out the print so it fits in 8 lines.
+- **Counts:** 82 unit-test files, **987 unit tests** (55 new in `tests/ui/start/` and the tour steps). `tests/e2e/v8.spec.ts` has **25 e2e tests**.
+- **Build:** production build passed; JavaScript 492.09 kB (160.73 kB gzip), CSS 28.08 kB (6.55 kB gzip).
+- **e2e run locally (not the full suite):** `v8.spec.ts` 25 of 25; `keyboard`, `structure`, `v7` and `language` specs 26 of 26; the edited recording tests in `v4`, `v6` and `v7` 5 of 5; the `i18n` axe test for 日本語 1 of 1. The existing specs keep testing the full simulator through a stored choice in `playwright.config.ts`. **Not run yet:** the rest of `axe`, `files`, `i18n`, `offline`, `v4` and `v6` (the full suite is meant to run on GitHub, and this branch is not pushed).
+- **axe (serious or critical), start view:** **0** in English, 繁體中文, 简体中文, 日本語, 한국어, Español and Tiếng Việt, each before Run, after Run, with forwarding off, with the tour open, and at 375 px after Run; also in recording mode. No axe rule was disabled.
+- **375 px:** in all seven languages no page-level horizontal scroll before and after Run, all 8 code lines fit, the timeline scrolls inside its own region to the first ghost, and every start-view button is at least 24 px.
+- **Recording:** `?record=1` opens the start view whatever is stored or in the hash. Before Run, Run ends at 608 px; after Run the result, both ghost sentences, the first-pass timeline and both buttons fit the 720 px frame. `?record=1&full=1` keeps the v7 recording layout.
+- **Tour:** 5 stops on the start view, then **Continue the tour in the full simulator** opens the 11-stop tour. Esc and Close put the start view back and return focus to **Take the tour**.
+- **Screenshots:** `docs/screenshots/haunted-pipeline-v8-start-1280x720.png`, `-after-run-1280x720.png`, `-forwarding-off-1280x720.png`, `-mobile-375x812.png`, `-recording-1280x720.png`, `-recording-after-run-1280x720.png`, `-tour-1280x720.png` (all `haunted-pipeline-v8-*`).
+- **Known gaps:** the six non-English start-view texts are machine-translated and not reviewed by native speakers. No screen-reader session was run. At 1280 x 720 the tour card covers the bottom of the page, as in v7.
 ## Kiro Power (`power/`)
 ### Installed and used from a Kiro chat (2026-11-27)
 - **Install (owner):** Kiro IDE, Powers panel, Add Custom Power, Import power from a folder, `power/`. The panel shows "haunted-pipeline by jqtsai". Kiro copied the folder to `~/.kiro/powers/installed/power/` (byte-identical to `power/` at commit `aa8e0bf`, checked with `diff -r`), created an empty `~/.kiro/powers/data/power/` (the plugin data directory), and wrote no `~/.kiro/settings/mcp.json`.

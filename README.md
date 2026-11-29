@@ -10,7 +10,7 @@ Built for Kiroween 2026 (Resurrection category).
 MARS 4.5 is from 2014 and is no longer maintained, and SPIM/QtSpim needs a desktop install. Haunted Pipeline runs in any browser with nothing to install, works offline once loaded, and makes the 5-stage pipeline visible: every stall is a ghost with a one-sentence explanation.
 ## Using it
 
-1. The loop sum example is loaded on first visit. Pick another from **Example program** and press **Load example**, or paste your own program into the editor.
+1. A first visit opens the start view; press **Open the full simulator** (or use `?full=1`) for the full simulator. There, the loop sum example is loaded. Pick another from **Example program** and press **Load example**, or paste your own program into the editor.
 2. Press **Run** to assemble and run, or **Step** to go one instruction at a time. **Reset** starts over.
 3. Read the ghosts on the **Pipeline timeline** and in the **Ghosts** list. Activating a ghost highlights both source lines in the editor.
 4. Flip **Forwarding** to compare. The **Cycles** panel shows both settings side by side.
@@ -37,6 +37,12 @@ Tab is never captured by the editor, so keyboard focus can always leave it. In t
 - **One visual hierarchy.** Warm paper, dark ink and one brick-red accent replace the purple card grid. Run is the only filled action; code and machine state alone use monospace.
 - **Less reading before learning.** Visible first-screen prose after Run fell from 129 to 59 words. Longer pipeline details sit behind keyboard-operable `?` disclosures or in the tour.
 - **Same simulator.** The v6 order, closed sections, recording mode, keyboard paths, 375 px layout and all seven languages remain. See the [mobile](docs/screenshots/haunted-pipeline-v7-mobile-375x812.png) and [recording-mode](docs/screenshots/haunted-pipeline-v7-recording-1280x720.png) captures.
+
+## New in v8: start view
+- **A short start page.** A first visit opens one sentence ("See why your MIPS code makes the CPU wait."), the 5 steps (IF fetch, ID decode, EX compute, MEM memory, WB write back), the loop sum as 8 lines and one **Run** button. After Run it says how many passes, cycles and ghosts there were, explains the two biggest ghosts with their lines tagged, shows the first loop pass as a small timeline, and offers **Try this: turn forwarding off**. Every number comes from the simulator.
+- **Open the full simulator** carries the program into the full simulator and remembers the choice. **Back to the start page** in the header returns. `?full=1` or a share link skips the start page.
+
+![Start view after Run at 1280 x 720](docs/screenshots/haunted-pipeline-v8-after-run-1280x720.png)
 
 ## New in v6: first look
 - **Ghosts first.** After Run, the page shows a result strip right under the controls ("19 ghosts: 10 branch stalls, 9 flushes.") with a **See why** button, then the pipeline timeline and the ghost list. Registers, console and the rest come after. At 1280 x 720 the timeline and the first ghost are on screen after Run (the page scrolls a little by itself when needed).
