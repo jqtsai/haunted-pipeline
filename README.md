@@ -253,8 +253,12 @@ tests/                unit and property-based tests, mirroring src/
 - **Custom agent.** [`.kiro/agents/pipeline-reviewer.md`](.kiro/agents/pipeline-reviewer.md) is a read-only reviewer that checks hazard explanations, timing, predictor and cache rules against `mips-subset.md`. It reviewed all of v4 and found a real cache bug (write-through misses called compulsory), now fixed and guarded by a property test. Its findings are in [`docs/acceptance.md`](docs/acceptance.md).
 - **MCP.** The project ships its own MCP server (above), so a Kiro agent can assemble and run MIPS with the same engine.
 - **Acceptance record:** [`docs/acceptance.md`](docs/acceptance.md) has one entry per checkpoint, with test counts, axe results and gaps.
-## Pre-existing code
-Everything here was written for Kiroween 2026 during the submission period; the first commit is from 24 November 2026. No code from earlier projects is included. The only outside code is the open-source npm packages in `package.json`. The committed MCP bundle (`mcp/server.mjs`, copied to `power/mcp/server.mjs`) contains eight of them: `@modelcontextprotocol/sdk`, `ajv`, `ajv-formats`, `fast-deep-equal`, `json-schema-traverse` and `zod` (MIT), `zod-to-json-schema` (ISC) and `fast-uri` (BSD-3-Clause). The MARS 4.5 jar used by `npm run mars-diff` is downloaded separately and is not in this repository.
+## Pre-existing code and outside help
+Everything here was written for Kiroween 2026 during the submission period. The first commit is from 24 November 2026, and no code from earlier projects is included.
+
+The only outside code is the open-source npm packages listed in `package.json`. Eight of them are bundled into the MCP server (`mcp/server.mjs`, copied to `power/mcp/server.mjs`): `@modelcontextprotocol/sdk`, `ajv`, `ajv-formats`, `fast-deep-equal`, `json-schema-traverse` and `zod` (MIT), `zod-to-json-schema` (ISC) and `fast-uri` (BSD-3-Clause). Their license texts are in [`mcp/THIRD_PARTY_LICENSES.txt`](mcp/THIRD_PARTY_LICENSES.txt), and the Power carries an identical copy. The CLI bundle contains no npm package. The MARS 4.5 jar used by `npm run mars-diff` is downloaded separately and is not in this repository.
+
+All code, specs, hooks and tests in this repository were written in Kiro. Claude was used outside Kiro to help plan the prompts and double-check each round.
 
 ## License
 

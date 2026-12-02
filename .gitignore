@@ -6,8 +6,6 @@ coverage/
 # NOTE: never ignore /.kiro — Kiroween requires it in the repo.
 playwright-report/
 test-results/
-playwright-report/
-test-results/
 # MARS 4.5 jar for npm run mars-diff (downloaded, never committed)
 tools/mars/
 reports/

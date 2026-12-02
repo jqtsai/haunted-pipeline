@@ -372,3 +372,11 @@ Known gaps:
 - Recording mode shows the room text at 16 px, not the 20 px of the other recording layouts, so that the room fits.
 - The five non-English rooms texts are machine-translated and not reviewed by native speakers.
 - Room texts for "erases" and "overwrites" were removed: no order in these rooms needs them. Adding a room that does needs those texts and tests.
+## Steering rewrite and bundle license notices
+Date: 2026-12-02. No UI or simulator change (`src/` and the e2e tests are untouched).
+Ran:
+- `npm run build:tools`: the MCP bundle contains 8 npm packages (found from esbuild's metafile), written with their license texts to `mcp/THIRD_PARTY_LICENSES.txt` and copied byte for byte to `power/mcp/THIRD_PARTY_LICENSES.txt`. The CLI bundle contains none and gets no file. `mcp/server.mjs` changed by one banner comment line only.
+- `tests/tools/fresh.test.ts`: fails when a license file is edited or deleted (checked by hand, then restored); a new test checks that the packages named in the file are exactly the bundled ones.
+- `npx tsc --noEmit`, `npm test` (86 files), `npm run build`.
+- The steering files `product.md`, `tech.md`, `structure.md` and `mips-subset.md` were rewritten with no rule changed; every inline code span and number in them is the same set as before, and `tests/core/isa.test.ts` still matches the "Real instructions" list.
+Did not run: `npm run e2e`, `npm run mutate`, `npm run mars-diff`.

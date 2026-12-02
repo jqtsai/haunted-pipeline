@@ -14,4 +14,4 @@ inclusion: always
 /docs/                  screenshots and notes for the Devpost write-up
 ```
 
-The pipeline model consumes the functional simulator's dynamic instruction stream; it must not re-implement ALU semantics.
+The pipeline model takes the dynamic instruction stream produced by the functional simulator. It must not re-implement ALU semantics.

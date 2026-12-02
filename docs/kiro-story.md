@@ -123,6 +123,11 @@ The hooks now run `npx vitest run --changed --reporter=dot --silent 2>&1 | tail 
   confirmed the first is true: the Traditional Chinese text was written by Kiro and has not been reviewed by a native
   speaker. The README, `docs/i18n/zh-TW.md`, `docs/acceptance.md` and the glossary test now say so.
 ## v10 rooms: a check from outside found a wrong offer (2026-12-02)
-- An outside check of the start view found that `planFix` compared ticks only and never the answer: for room 3's program without its `li $t4, 9` line (7 lines, the test's `TRAP`) it offered "Move line 5 up", which saves a tick and changes `$t3` from 24 to 0.
+- An outside check of the start view found that `planFix` checked only that a swap saved ticks and ran the same number of instructions, not that the answer stayed the same. For `TRAP` in `tests/ui/start/planfix.test.ts` (room 3 without its `li $t4, 9` line, 7 lines) it offered "Move line 5 up": swapping lines 4 and 5 cuts the run from 12 to 11 ticks but leaves `$t3` at 0 instead of 24.
 - A failing test was written first (`tests/ui/start/planfix.test.ts`), then `planFix` was changed to offer a move only when registers, memory and console stay the same.
 - Commit: not committed yet.
+## Bundle license notices (2026-12-02)
+- An outside check found that `scripts/build-tools.mjs` bundled npm packages into `mcp/server.mjs` (and its copy `power/mcp/server.mjs`) with `legalComments: 'none'` and no license file, so the committed bundle carried MIT, ISC and BSD-3-Clause code without the notices those licenses require.
+- The build now reads esbuild's metafile, lists the npm packages each bundle contains and writes `THIRD_PARTY_LICENSES.txt` next to it (name, version, license id and the full license file of each package, sorted by name). The build stops with an error if a bundled package has no license file. The CLI bundle contains no npm package and gets no file. `power/mcp/THIRD_PARTY_LICENSES.txt` is a byte-identical copy, and the MCP bundle's banner has one new comment line pointing to the file.
+- `tests/tools/fresh.test.ts` now also fails when a license file is missing or stale, and checks that the packages named in `mcp/THIRD_PARTY_LICENSES.txt` are exactly the ones esbuild bundles.
+- The same round rewrote the steering files `product.md`, `tech.md`, `structure.md` and `mips-subset.md` without changing any rule, replaced `LICENSE` with the standard MIT text, removed two duplicated lines from `.gitignore`, and rewrote the README section "Pre-existing code and outside help".
