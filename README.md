@@ -8,9 +8,15 @@ Built for Kiroween 2026 (Resurrection category).
 
 ## Why this exists
 MARS 4.5 is from 2014 and is no longer maintained, and SPIM/QtSpim needs a desktop install. Haunted Pipeline runs in any browser with nothing to install, works offline once loaded, and makes the 5-stage pipeline visible: every stall is a ghost with a one-sentence explanation.
+## Rooms
+After the start view's one move, three small rooms teach that a program can be fast and wrong. Each room has one list of lines. The first and the last line stay put; you move the others.
+- **Three states.** *Haunted*: the answer is right but ticks are wasted (a ghost). *Possessed*: the answer changed, even if the ghost is gone (dark band, large ghost, the word, and the sentence that says which line needs what). *Clear*: the answer is right and no tick is wasted.
+- **How to play.** Select a line (one radio per movable line, "Select line 6"), then press **Move up** or **Move down**. The two buttons stay in one place above the list and the line stays selected while it moves. **Undo** and **Start over** are under the list. Three tiles above the list show ticks and ghosts against their goals and the answer register ("Answer $t3 = 24", or "should be 24, now 0" when possessed). Nothing above the list changes height between states.
+- **Numbers.** Room 1 has 120 orders of its movable lines, rooms 2 and 3 have 720 each. A test runs every one of them through the real assembler, simulator and pipeline model. For every possessed order it checks the sentence "Line 4 uses $t2, but $t2 is not ready until line 5." (the register is written by the late line and read by the early line), the wrong value, and the count of other reversed pairs. The goals (12 ticks, 0 ghosts in rooms 2 and 3) come from evaluating all orders, not from literals.
+- **Try it for recording:** `?record=1&room=2` or `&room=3`.
 ## Using it
 
-1. A first visit opens the start view; press **Open the full simulator** (or use `?full=1`) for the full simulator. There, the loop sum example is loaded. Pick another from **Example program** and press **Load example**, or paste your own program into the editor.
+1. A first visit opens the start view; press **Open the full simulator** (or use `?full=1`) for the full simulator. It opens with the start example; with `?full=1` the loop sum example is loaded. Pick another from **Example program** and press **Load example**, or paste your own program into the editor.
 2. Press **Run** to assemble and run, or **Step** to go one instruction at a time. **Reset** starts over.
 3. Read the ghosts on the **Pipeline timeline** and in the **Ghosts** list. Activating a ghost highlights both source lines in the editor.
 4. Flip **Forwarding** to compare. The **Cycles** panel shows both settings side by side.
@@ -38,11 +44,11 @@ Tab is never captured by the editor, so keyboard focus can always leave it. In t
 - **Less reading before learning.** Visible first-screen prose after Run fell from 129 to 59 words. Longer pipeline details sit behind keyboard-operable `?` disclosures or in the tour.
 - **Same simulator.** The v6 order, closed sections, recording mode, keyboard paths, 375 px layout and all seven languages remain. See the [mobile](docs/screenshots/haunted-pipeline-v7-mobile-375x812.png) and [recording-mode](docs/screenshots/haunted-pipeline-v7-recording-1280x720.png) captures.
 
-## New in v8: start view
-- **A short start page.** A first visit opens one sentence ("See why your MIPS code makes the CPU wait."), the 5 steps (IF fetch, ID decode, EX compute, MEM memory, WB write back), the loop sum as 8 lines and one **Run** button. After Run it says how many passes, cycles and ghosts there were, explains the two biggest ghosts with their lines tagged, shows the first loop pass as a small timeline, and offers **Try this: turn forwarding off**. Every number comes from the simulator.
+## New in v8 and v9: start view
+- **A short start page (v9: plain words).** A first visit opens the title "See where your program makes the computer wait.", 5 stations (fetch, decode, math, memory, save, with IF to WB in small type), one line on what a ghost is, a 7-line example with a caption on every line and one **Run** button. After Run it says how many ticks the program took and how many were wasted (one ghost per wasted tick), names the line that waits and the line it waits for, and shows every tick of the run as a timeline in the same plain words. **Move line 5 up** really swaps two lines and runs the simulator again (12 ticks became 11); **Put it back** undoes it. Every number comes from the simulator.
 - **Open the full simulator** carries the program into the full simulator and remembers the choice. **Back to the start page** in the header returns. `?full=1` or a share link skips the start page.
 
-![Start view after Run at 1280 x 720](docs/screenshots/haunted-pipeline-v8-after-run-1280x720.png)
+![Start view after Run at 1280 x 720](docs/screenshots/v9-r3-en-1280-2-after-run.png)
 
 ## New in v6: first look
 - **Ghosts first.** After Run, the page shows a result strip right under the controls ("19 ghosts: 10 branch stalls, 9 flushes.") with a **See why** button, then the pipeline timeline and the ghost list. Registers, console and the rest come after. At 1280 x 720 the timeline and the first ghost are on screen after Run (the page scrolls a little by itself when needed).
@@ -103,7 +109,7 @@ node bin/haunted-pipeline.mjs grade <pack-folder> <submissions-dir> [--json|--md
 It assembles and runs the program with the same engine as the web app, then prints the console output, the cycle totals (forwarding on and off) and the grouped ghosts. `--input` gives one input line per value (read by syscalls 5, 6 and 7), `--input-file` gives one input line per line of a file (for syscalls 8 and 12, which read text), `--no-forwarding`, `--branch MEM`, `--delayed-branching` and `--predictor` pick the pipeline setting, and `--json` prints one JSON document instead of text. `--lang CODE` (en, zh-TW, zh-CN, ja, ko, es, vi) shows ghost sentences, error messages and teacher reports in that language; JSON field names, PASS and FAIL, badges and exit codes stay the same, and error objects also carry `code` and `args`. The MCP tools take the same choice as a `lang` argument. `grade` is teacher mode (below).
 Exit code **0** means the program exited normally. Exit code **1** means an assembly error (`file:line:column: message` on stderr), a runtime error, the step limit, missing input, an unreadable file or a bad option. That makes it usable in a course autograder:
 ```sh
-node bin/haunted-pipeline.mjs tests/fixtures/quicksort.s --input "8 5 3 9 -1 0 3 7 2"   # prints -1 0 2 3 3 5 7 9
+node bin/haunted-pipeline.mjs tests/fixtures/shell-sort.s --input "8 5 3 9 -1 0 3 7 2"   # prints -1 0 2 3 3 5 7 9
 ```
 The file is a committed single-file bundle that needs only Node.js 20 or later. Rebuild it with `npm run build:tools` after changing `src/core`, `src/cli` or `src/ui`. A test fails if the committed bundle is stale.
 ### MCP server
@@ -145,7 +151,7 @@ node bin/haunted-pipeline.mjs grade docs/examples/sum-pack docs/examples/submiss
 ```
 A pack is a folder with `assignment.json` (title, cases with input lines and expected output, optional cycle limits and pipeline settings). Every `.s`/`.asm` file is graded against every case, with a reason for each failure (assembly error with line and column, runtime error, missing input, first differing output line, cycles over the limit) and a score. Text, JSON or Markdown report; exit code 0 when everything passes, 1 when something fails, 2 for a bad pack. See [`docs/teacher-mode.md`](docs/teacher-mode.md) and the GitHub Actions template [`docs/autograde-workflow.yml`](docs/autograde-workflow.yml).
 ### Demo and recording
-The tour starts on the start view with 5 stops (the 5 steps, Run, the ghosts, forwarding off, the full simulator). On the last one, **Continue the tour in the full simulator** opens the full simulator and its 11 stops, including time travel, branch prediction, floating point and the cache. Open the page with **`?record=1`** for screen recording: a fixed 1280 x 720 layout that always starts on the start view (a stored choice or a share link is ignored). Before Run the frame holds the sentence, the 5 steps, the 8 lines and Run; one click on Run shows the result, the two biggest ghosts, the first-pass timeline and both buttons on the first screen. **Open the full simulator** keeps the recording layout and stores nothing. **`?record=1&full=1`** records the full simulator as in v7: 20 px text, and no tagline, language switch, file buttons, share link, examples list, advanced settings, shortcut list, challenges or footer, starting from the default example with the timeline and ghosts on the first screen after Run.
+The tour starts on the start view with 6 stops (the 5 stations, Run, the result, the move, the rooms, the full simulator). On the last one, **Continue the tour in the full simulator** opens the full simulator and its 11 stops, including time travel, branch prediction, floating point and the cache. Open the page with **`?record=1`** for screen recording: a fixed 1280 x 720 layout that always starts on the start view (a stored choice or a share link is ignored). Before Run the frame holds the title, the 5 stations, the example and Run; after Run, and after the move, the result sentences, the whole timeline and the buttons are on the first screen. **Open the full simulator** keeps the recording layout and stores nothing. **`?record=1&full=1`** records the full simulator as in v7: 20 px text, and no tagline, language switch, file buttons, share link, examples list, advanced settings, shortcut list, challenges or footer, starting from the default example with the timeline and ghosts on the first screen after Run.
 ## Limitations
 - `mult`, `div`, `mul`, `mfhi`, `mflo` and all floating-point operations take 1 cycle in EX, a simplification. Real hardware takes longer.
 - The cache is an overlay: misses are counted and explained, and AMAT is reported, but they add no cycles to the pipeline timeline.
@@ -159,7 +165,7 @@ The tour starts on the start view with 5 stops (the 5 steps, Run, the ghosts, fo
 - The accessibility checks are automated (axe, keyboard and structure tests). A manual pass with a screen reader has not been done. axe cannot scan a 200-row timeline page with about 220 cycle columns in headless Chromium (it runs out of memory), so that one view is not scanned.
 ## Supported MIPS subset
 
-The source of truth is [`.kiro/steering/mips-subset.md`](.kiro/steering/mips-subset.md). It covers the programs an intro course assigns (summation loops, string reverse, Fibonacci arrays, bubble sort, recursive factorial, quicksort) without edits.
+The source of truth is [`.kiro/steering/mips-subset.md`](.kiro/steering/mips-subset.md). It covers the programs an intro course assigns (summation loops, string reverse, Fibonacci arrays, bubble sort, recursive exponentiation, Shell sort) without edits.
 
 - **Sections and directives:** `.data`, `.text`, `.word`, `.half`, `.byte`, `.float`, `.double`, `.asciiz`, `.ascii`, `.space`, `.align`, `.globl` (accepted, ignored), `.eqv`. Execution starts at `main:` if it exists, otherwise at the first instruction.
 - **Registers:** by name (`$t0`) or number (`$8`).
@@ -247,6 +253,9 @@ tests/                unit and property-based tests, mirroring src/
 - **Custom agent.** [`.kiro/agents/pipeline-reviewer.md`](.kiro/agents/pipeline-reviewer.md) is a read-only reviewer that checks hazard explanations, timing, predictor and cache rules against `mips-subset.md`. It reviewed all of v4 and found a real cache bug (write-through misses called compulsory), now fixed and guarded by a property test. Its findings are in [`docs/acceptance.md`](docs/acceptance.md).
 - **MCP.** The project ships its own MCP server (above), so a Kiro agent can assemble and run MIPS with the same engine.
 - **Acceptance record:** [`docs/acceptance.md`](docs/acceptance.md) has one entry per checkpoint, with test counts, axe results and gaps.
+## Pre-existing code
+Everything here was written for Kiroween 2026 during the submission period; the first commit is from 24 November 2026. No code from earlier projects is included. The only outside code is the open-source npm packages in `package.json`. The committed MCP bundle (`mcp/server.mjs`, copied to `power/mcp/server.mjs`) contains eight of them: `@modelcontextprotocol/sdk`, `ajv`, `ajv-formats`, `fast-deep-equal`, `json-schema-traverse` and `zod` (MIT), `zod-to-json-schema` (ISC) and `fast-uri` (BSD-3-Clause). The MARS 4.5 jar used by `npm run mars-diff` is downloaded separately and is not in this repository.
+
 ## License
 
 MIT, see [`LICENSE`](LICENSE).

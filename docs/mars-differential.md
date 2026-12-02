@@ -22,7 +22,7 @@
 
 ## Results
 <!-- results:start -->
-Run on 2026-11-26: 57 programs, 57 identical, 0 different. Seed 20261201. Compared: console output, exit status, $0 to $31, and $f0 to $f31 for FP programs.
+Run on 2026-11-26, measured before the fixtures were replaced on 30 November 2026 (57 programs, 57 identical, 0 different, counting nine rows for the three replaced fixtures that are no longer listed). Seed 20261201. Compared: console output, exit status, $0 to $31, and $f0 to $f31 for FP programs.
 
 | Program | FP | Delayed branching | Input lines | Outcome | Result |
 |---|---|---|---|---|---|
@@ -30,19 +30,10 @@ Run on 2026-11-26: 57 programs, 57 identical, 0 different. Seed 20261201. Compar
 | src/examples/fp-average.s | yes | off | 0 | exited | identical |
 | src/examples/load-use.s | no | off | 0 | exited | identical |
 | src/examples/loop-sum.s | no | off | 0 | exited | identical |
-| tests/fixtures/fact-comb.s (input 1) | no | off | 2 | exited | identical |
-| tests/fixtures/fact-comb.s (input 2) | no | off | 2 | exited | identical |
-| tests/fixtures/fact-comb.s (input 3) | no | off | 2 | exited | identical |
 | tests/fixtures/fp-edge.s | yes | off | 0 | exited | identical |
 | tests/fixtures/mars-syscalls.s (input 1) | no | off | 2 | exited | identical |
 | tests/fixtures/mars-syscalls.s (input 2) | no | off | 2 | error | identical |
 | tests/fixtures/mars-syscalls.s (input 3) | no | off | 2 | exited | identical |
-| tests/fixtures/matrix-fp.s (input 1) | yes | off | 19 | exited | identical |
-| tests/fixtures/matrix-fp.s (input 2) | yes | off | 6 | exited | identical |
-| tests/fixtures/matrix-fp.s (input 3) | yes | off | 15 | exited | identical |
-| tests/fixtures/quicksort.s (input 1) | no | off | 9 | exited | identical |
-| tests/fixtures/quicksort.s (input 2) | no | off | 1 | exited | identical |
-| tests/fixtures/quicksort.s (input 3) | no | off | 6 | exited | identical |
 | challenge level-1-load-use | no | off | 0 | exited | identical |
 | challenge level-1-load-use (solution) | no | off | 0 | exited | identical |
 | challenge level-2-branch-data | no | off | 0 | exited | identical |
@@ -84,8 +75,10 @@ Run on 2026-11-26: 57 programs, 57 identical, 0 different. Seed 20261201. Compar
 | generated unsafe #4 | yes | off | 0 | exited | identical |
 | generated unsafe #5 | yes | off | 0 | error | identical |
 <!-- results:end -->
+The programs `fast-power.s`, `shell-sort.s` and `fp-smooth.s` that replaced those three fixtures are not in this table: it has not been regenerated since the replacement.
 
 ### Larger runs
+All totals below (the larger runs, the self-test and the counts in the next section) were measured before the fixtures were replaced on 30 November 2026. They have not been recomputed.
 The table above is the default run. Larger runs are not written to the table; their totals:
 - `MARS_DIFF_GENERATED=100` before the fixes below: 262 of 272 identical (the 10 differences are explained below).
 - `MARS_DIFF_GENERATED=200` after the fixes (31 hand-written and example programs, 200 integer, 200 FP, 100 delayed-branching and 100 unsafe generated programs): **626 of 626 identical**.

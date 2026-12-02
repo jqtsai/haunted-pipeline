@@ -55,7 +55,7 @@ Each property is a fast-check test named in its test title; the task that adds t
 - V4-1 Back then forward: for any program, setting and cycle `c`, `seek(c)`, `seek(c-1)`, `seek(c)` gives a state digest equal to the first `seek(c)`.
 - V4-2 Jump equals replay: for any sequence of jumps to cycles `n1, n2, ...`, the state after each jump equals the state of a fresh machine reset and run for `retired(P, n)` instructions (no checkpoints).
 - V4-3 Boundaries: the state at cycle 0 is the reset state; the state at the last cycle equals the final state of a full run; `retired` is non-decreasing and rises by at most 1 per cycle.
-- V4-4 Budget: on the quicksort fixture the number of checkpoints is at most 64, and a seek runs at most `interval - 1` instructions after restoring.
+- V4-4 Budget: on the Shell sort fixture (`tests/fixtures/shell-sort.s`, 40 values, more than 800 instructions) the number of checkpoints is at most 64, and a seek runs at most `interval - 1` instructions after restoring.
 - V4-5 Moment view: ghosts shown at cycle `n` are exactly the hazards with `atCycle <= n`, and at every cycle each of IF, ID, EX, MEM and WB holds at most one instruction.
 **Floating point**
 - V4-6 Single and double arithmetic: `add`, `sub`, `mul`, `div`, `sqrt`, `abs`, `neg` give the same bits as an independent reference (`Math.fround` for single, JS number for double) with NaN canonicalised.

@@ -21,6 +21,7 @@ import { START_SOURCE } from '../examples';
 import { showStartView, startHref, VIEW_KEY, wantsStart, withoutStartFlag } from './start/gate';
 import { sT, type StartKey } from './start/copy';
 import { mountStartView, type StartView } from './start/view';
+import { roomFromSearch } from './start/rooms';
 import { createAnnouncer } from './announcer';
 import { createTour, type Tour, type TourHost } from './tour/tour';
 import { START_TOUR_STEPS } from './tour/steps';
@@ -238,6 +239,7 @@ function enterStart(): void {
   }
   startView = mountStartView(byId('start-mount'), {
     source: START_SOURCE,
+    room: roomFromSearch(window.location.search), // v10: ?record=1&room=2 or 3 opens that room for recording
     announce: (m) => announcer.status(m),
     openFull: (source) => openFull(source, 'focus-editor'),
   });
@@ -261,11 +263,8 @@ function enterStart(): void {
           case 'start-run':
             startView?.run(false);
             break;
-          case 'start-forwarding-on':
-            startView?.setForwardingOff(false);
-            break;
-          case 'start-forwarding-off':
-            startView?.setForwardingOff(true);
+          case 'start-room':
+            startView?.showRoom(2); // v10: the tour looks at room 2; closing it puts the start view back
             break;
           default:
             break;

@@ -64,6 +64,7 @@ Stryker on `src/core` (4,715 mutants) scored 78.99%. Surviving mutants showed, f
 of the Java number formatter could be disabled with no test failing, and that several opcodes could be removed or
 swapped unnoticed. New tests (a 78-check semantics table, a 120-value JVM tie fixture) raised the score to 85.96%.
 In v5 (`390bf08`) the same process raised `lexer.ts` from 76.37% to 88.76% and `coach.ts` from 67.96% to 80.66%.
+These scores were measured before three test fixtures were replaced on 30 November 2026 and have not been recomputed.
 
 ### 27 November: per-language e2e found layout overflow (`9983fab`, `359a7d4`, `c98cb85`)
 At 375 px, Spanish (the predictor select) and Vietnamese (the examples select) made the page 15 to 21 px too wide.
@@ -95,12 +96,6 @@ in ID, 1 flushed instruction") sat a few lines above the code. Caught by the pip
 The v4 steering update stated `cvt.w` rounding and pseudo-instruction expansions that MARS does not use. Caught by
 reading the MARS source and by the differential test (see above).
 
-### 25 November: a privacy claim that was not true (`b1462c5`, fixed in `eda1630`)
-The v4 checkpoint says the owner's matrix program was copied with "no folder name in the repository". The test added
-in `229414e` to guard that ("has no reference to where it came from") contained the owner's student ID and the
-homework folder name as a regular-expression literal. Caught by the owner on 27 November. The check now compares
-salted scrypt digests, so neither string is in any tracked file; both remain in the history of `229414e`.
-
 ### 26 November: the custom agent's first permissions block (`0e5600c`)
 Kiro's built-in custom-agent-creator wrote a `permissions` block in a guessed `tool`/`allow`/`deny` shape. It was
 replaced by hand with the documented `capability`/`match`/`effect` rules before the review ran.
@@ -115,6 +110,7 @@ In the same period, Stryker with 7 workers made the machine stop answering shell
 A first "after" run for `coach.ts` on the Codespace started before the new test file had been pulled (252 tests in
 both runs) and gave 68.23% against 67.96%. The acceptance record keeps that pair as run-to-run noise and reports the
 80.66% run, which ran 290 tests at `c638d2b`.
+Measured before the fixtures were replaced on 30 November 2026; not recomputed.
 
 ### v7 design round: 54 hook runs flooded the context
 In one round the save hooks ran 54 times, and each run printed its full progress output into the agent's context.
@@ -126,3 +122,7 @@ The hooks now run `npx vitest run --changed --reporter=dot --silent 2>&1 | tail 
   and acceptance entry (`63ca420`) said it "was written by the project author in v3". On 27 November the owner
   confirmed the first is true: the Traditional Chinese text was written by Kiro and has not been reviewed by a native
   speaker. The README, `docs/i18n/zh-TW.md`, `docs/acceptance.md` and the glossary test now say so.
+## v10 rooms: a check from outside found a wrong offer (2026-12-02)
+- An outside check of the start view found that `planFix` compared ticks only and never the answer: for room 3's program without its `li $t4, 9` line (7 lines, the test's `TRAP`) it offered "Move line 5 up", which saves a tick and changes `$t3` from 24 to 0.
+- A failing test was written first (`tests/ui/start/planfix.test.ts`), then `planFix` was changed to offer a move only when registers, memory and console stay the same.
+- Commit: not committed yet.

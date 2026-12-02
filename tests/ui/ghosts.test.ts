@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BODY, ghostPose, ghostSprite, type GhostPose } from '../../src/ui/ghosts';
 
 describe('Field Notes ghost character', () => {
-  it('maps pipeline and cache events to the five visual poses', () => {
+  it('maps pipeline and cache events to the visual poses', () => {
     expect(ghostPose('decorative')).toBe('guide');
     expect(ghostPose('raw')).toBe('stall');
     expect(ghostPose('branch-data')).toBe('stall');
@@ -12,9 +12,10 @@ describe('Field Notes ghost character', () => {
     expect(ghostPose('control')).toBe('flush');
     expect(ghostPose('mispredict')).toBe('flush');
     expect(ghostPose('miss')).toBe('cache-miss');
+    expect(ghostPose('possessed')).toBe('possessed'); // v10: the sixth pose, for the Possessed band
   });
 
-  it.each<GhostPose>(['guide', 'stall', 'flush', 'load-use', 'cache-miss'])('%s uses the shared body and stays decorative', (pose) => {
+  it.each<GhostPose>(['guide', 'stall', 'flush', 'load-use', 'cache-miss', 'possessed'])('%s uses the shared body and stays decorative', (pose) => {
     const sprite = ghostSprite(pose);
     expect(sprite.getAttribute('data-ghost-pose')).toBe(pose);
     expect(sprite.getAttribute('aria-hidden')).toBe('true');

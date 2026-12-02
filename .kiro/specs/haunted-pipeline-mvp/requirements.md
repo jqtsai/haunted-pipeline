@@ -255,9 +255,9 @@ Terms used below:
 
 ### Acceptance criteria
 
-1. THE Assembler and Machine SHALL assemble and run to a normal exit a recursive factorial/combination program that uses `jal`, `jr`, the stack, `mul`, three-operand `div` and `blez`, and SHALL print the correct answer.
-2. THE Assembler and Machine SHALL assemble and run to a normal exit a quicksort program that reads its array with syscall 5 and uses `beqz`, `bgt`, `ble`, bare-label `lw`/`sw`, `.align` and `.space`, and SHALL print the array in sorted order.
-3. THE two programs SHALL be written from scratch as test fixtures (not copied from course homework) and SHALL also pass the forwarding on/off invariant in requirement 10.6.
+1. THE Assembler and Machine SHALL assemble and run to a normal exit a recursive exponentiation-by-squaring program (`tests/fixtures/fast-power.s`) that uses `jal`, `jr`, the stack, `mul`, three-operand `div` and `blez`, and SHALL print the correct answer.
+2. THE Assembler and Machine SHALL assemble and run to a normal exit a Shell sort program (`tests/fixtures/shell-sort.s`) that reads its array with syscall 5 and uses `beqz`, `bgt`, `ble`, bare-label `lw`/`sw`, `.align` and `.space`, and SHALL print the array in sorted order.
+3. THE two programs SHALL be written from scratch as test fixtures and SHALL also pass the forwarding on/off invariant in requirement 10.6.
 
 ## Out of scope for the MVP
 

@@ -18,7 +18,7 @@ Conventions for every task:
 - [x] 2. Floating point
   - [x] 2.1 ISA tables, lexer float literals, `.float` and `.double`, pseudo `l.s s.s l.d s.d`, even-register check, remove the "not supported" error.
   - [x] 2.2 `FpRegisters`, `fpu.ts`, `javaFormat.ts`, execute, syscalls 2, 3, 6, 7, trace and timing integration, checkpoint support; **PBT (V4-6 to V4-11)**.
-  - [x] 2.3 FP register panel, input box decimals, i18n, `tests/fixtures/matrix-fp.s` with hand-checked output, e2e.
+  - [x] 2.3 FP register panel, input box decimals, i18n, `tests/fixtures/fp-smooth.s` with hand-checked output, e2e.
   - _Requirements: 2_
 - [x] 3. Checkpoint: time travel and floating point
   - Run `npm test`, `npm run build`, `npm run e2e`. Add a v4 entry to `docs/acceptance.md`.

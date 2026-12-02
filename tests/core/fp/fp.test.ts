@@ -1,5 +1,4 @@
-// v4 R2: floating point, unit tests (assembler, CPU, syscalls, the owner's matrix program).
-import { scryptSync } from 'node:crypto';
+// v4 R2: floating point, unit tests (assembler, CPU, syscalls, the moving-average program).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { assemble } from '../../../src/core/assembler';
@@ -190,42 +189,42 @@ bc1f 2, yes\nli $a0, 0\nj out\nyes: bc1t ok\nli $a0, 1\nj out\nok: li $a0, 2\nou
   });
 });
 
-describe('the owner\'s matrix program (R2.10)', () => {
-  const src = readFileSync('tests/fixtures/matrix-fp.s', 'utf8');
-  it('assembles, runs and prints the hand-checked result', () => {
-    // dims m=2, n=3, p=2. X (2x2) += Y (2x3) * Z (3x2), every value exact in binary:
-    // X = [[1, 0.5], [0, -1]], Y = [[1, 2, 3], [4, 5, 6]], Z = [[0.5, 1], [1.5, -2], [2, 0.25]]
-    // Y*Z = [[0.5+3+6, 1-4+0.75], [2+7.5+12, 4-10+1.5]] = [[9.5, -2.25], [21.5, -4.5]]
-    // X + Y*Z = [[10.5, -1.75], [21.5, -5.5]]
-    const input = ['2', '3', '2', '1', '0.5', '0', '-1', '1', '2', '3', '4', '5', '6', '0.5', '1', '1.5', '-2', '2', '0.25'];
+describe('the moving-average program (R2.10)', () => {
+  const src = readFileSync('tests/fixtures/fp-smooth.s', 'utf8');
+  const run = (input: string[]) => {
     const m = new Machine(assembleOk(src), { input });
     m.run();
+    return m;
+  };
+  it('assembles, runs and prints the hand-checked result', () => {
+    // n = 5, x = 1, 2, 4, 8, 16, every value exact in binary. y[i] = 0.25 x[i-1] + 0.5 x[i] + 0.25 x[i+1]:
+    // y1 = 0.25 + 1 + 1 = 2.25, y2 = 0.5 + 2 + 2 = 4.5, y3 = 1 + 4 + 4 = 9 (Java prints 9.0).
+    const m = run(['5', '1', '2', '4', '8', '16']);
     expect(m.status).toBe('exited');
-    expect(m.consoleText).toBe('10.5 -1.75\n21.5 -5.5\n');
+    expect(m.consoleText).toBe('2.25 4.5 9.0 ');
   });
-  it('prints the Java text of an inexact double (0.1 + 0.2 * 3)', () => {
-    // 0.2 * 3 = 0.6000000000000001 and 0.1 + 0.6000000000000001 = 0.7000000000000001 in IEEE double.
-    const m = new Machine(assembleOk(src), { input: ['1', '1', '1', '0.1', '0.2', '3'] });
-    m.run();
-    expect(m.consoleText).toBe('0.7000000000000001\n');
+  it('prints the Java text of an inexact double, against a reference summed in IEEE doubles in the same order', () => {
+    // One window: ((0 + 0.25 * a) + 0.5 * b) + 0.25 * c. In IEEE double this is 2.3499999999999996, not 2.35.
+    const [a, b, c] = [1.1, 2.3, 3.7];
+    const want = String(((0 + 0.25 * a) + 0.5 * b) + 0.25 * c);
+    expect(want).toBe('2.3499999999999996');
+    expect(run(['3', '1.1', '2.3', '3.7']).consoleText).toBe(`${want} `);
   });
-  it('has no reference to where it came from', () => {
-    // The forbidden strings (the owner's student ID and the name of the homework folder) must not appear in the
-    // repository, so only their salted scrypt digests are stored. Every substring of the fixture with the same shape
-    // (a run of 9 digits, a run of 4 Han characters) is hashed and compared. scrypt rather than SHA-256 because a
-    // 9-digit ID has few enough values that a fast hash could be reversed by trying them all.
-    const digest = (s: string) =>
-      scryptSync(s.normalize('NFC'), 'haunted-pipeline fixture provenance check', 32, {
-        N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024,
-      }).toString('hex');
-    const forbidden = [
-      { shape: /(?=(\d{9}))/g, digest: '<removed>' },
-      { shape: /(?=(\p{Script=Han}{4}))/gu, digest: '<removed>' },
-    ];
-    for (const { shape, digest: bad } of forbidden) {
-      const candidates = new Set([...src.normalize('NFC').matchAll(shape)].map((m) => m[1]!));
-      for (const c of candidates) expect(digest(c) === bad, 'the fixture names where it came from').toBe(false);
-    }
+  it('prints nothing for fewer than 3 values or more than 8', () => {
+    expect(run(['2', '1', '2']).consoleText).toBe('');
+    expect(run(['0']).status).toBe('exited');
+    expect(run(['9', ...'123456789'.split('')]).consoleText).toBe('');
+  });
+  it('uses .align 3, .space, l.d, s.d, mul.d, add.d, syscalls 5, 7 and 3, jal, a nested loop and loads followed by their use', () => {
+    for (const re of [/\.align 3/, /\.space/, /li\s+\$v0, 5/, /li\s+\$v0, 7/, /li\s+\$v0, 3/, /jal\s+smooth/]) expect(src).toMatch(re);
+    const m = run(['5', '1', '2', '4', '8', '16']);
+    const ops = new Set(m.trace.map((e) => e.op));
+    for (const op of ['ldc1', 'sdc1', 'mul.d', 'add.d', 'jal', 'jr', 'mtc1'] as const) expect(ops.has(op as never), op).toBe(true);
+    // Nested loop: 3 windows (i = 1..3), each runs the 3-step inner loop, so mul.d executes 3 * 3 = 9 times.
+    expect(m.trace.filter((e) => e.op === 'mul.d')).toHaveLength(9);
+    const r = simulatePipeline(m.trace, { forwarding: true, branchResolution: 'ID' });
+    const loadUse = r.hazards.filter((h) => h.kind === 'load-use' && h.register !== null && h.register >= 34 && h.register <= 65);
+    expect(loadUse.length).toBeGreaterThan(0);
   });
 });
 

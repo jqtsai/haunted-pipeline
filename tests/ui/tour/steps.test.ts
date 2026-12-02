@@ -19,11 +19,13 @@ describe('tour steps', () => {
     }));
   });
 });
-describe('start tour steps (v8 requirement 6)', () => {
-  it('has the five start-view steps with short captions and unique ids', async () => {
+describe('start tour steps (v8 requirement 6, v9 requirement 5)', () => {
+  it('has the six start-view steps with short captions and unique ids', async () => {
     const { START_TOUR_STEPS } = await import('../../../src/ui/tour/steps');
-    expect(START_TOUR_STEPS.map((s) => s.id)).toEqual(['start-line', 'start-run', 'start-ghosts', 'start-try', 'start-open']);
+    expect(START_TOUR_STEPS.map((s) => s.id)).toEqual(['start-line', 'start-run', 'start-ghosts', 'start-move', 'start-rooms', 'start-open']);
     for (const s of START_TOUR_STEPS) expect(s.caption.length).toBeLessThanOrEqual(MAX_CAPTION);
+    // v9: the plain page has no forwarding switch and its example is not 8 lines.
+    for (const s of START_TOUR_STEPS) expect(`${s.title} ${s.caption}`, s.id).not.toMatch(/forwarding|8 lines/i);
     expect(new Set([...START_TOUR_STEPS, ...TOUR_STEPS].map((s) => s.id)).size).toBe(START_TOUR_STEPS.length + TOUR_STEPS.length);
   });
   it('the English start copy is the step text, and every language has short captions', async () => {

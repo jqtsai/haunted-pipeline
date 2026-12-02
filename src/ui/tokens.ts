@@ -31,6 +31,7 @@ export const TEXT_PAIRS: readonly [TokenName, TokenName][] = [
   ['danger', 'bg'], ['danger', 'surface'], ['danger', 'surface2'], ['ok', 'surface'], ['ok', 'bg'],
   ['muted', 'current'], ['muted', 'highlight'],
   ['onAccent', 'accent'],
+  ['surface', 'text'], // v10: the Possessed band, light text on the dark band
   ['text', 'stall'], ['text', 'flush'], ['text', 'highlight'], ['text', 'current'], ['text', 'changed'],
   ['accent', 'changed'], ['accent', 'highlight'],
 ];
@@ -42,6 +43,7 @@ export const NON_TEXT_PAIRS: readonly [TokenName, TokenName][] = [
   ['accent', 'stall'], ['accent', 'flush'], ['accent', 'highlight'], ['accent', 'current'],
   ['ghost', 'stall'], ['ghost', 'flush'], ['ghost', 'surface'],
   ['ok', 'surface2'], ['danger', 'surface2'],
+  ['surface', 'text'], // v10: the ghost and the scribbles on the dark Possessed band
 ];
 
 /** Writes the tokens as CSS custom properties (--bg, --surface, ...). */

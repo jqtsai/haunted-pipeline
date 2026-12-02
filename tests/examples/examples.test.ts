@@ -69,53 +69,60 @@ describe('built-in examples (R12)', () => {
 });
 
 describe('course-style fixtures (R15)', () => {
-  const fact = fixture('fact-comb.s');
-  const qs = fixture('quicksort.s');
+  const pow = fixture('fast-power.s');
+  const sort = fixture('shell-sort.s');
+  const smooth = fixture('fp-smooth.s');
 
-  it('fact-comb prints C(n, k), exits, and leaves $sp unchanged', () => {
-    for (const [n, k, want] of [[10, 3, '120'], [5, 0, '1'], [12, 12, '1'], [12, 6, '924']] as const) {
-      const m = runSource(fact, { input: [n, k] });
-      expect([m.status, m.consoleText], `${n} ${k}`).toEqual(['exited', want]);
+  it('fast-power prints b^e, exits, and leaves $sp unchanged', () => {
+    // Hand values: 2^10 = 1024, 5^0 = 1, (-2)^3 = -8, 7^1 = 7, 2^31 wraps to -2^31, 2^32 wraps to 0,
+    // 3^20 = 3486784401 = 4294967296 - 808182895, so it wraps to -808182895.
+    for (const [b, e, want] of [[2, 10, '1024'], [5, 0, '1'], [-2, 3, '-8'], [7, 1, '7'], [2, 31, '-2147483648'], [2, 32, '0'], [3, 20, '-808182895']] as const) {
+      const m = runSource(pow, { input: [b, e] });
+      expect([m.status, m.consoleText], `${b} ${e}`).toEqual(['exited', want]);
       expect(m.registers.get(29) >>> 0).toBe(INITIAL_SP);
     }
   });
 
-  it('fact-comb uses jal, the stack, mul, 3-operand div and blez', () => {
-    const ops = new Set(runSource(fact, { input: [6, 2] }).trace.map((e) => e.op));
+  it('fast-power uses jal, the stack, mul, 3-operand div and blez', () => {
+    const ops = new Set(runSource(pow, { input: [3, 13] }).trace.map((e) => e.op));
     for (const op of ['jal', 'jr', 'sw', 'lw', 'mul', 'div', 'mflo', 'blez']) expect(ops.has(op as never), op).toBe(true);
-    expect(fact).toMatch(/^\s*div\s+\$s4, \$s2, \$t0/m);
+    expect(pow).toMatch(/^\s*div\s+\$a1, \$a1, \$t0/m);
   });
 
-  it('quicksort prints the sorted array', () => {
-    expect(runSource(qs, { input: [8, 5, 3, 9, -1, 0, 3, 7, 2] }).consoleText).toBe('-1 0 2 3 3 5 7 9 ');
-    expect(runSource(qs, { input: [0] })).toMatchObject({ consoleText: '', status: 'exited' });
-    expect(runSource(qs, { input: [1, 42] }).consoleText).toBe('42 ');
+  it('shell-sort prints the sorted array', () => {
+    // Hand: 5 -3 9 0 5 2 in ascending order is -3 0 2 5 5 9.
+    expect(runSource(sort, { input: [6, 5, -3, 9, 0, 5, 2] }).consoleText).toBe('-3 0 2 5 5 9 ');
+    expect(runSource(sort, { input: [0] })).toMatchObject({ consoleText: '', status: 'exited' });
+    expect(runSource(sort, { input: [1, 42] }).consoleText).toBe('42 ');
   });
 
-  it('quicksort uses beqz, bgt, ble, bare-label lw/sw, .align and .space', () => {
-    for (const re of [/beqz/, /\bbgt\b/, /\bble\b/, /lw\s+\$t0, count/, /sw\s+\$v0, count/, /\.align 2/, /\.space/]) {
-      expect(qs).toMatch(re);
+  it('shell-sort uses beqz, bgt, ble, bare-label lw/sw, .align and .space', () => {
+    for (const re of [/beqz/, /\bbgt\b/, /\bble\b/, /lw\s+\$s0, count/, /sw\s+\$v0, count/, /lw\s+\$t1, arr\(\$t0\)/, /\.align 2/, /\.space/]) {
+      expect(sort).toMatch(re);
     }
   });
 
-  it('P26: fact-comb is correct for every 0 <= k <= n <= 12', () => {
-    const fac = (n: number): bigint => (n <= 1 ? 1n : BigInt(n) * fac(n - 1));
-    for (let n = 0; n <= 12; n++) {
-      for (let k = 0; k <= n; k++) {
-        const m = runSource(fact, { input: [n, k] });
-        expect([m.status, m.consoleText], `${n} ${k}`).toEqual(['exited', String(fac(n) / (fac(k) * fac(n - k)))]);
-      }
-    }
+  it('P26: fast-power equals BigInt exponentiation modulo 2^32 for any int32 base and exponent 0 to 64', () => {
+    const base = fc.oneof(
+      fc.integer({ min: -0x80000000, max: 0x7fffffff }),
+      fc.constantFrom(-0x80000000, 0x7fffffff, 0, -1, 1, 2, -2),
+      fc.integer({ min: -5, max: 5 }),
+    );
+    fc.assert(fc.property(base, fc.integer({ min: 0, max: 64 }), (b, e) => {
+      const m = runSource(pow, { input: [b, e] });
+      expect(m.status, JSON.stringify(m.error)).toBe('exited');
+      expect(m.consoleText).toBe(String(BigInt.asIntN(32, BigInt(b) ** BigInt(e))));
+    }), { numRuns: 300 });
   });
 
-  it('P26: quicksort sorts any int32 array of length 0 to 40 within the step limit', () => {
+  it('P26: shell-sort sorts any int32 array of length 0 to 40 within the step limit', () => {
     const value = fc.oneof(
       fc.integer({ min: -0x80000000, max: 0x7fffffff }),
       fc.constantFrom(-0x80000000, 0x7fffffff, 0, -1, 1),
       fc.integer({ min: -3, max: 3 }), // duplicates
     );
     fc.assert(fc.property(fc.array(value, { maxLength: 40 }), (xs) => {
-      const m = runSource(qs, { input: [xs.length, ...xs] });
+      const m = runSource(sort, { input: [xs.length, ...xs] });
       expect(m.status, JSON.stringify(m.error)).toBe('exited');
       const sorted = [...xs].sort((a, b) => a - b);
       expect(m.consoleText).toBe(sorted.map((x) => `${x} `).join(''));
@@ -124,7 +131,7 @@ describe('course-style fixtures (R15)', () => {
 
   it('16.6: fixtures and examples keep the P18 invariant and the totals formula, and show every hazard kind', () => {
     const programs: [string, number[]][] = [
-      [fact, [9, 4]], [qs, [8, 5, 3, 9, -1, 0, 3, 7, 2]],
+      [pow, [9, 4]], [sort, [8, 5, 3, 9, -1, 0, 3, 7, 2]], [smooth, [5, 1, 2, 4, 8, 16]],
       ...EXAMPLES.map((e): [string, number[]] => [e.source, []]),
     ];
     const kinds = new Set<HazardKind>();
@@ -141,7 +148,7 @@ describe('course-style fixtures (R15)', () => {
         const lost = r.hazards.reduce((s, h) => s + h.cyclesLost, 0);
         expect(r.totalCycles).toBe(r.instructions + 4 + lost);
       }
-      if (src === fact || src === qs) for (const h of [...on.pipeline!.hazards, ...off.pipeline!.hazards]) kinds.add(h.kind);
+      if (src === pow || src === sort) for (const h of [...on.pipeline!.hazards, ...off.pipeline!.hazards]) kinds.add(h.kind);
     }
     expect([...kinds].sort()).toEqual(['branch-data', 'control', 'load-use', 'raw']);
   });

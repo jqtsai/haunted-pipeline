@@ -39,12 +39,14 @@ describe('CLI', () => {
     expect(mem.totals.cycles).toBeGreaterThan(base.totals.cycles);
   });
   it('runs the course fixtures', () => {
-    const q = cli([fx('quicksort.s'), '--input', '8 5 3 9 -1 0 3 7 2']);
+    const q = cli([fx('shell-sort.s'), '--input', '8 5 3 9 -1 0 3 7 2']);
     expect(q.code).toBe(0);
     expect(q.out).toMatch(/^-1 0 2 3 3 5 7 9 \n/);
     expect(q.out).toMatch(/Cycles/);
-    const f = cli([fx('fact-comb.s'), '--input', '6 2']);
+    // 3^4 = 81.
+    const f = cli([fx('fast-power.s'), '--input', '3 4']);
     expect(f.code).toBe(0);
+    expect(f.out).toMatch(/^81\n/);
     for (const e of ['array-copy.s', 'load-use.s']) expect(cli([ex(e)]).code).toBe(0);
   });
   it('passes --input to syscall 5 and exits 1 without it', () => {
@@ -78,11 +80,12 @@ describe('CLI', () => {
     expect(cli([ex('loop-sum.s'), '--bogus']).code).toBe(1);
     expect(cli([ex('loop-sum.s'), '--input', 'x']).code).toBe(1);
   });
-  it('v4: runs the floating-point matrix fixture with decimal input lines', () => {
-    const r = cli([fx('matrix-fp.s'), '--input', '2 3 2 1 0.5 0 -1 1 2 3 4 5 6 0.5 1 1.5 -2 2 0.25']);
+  it('v4: runs the floating-point moving-average fixture with decimal input lines', () => {
+    // y1 = 0.25 * 1.5 + 0.5 * 2.5 + 0.25 * 3.5 = 0.375 + 1.25 + 0.875 = 2.5 (all exact in binary).
+    const r = cli([fx('fp-smooth.s'), '--input', '3 1.5 2.5 3.5']);
     expect(r.code).toBe(0);
-    expect(r.out.startsWith('10.5 -1.75\n21.5 -5.5\n')).toBe(true);
-    const bad = cli([fx('matrix-fp.s'), '--input', '2 x']);
+    expect(r.out.startsWith('2.5 \n')).toBe(true);
+    const bad = cli([fx('fp-smooth.s'), '--input', '2 x']);
     expect(bad.code).toBe(1);
     expect(bad.err).toMatch(/"x" is not a number/);
   });

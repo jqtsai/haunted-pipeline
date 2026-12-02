@@ -1729,7 +1729,7 @@ html.start-mode .skip-link:not(#skip-start) { display: none; }
   background: var(--surface);
   white-space: nowrap;
 }
-.start-run, .start-open {
+.start-run, .start-open, .start-fix {
   min-height: 3.25rem;
   padding: 0.6rem 2.5rem;
   font-size: 1.3rem;
@@ -1747,12 +1747,11 @@ html.start-mode .skip-link:not(#skip-start) { display: none; }
 @media (max-width: 40rem) {
   .start { padding: 0.25rem 0.75rem 1rem; }
   .start-steps { gap: 0.25rem; font-size: 0.9rem; }
-  .start-timeline caption { position: sticky; left: 0; box-sizing: border-box; width: calc(100vw - 4.5rem); }
-  .start-run, .start-open { width: 100%; }
+  .start-run, .start-open, .start-fix { width: 100%; }
   /* All 8 lines fit at 375 px: smaller code, a narrower number gutter, ghost tags wrap under the line. */
   .start-code { padding-left: 2.1rem; font-size: 0.8rem; }
   .start-code li { padding: 0.1rem 0.25rem; }
-  .start-timeline { --tl-cycle: 2.9rem; }
+  .start-timeline { --tl-cycle: 3.6rem; }
   .start-timeline { --tl-instr: 10rem; }
 }
 
@@ -1776,3 +1775,260 @@ html.record.start-mode .start-card { padding: 0.5rem 1rem 0.75rem; margin-bottom
 html.record.start-mode .start-steps li { padding: 0.3rem 0.25rem; font-size: 1rem; }
 html.record.start-mode .start-code { font-size: 1rem; margin-bottom: 0.6rem; }
 html.record.start-mode .start-code li { padding: 0 0.4rem; }
+
+/* v8: the number of a ghost named in the sentences, shown in its timeline cells as text (not colour alone). */
+.start-timeline td.has-number .start-gn {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 1.05rem;
+  padding: 0 0.2rem;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.05rem;
+  text-align: center;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+/* v8: after Run the code and the result share the first screen. On a wide screen the code card sits to the left
+   of the result; on a narrow one the code comes first and Run scrolls it to the top (view.ts). */
+.start-work { display: block; }
+@media (min-width: 64rem) {
+  /* Every code line stays on one line (code is white-space: pre); a ghost tag that does not fit goes under it.
+     22.5rem holds the longest line (28 characters) with room to spare at 0.9rem, and at 0.95rem when recording. */
+  .start:has(.start-work.is-ran) { max-width: 80rem; }
+  .start-work.is-ran { display: grid; grid-template-columns: 22.5rem minmax(0, 1fr); column-gap: 0.75rem; align-items: start; }
+  .start-work.is-ran .start-run { width: 100%; }
+  .start-work.is-ran .start-code { padding-left: 2rem; font-size: 0.9rem; }
+  html.record.start-mode .start-work.is-ran .start-code { font-size: 0.95rem; }
+}
+/* v8: the timeline note wraps to the visible width of its scroll region (100cqw), not the table width, and stays
+   the table's caption. Sticky, so it stays in view when the region is scrolled sideways. */
+.start-scroll { container-type: inline-size; }
+.start-timeline caption { position: sticky; left: 0; box-sizing: border-box; width: 100cqw; }
+/* v8: "Try this" and "Open the full simulator" share one row and wrap on a narrow screen. */
+.start-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: stretch; }
+.start-actions .start-open { margin-top: 0; }
+/* view.ts scrolls the compare sentence into view after "Try this"; keep a gap under it. */
+.start-try .start-sentence { scroll-margin-bottom: 0.75rem; }
+/* v8 recording: tighter spacing in the result card so, with forwarding off, the compare sentence and both
+   buttons stay inside the 720 px frame in all seven languages. */
+html.record.start-mode .start-card h3 { margin: 0.5rem 0 0.25rem; }
+html.record.start-mode .start-groups { gap: 0.25rem; }
+html.record.start-mode .start-timeline caption { padding-bottom: 0.2rem; }
+html.record.start-mode .start-try { margin-top: 0.5rem; }
+html.record.start-mode .start-try p { margin-top: 0.25rem; }
+html.record.start-mode .start-actions .start-open { min-height: 2.75rem; padding: 0.35rem 1.5rem; }
+/* v8: the first column of the start timeline shows the whole instruction, "(from ble)" included: it wraps
+   instead of being cut off with an ellipsis (at most two lines). */
+@media (min-width: 64rem) { .start-timeline { --tl-instr: 17.5rem; --tl-cycle: 3.6rem; } }
+.start-timeline th[scope='row'] { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; padding-top: 0.15rem; padding-bottom: 0.15rem; }
+
+/* ---- v9: the plain start view. Five stations in a row (a real line of code stands in the first three), a caption
+   beside every code line, one waiting cell with an arrow from the line that sends the value. Colours from tokens. ---- */
+.start-figure { margin: 0; }
+.start-stations { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.start-station {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.35rem 0.25rem 0.5rem;
+  text-align: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.start-station + .start-station::before {
+  content: '\2192' / '';
+  position: absolute;
+  left: -0.85rem;
+  top: 0.55rem;
+  width: 0.8rem;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+.start-station strong { font-size: 1.05rem; line-height: 1.2; }
+.start-code-name { font-size: 0.75rem; color: var(--muted); }
+.start-chip {
+  min-width: 2.6rem;
+  min-height: 1.6rem;
+  box-sizing: border-box;
+  margin-bottom: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--highlight);
+}
+.start-chip:empty { border: 1px dashed var(--border); background: transparent; }
+.start-figure figcaption { margin-top: 0.6rem; font-size: 1.05rem; line-height: 1.4; }
+/* Line numbers come from the native list marker, so the li stays display: list-item (not flex). The code floats
+   left and the caption is a block beside it: a long caption wraps inside its own column, under its own first line. */
+.start-code li { display: list-item; }
+.start-code li::after { content: ''; display: block; clear: both; }
+.start-code li code { float: left; min-width: 21ch; margin-right: 0.75rem; }
+.start-cap { display: block; overflow: hidden; font-family: var(--font-sans); font-size: 0.95em; color: var(--muted); }
+.start-marks { display: block; }
+.start-code li.is-ghost .start-cap, .start-code li.is-source .start-cap { color: inherit; }
+.start-code li.is-source { box-shadow: inset 3px 0 0 var(--muted); }
+.start-code .start-tag, .start-code .start-arrow { margin-left: 0; }
+.start-arrow { font-family: var(--font-sans); font-size: 0.78rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.start-timeline td .start-arrow { display: block; line-height: 1; }
+.start-wait { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.start-note { color: var(--muted); }
+.start-timeline { --tl-instr: 11rem; --tl-cycle: 3.6rem; }
+@media (min-width: 64rem) {
+  .start-timeline { --tl-instr: 11rem; --tl-cycle: 3.6rem; }
+  .start-work.is-ran { grid-template-columns: 30rem minmax(0, 1fr); }
+  .start-work.is-ran .start-code { font-size: 0.9rem; }
+  html.record.start-mode .start-work.is-ran .start-code { font-size: 0.9rem; }
+}
+@media (max-width: 40rem) {
+  .start-stations { gap: 0.55rem; }
+  .start-station + .start-station::before { left: -0.6rem; width: 0.55rem; font-size: 0.8rem; }
+  .start-station strong { font-size: 0.82rem; }
+  .start-chip { min-width: 0; width: 100%; padding: 0.05rem 0.1rem; font-size: 0.8rem; }
+  .start-timeline { --tl-instr: 8.5rem; --tl-cycle: 3.6rem; }
+}
+html.record.start-mode .start-station { padding: 0.2rem 0.25rem 0.3rem; }
+html.record.start-mode .start-figure figcaption { margin-top: 0.35rem; }
+html.record.start-mode .start-code li { padding: 0 0.4rem; }
+/* v9: ghost tag and arrow sit on their own row under the caption, so a mark never reads as part of the next line. */
+.start-marks { flex: 1 0 100%; margin-left: calc(21ch + 0.75rem); }
+.start-code .start-tag { margin-left: 0; margin-right: 0.4rem; }
+.start-lead { max-width: 56rem; }
+
+/* v9 round 2: words in the timeline cells, the ghost line, held cells, moved marks, scroll margins. */
+.start-timeline td { font-family: var(--font-sans); font-size: 0.76rem; line-height: 1.15; overflow-wrap: anywhere; }
+.start-timeline td.is-held { font-weight: 400; color: var(--muted); font-style: italic; }
+.start-ghost-intro { display: flex; align-items: center; gap: 0.6rem; margin: 0.75rem 0 0; font-size: 1.05rem; line-height: 1.4; }
+.start-ghost-intro .ghost-sprite { flex: 0 0 auto; width: 1.6rem; height: 1.8rem; }
+.start-moved { margin-left: 0.4rem; }
+.start-result .start-sentence { scroll-margin-top: 0.75rem; }
+.start-result { scroll-margin-top: 0.75rem; }
+@media (max-width: 40rem) {
+  .start-station { padding-left: 0.1rem; padding-right: 0.1rem; overflow-wrap: normal; }
+  .start-station strong { font-size: 0.7rem; overflow-wrap: normal; }
+  .start-stations { gap: 0.5rem; }
+}
+/* v9 round 3: the whole timeline fits the region (every tick visible, columns of equal width). The first column holds
+   the line number and the instruction name only; min-width keeps a floor so a narrow screen scrolls inside its region. */
+.start-timeline { table-layout: fixed; width: 100%; --tl-instr: 5.5rem; --tl-cycle: 3.1rem; }
+.start-timeline col.col-cycle { width: auto; }
+.start-timeline td, .start-timeline td.stage-stall, .start-timeline td.stage-flush { font-size: 0.75rem; font-weight: 600; white-space: normal; padding-left: 0.05rem; padding-right: 0.05rem; }
+.start-timeline td.is-held { font-weight: 400; }
+.start-timeline th[scope='row'] { font-size: 0.75rem; padding-left: 0.3rem; padding-right: 0.2rem; }
+.start-timeline thead th { font-size: 0.75rem; }
+.start-timeline thead th { letter-spacing: 0; padding-left: 0.2rem; padding-right: 0.2rem; }
+.start-timeline thead th:first-child { font-family: var(--font-sans); }
+.start-timeline th[scope='row'] .start-moved { display: block; width: max-content; margin: 0.1rem 0 0; }
+
+/* v10 rooms (.kiro/specs/haunted-pipeline-v10-rooms): the "Next room" button in room 1 looks like a primary button but
+   keeps its own class, so Put it back and Run stay the only secondary buttons that tests count as not filled. Rooms 2 and 3
+   show one list of line cards. Colours come from the same tokens; every mark is also text. */
+button.start-next {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 3px 3px 0 #74251e;
+}
+button.start-next:hover:not(:disabled) { border-color: var(--text); background: var(--accent); }
+/* Score row: three text tiles. A tile holds its live text and, in the same grid cell, a hidden copy of the longest text it
+   can show (data-reserve, from every order), so its height never changes between states. */
+.room-board { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.room-tile { display: grid; padding: 0.3rem 0.6rem; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); font-weight: 700; }
+.room-tile > .room-tile-text, .room-tile::after { grid-area: 1 / 1; }
+.room-tile::after { content: attr(data-reserve); visibility: hidden; }
+/* State band: full width. Possessed is dark with light text, a 64 px ghost and the word; haunted and clear stay light with
+   their own pose and border. The hidden .room-reserve copy keeps the band as tall as its tallest state. */
+.room-stage { display: grid; margin: 0 0 0.5rem; }
+.room-stage > * { grid-area: 1 / 1; }
+.room-band { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0.75rem; align-items: center; padding: 0.4rem 0.75rem; border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.room-band[data-state='haunted'] { background: var(--highlight); border-style: dashed; border-color: var(--accent); }
+.room-band[data-state='clear'] { background: var(--surface); border-color: var(--ok); }
+.room-band[data-state='possessed'] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.room-reserve { visibility: hidden; pointer-events: none; }
+.start-hero.is-room h2 { font-size: 1.7rem; margin: 0.1rem 0 0.15rem; }
+.start-hero.is-room .start-lead { margin: 0 0 0.4rem; }
+.room-ghost { width: 3.6rem; height: 4rem; display: flex; align-items: center; justify-content: center; }
+.room-ghost .ghost-sprite { width: 3.56rem; height: 4rem; }
+.room-band[data-state='possessed'] .ghost-body { stroke: var(--surface); }
+.room-band[data-state='possessed'] .ghost-scribble { stroke: var(--surface); }
+.room-text p { margin: 0 0 0.15rem; max-width: 62rem; }
+.room-word { font-size: 1.4rem; line-height: 1.2; }
+@media (min-width: 48rem) {
+  /* Wide: ghost, word and sentences side by side; the word column has a fixed width so the sentences wrap the same in every state. */
+  .room-text { display: contents; }
+  .room-band { grid-template-columns: 3.6rem 9rem minmax(0, 1fr); }
+  .room-text p { max-width: none; }
+}
+.room-blocks { display: grid; }
+.room-block { grid-area: 1 / 1; }
+.room-sentence, .room-careful { font-weight: 700; }
+.room-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.4rem; }
+.room-controls .room-move { min-height: 2.5rem; min-width: 7.5rem; padding: 0.2rem 1rem; font-size: 1rem; }
+.room-note { flex: 1 1 14rem; margin: 0; color: var(--muted); font-size: 0.95rem; }
+.room-pick-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.room-lines { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; gap: 0.15rem; }
+.room-line {
+  display: grid;
+  grid-template-columns: 1.6rem 1.4rem 13rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  padding: 0 0.5rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.room-line.is-waiting { background: var(--highlight); box-shadow: inset 3px 0 0 var(--accent); }
+.room-line.is-marked { border-style: dashed; border-color: var(--accent); }
+.room-line.is-selected { outline: 3px solid var(--text); outline-offset: -2px; }
+.room-pick { display: flex; justify-content: center; }
+.room-pick input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.room-no { font-weight: 700; text-align: right; }
+.room-line code { white-space: pre; }
+.room-cap { font-family: var(--font-sans); min-width: 0; }
+.room-marks { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; justify-content: flex-end; }
+.room-wait, .room-mark { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.room-wait .ghost-sprite, .room-mark .ghost-sprite { width: 1.1rem; height: 1.2rem; flex: none; }
+.room-mark { margin-left: 0; }
+.room-actions { margin-top: 0.25rem; }
+.room-actions button { min-height: 2.5rem; padding: 0.25rem 1.25rem; font-size: 1rem; }
+#room-h:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 47.99rem) {
+  .room-board { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .room-line { grid-template-columns: 1.6rem 1.4rem minmax(0, 1fr); row-gap: 0.1rem; }
+  .room-pick { grid-row: 1 / span 3; }
+  .room-no { grid-row: 1 / span 3; }
+  .room-line code, .room-cap, .room-marks { grid-column: 3; }
+  .room-line code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .room-marks { justify-content: flex-start; }
+  /* Narrow: the ghost and the word share the first row, the sentences use the full width under them. */
+  .room-text { display: contents; }
+  .room-band { grid-template-columns: 3.6rem minmax(0, 1fr); }
+  .room-blocks { grid-column: 1 / -1; }
+  .room-actions button { width: 100%; }
+}
+html.record.start-mode .room-lines { gap: 0.15rem; }
+html.record.start-mode .start:has(.room) .start-hero h2 { font-size: 1.7rem; margin: 0.1rem 0 0.1rem; }
+html.record.start-mode .start:has(.room) .start-lead { margin-bottom: 0.3rem; font-size: 1rem; }
+/* Recording uses a 20 px body, which does not leave room for the score row, the band, the buttons and 8 lines in 720 px.
+   The room keeps the 16 px root size; the note under the buttons is left out (it is the same text in every state). */
+html.record.start-mode .room { font-size: 1rem; padding-top: 0.35rem; padding-bottom: 0.4rem; margin-bottom: 0; }
+html.record.start-mode .room-note { display: none; }
+html.record.start-mode .room-board { margin-bottom: 0.3rem; }
+html.record.start-mode .room-stage { margin-bottom: 0.3rem; }
+html.record.start-mode .room-controls { margin-bottom: 0.3rem; }
+html.record.start-mode .room-actions { margin-top: 0; }
+html.record.start-mode .room-line { padding-top: 0.05rem; padding-bottom: 0.05rem; }

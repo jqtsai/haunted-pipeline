@@ -22,7 +22,7 @@ All steering rules still apply. `src/core` stays free of DOM code and determinis
 7. If the user steps, runs, resets or edits the program while viewing an earlier cycle, then the system shall leave time-travel and show the live machine.
 8. The system shall keep the number of checkpoints at most 64 for any run, and shall replay at most one checkpoint interval of instructions per jump.
 9. The system shall announce the viewed cycle in the polite live region, and the slider shall have an accessible name that starts with its visible label.
-10. Where the 800-instruction quicksort fixture is run, the system shall support a jump to any cycle in under 200 ms in the Node test environment.
+10. Where the 800-instruction Shell sort fixture (`tests/fixtures/shell-sort.s`) is run, the system shall support a jump to any cycle in under 200 ms in the Node test environment.
 ## Requirement 2: Floating point (coprocessor 1 course subset)
 **User story:** As a student whose homework uses `l.d`, `mul.d` and syscall 3, I want my program to assemble and run instead of being rejected.
 1. The assembler shall accept `l.s`, `s.s`, `l.d`, `s.d` (and the real `lwc1`, `swc1`, `ldc1`, `sdc1`), `add`, `sub`, `mul`, `div`, `abs`, `neg`, `mov` with `.s` and `.d`, `sqrt.s`, `sqrt.d`, `cvt.s.d`, `cvt.s.w`, `cvt.d.s`, `cvt.d.w`, `cvt.w.s`, `cvt.w.d`, `trunc.w`, `round.w`, `ceil.w`, `floor.w` with `.s` and `.d`, `mtc1`, `mfc1`, `c.eq`, `c.lt`, `c.le` with `.s` and `.d`, and `bc1t`, `bc1f`.
@@ -34,7 +34,7 @@ All steering rules still apply. `src/core` stays free of DOM code and determinis
 7. In the pipeline model, FP arithmetic shall take one cycle in EX, FP loads shall have the load-use rule, `bc1t` and `bc1f` shall read the condition flag in ID, and `c.xx` shall write it. The Limitations section of the README and the UI shall say that FP operations are single-cycle.
 8. The input box shall accept decimal numbers for syscalls 6 and 7, and the error for a non-integer given to syscall 5 shall name the syscall.
 9. The error "Floating point is not supported in this simulator" shall no longer be produced.
-10. The file `tests/fixtures/matrix-fp.s` shall be a copy of the owner's matrix program, with no reference to the folder it came from anywhere in the repository. A test shall assemble it, run it on a hand-checked input and compare the console with a hand-checked expected output.
+10. The file `tests/fixtures/fp-smooth.s` shall be a from-scratch program that reads n and then n doubles, smooths them with a 3-point weighted moving average (`.align 3`, `.space`, `l.d`, `s.d`, `mul.d`, `add.d`, syscalls 5, 7 and 3, a procedure called with `jal`, a nested loop, loads followed by a dependent use) and prints the averages. A test shall assemble it, run it on a hand-checked input and compare the console with a hand-checked expected output, and another shall compare an inexact result with a reference summed in IEEE doubles.
 ## Requirement 3: MARS compatibility and differential test
 **User story:** As an instructor who knows MARS, I want the simulator to behave like MARS on the programs students write, with evidence.
 1. The assembler shall accept `.word`, `.half`, `.byte`, `.ascii`, `.asciiz`, `.space`, `.align`, `.globl` and `.eqv`, with MARS alignment rules (`.half` to 2, `.word` and `.float` to 4, `.double` to 8, `.align 0` turns automatic alignment off for the rest of the current data segment, until the next `.data`).

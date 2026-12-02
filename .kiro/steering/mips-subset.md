@@ -4,9 +4,9 @@ inclusion: always
 # MIPS subset and pipeline model (source of truth)
 
 Goal: run the small programs a typical intro course assigns (print string, add from memory, compare, summation loop,
-string reverse, Fibonacci array, bubble sort, recursive factorial, quicksort) without edits.
-Checked against real course homework: it uses `mul`, 3-operand `div`, `blez`, `beqz`/`bnez`, `bgt`/`ble`,
-bare-label `lw`/`sw`, `.align 2/3`, `.space`, `l.d`/`mul.d`/syscall 3 and 7, and ends with syscall 10.
+string reverse, Fibonacci array, bubble sort, recursive exponentiation, Shell sort) without edits.
+Checked against three from-scratch fixtures (`fast-power.s`, `shell-sort.s`, `fp-smooth.s`) that use `mul`, 3-operand `div`, `blez`, `beqz`/`bnez`, `bgt`/`ble`,
+bare-label `lw`/`sw`, `.align 2/3`, `.space`, `l.d`/`mul.d`/syscall 3 and 7, and end with syscall 10.
 Since v4 the subset also covers the course part of coprocessor 1 and the MARS directives and syscalls students use.
 
 ## Assembler

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { assemble } from '../../../src/core/assembler';
 import { Machine } from '../../../src/core/cpu/machine';
 import { simulatePipeline } from '../../../src/core/pipeline';
-import { analyze, firstPass, GROUPS_SHOWN } from '../../../src/ui/start/analysis';
+import { analyze, firstPass, ghostCells, GROUPS_SHOWN } from '../../../src/ui/start/analysis';
 const START = readFileSync(resolve(__dirname, '../../../src/examples/start-loop.s'), 'utf8');
 function core(source: string) {
   const asm = assemble(source);
@@ -36,8 +36,6 @@ describe('analyze', () => {
     const c = core(START);
     expect(a.on.cycles).toBe(c.on.totalCycles);
     expect(a.off.cycles).toBe(c.off.totalCycles);
-    expect(a.on.ghosts).toBe(c.on.hazards.length);
-    expect(a.off.ghosts).toBe(c.off.hazards.length);
     expect(a.instructions).toBe(c.trace.length);
     // Forwarding only changes timing (mips-subset.md invariant): off is never faster.
     expect(a.off.cycles).toBeGreaterThanOrEqual(a.on.cycles);
@@ -66,6 +64,51 @@ describe('analyze', () => {
     expect(analyze('main: frob $t0').ok).toBe(false);
     expect(analyze('main: li $t0, 1\n').ok).toBe(false); // runs off the end
   });
+});
+describe('ghost count = wasted cycles (stall plus flush), not hazards', () => {
+  const read = (name: string) => readFileSync(resolve(__dirname, `../../../src/examples/${name}`), 'utf8');
+  const programs: Record<string, string> = {
+    'start-loop.s': START,
+    'loop-sum.s': read('loop-sum.s'),
+    'load-use.s': read('load-use.s'),
+    'array-copy.s': read('array-copy.s'),
+  };
+  const wastedCells = (s: { result: { rows: { cells: { stage: string }[] }[] } }) =>
+    s.result.rows.reduce((n, r) => n + r.cells.filter((c) => c.stage === 'stall' || c.stage === 'flush').length, 0);
+  for (const [name, source] of Object.entries(programs)) {
+    it(`${name}: ghosts equal stall plus flush cycles for both settings`, () => {
+      const a = ok(source);
+      for (const s of [a.on, a.off]) expect(s.ghosts).toBe(s.result.stallCycles + s.result.flushCycles);
+    });
+    it(`${name}: ghosts(off) - ghosts(on) equals cycles(off) - cycles(on)`, () => {
+      const a = ok(source);
+      expect(a.off.ghosts - a.on.ghosts).toBe(a.off.cycles - a.on.cycles);
+    });
+    it(`${name}: the ghost cells of every row of the whole run add up to ghosts`, () => {
+      const a = ok(source);
+      expect(wastedCells(a.on)).toBe(a.on.ghosts);
+      expect(wastedCells(a.off)).toBe(a.off.ghosts);
+    });
+  }
+  it('start-loop.s gives 19 on and 52 off (43 stall + 9 flush)', () => {
+    const a = ok(START);
+    expect([a.on.ghosts, a.off.ghosts]).toEqual([19, 52]);
+    expect([a.off.result.stallCycles, a.off.result.flushCycles]).toEqual([43, 9]);
+  });
+});
+describe('ghostCells (numbers shown in the timeline)', () => {
+  for (const [name, setting] of [['on', 'on'], ['off', 'off']] as const) {
+    it(`forwarding ${name}: numbered cells are real stall or flush cells and add up to the lost cycles of the named groups`, () => {
+      const a = ok(START);
+      const s = a[setting];
+      const cells = ghostCells(s);
+      expect(cells.size).toBe(s.groups.reduce((n, g) => n + g.lost, 0));
+      const wasted = new Set<string>();
+      for (const r of s.result.rows) for (const c of r.cells) if (c.stage === 'stall' || c.stage === 'flush') wasted.add(`${r.seq}:${c.cycle}`);
+      for (const key of cells.keys()) expect(wasted.has(key), key).toBe(true);
+      expect([...new Set(cells.values())].sort()).toEqual(s.groups.map((_, i) => i + 1));
+    });
+  }
 });
 describe('firstPass', () => {
   it('covers the loop body from its label to the row after the branch', () => {

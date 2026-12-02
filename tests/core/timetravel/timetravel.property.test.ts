@@ -24,7 +24,7 @@ const reference = (src: string, k: number, input: number[] = []): string => {
   m.run(k);
   return m.digest();
 };
-const QUICK_INPUT = [8, 5, 3, 9, -1, 0, 3, 7, 2];
+const SORT_INPUT = [10, 31, -4, 15, 9, 0, 22, -4, 7, 18, 3];
 
 describe('time travel', () => {
   it('V4-1: stepping back one cycle and forward again returns an identical state', () => {
@@ -54,14 +54,16 @@ describe('time travel', () => {
   });
 
   it('V4-2 (long run): with checkpoints in use, jumps still equal a fresh replay', () => {
-    const src = readFileSync('tests/fixtures/quicksort.s', 'utf8');
-    const m = new Machine(assembleOk(src), { input: QUICK_INPUT });
+    const src = readFileSync('tests/fixtures/shell-sort.s', 'utf8');
+    const m = new Machine(assembleOk(src), { input: SORT_INPUT });
     m.run();
     const result = simulatePipeline(m.trace, { forwarding: true, branchResolution: 'ID' });
+    // The jumps below (up to cycle 401) only mean something if the run is longer than that.
+    expect(result.totalCycles).toBeGreaterThan(401);
     const tt = new TimeTravel(m);
     for (const n of [result.totalCycles, 5, 400, 399, 401, 0, 123, result.totalCycles - 1, 77]) {
       const k = retiredBy(result, n);
-      expect(tt.seek(k).digest()).toBe(reference(src, k, QUICK_INPUT));
+      expect(tt.seek(k).digest()).toBe(reference(src, k, SORT_INPUT));
     }
   });
 
@@ -86,7 +88,7 @@ describe('time travel', () => {
   });
 
   it('V4-4: with 800 or more instructions there are at most 64 checkpoints and a jump replays less than one interval', () => {
-    const src = readFileSync('tests/fixtures/quicksort.s', 'utf8');
+    const src = readFileSync('tests/fixtures/shell-sort.s', 'utf8');
     const input = [40, ...Array.from({ length: 40 }, (_, i) => ((i * 37) % 101) - 50)];
     const m = new Machine(assembleOk(src), { input });
     m.run();

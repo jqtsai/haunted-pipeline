@@ -72,19 +72,22 @@ test('time travel: no serious or critical axe violations at an earlier cycle (En
   expect(await noHScroll(page)).toBe(true);
 });
 
-test('floating point: the matrix program runs in the page and the FP panel shows hex, float and double', async ({ page }) => {
+test('floating point: the moving-average program runs in the page and the FP panel shows hex, float and double', async ({ page }) => {
   // Two full axe scans of a 200-row timeline page: about 50 s alone, more with 4 parallel workers.
   test.slow();
   const { readFileSync } = await import('node:fs');
-  const src = readFileSync('tests/fixtures/matrix-fp.s', 'utf8');
+  const src = readFileSync('tests/fixtures/fp-smooth.s', 'utf8');
   await page.goto('./');
   await page.locator('textarea').first().fill(src);
-  await page.locator('#syscall-input').fill('1 1 1 0.1 0.2 3');
+  // Reference in IEEE doubles, same order as the program: ((0 + 0.25 a) + 0.5 b) + 0.25 c.
+  const want = String(((0 + 0.25 * 1.1) + 0.5 * 2.3) + 0.25 * 3.7);
+  expect(want).toBe('2.3499999999999996');
+  await page.locator('#syscall-input').fill('3 1.1 2.3 3.7');
   await page.locator('#syscall-input').press('Enter');
   await page.getByRole('button', { name: /^Run/ }).click();
-  await expect(page.locator('#console-output')).toContainText('0.7000000000000001');
+  await expect(page.locator('#console-output')).toContainText(want);
   const panel = page.locator('#fpregisters-mount');
-  await expect(panel.locator('tr', { hasText: '$f12' }).first()).toContainText('0.7000000000000001');
+  await expect(panel.locator('tr', { hasText: '$f12' }).first()).toContainText(want);
   await expect(panel).toContainText('Condition flags');
   expect(await serious(page)).toEqual([]);
   await page.locator('#lang-select').selectOption('zh-TW');
