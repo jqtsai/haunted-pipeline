@@ -32,13 +32,17 @@ branches resolved in ID. The result is the final registers, memory and console t
 1. THE SYSTEM SHALL keep room 1 as the guided demo exactly as before. After its move the one filled button is "Next room:
    two ghosts".
 2. WHILE the player is in room 2 or 3, THE SYSTEM SHALL replace the code and result cards by one list of line cards:
-   line number, code, plain caption and native buttons "Move up" and "Move down" (24 px or more, an accessible name that
-   starts with the visible text and holds the line number), and no timeline.
-3. WHEN a line moves, THE SYSTEM SHALL move focus to the moved line's button.
+   line number, code, plain caption and one native radio per movable line (accessible name "Select line N"), and no
+   timeline. One fixed pair of native buttons "Move up" and "Move down" (24 px or more) sits above the list, in one place,
+   and acts on the selected line.
+3. WHEN a line moves, THE SYSTEM SHALL keep that line selected and keep focus on the Move button that was pressed.
+   IF that button becomes disabled because the line reached an edge, THEN THE SYSTEM SHALL move focus to the Move button
+   of the other direction.
 4. THE SYSTEM SHALL put the ghost sprite on the line that waits, with the text "waits for line N".
 5. WHILE the order is possessed, THE SYSTEM SHALL mark the two lines of the sentence with text and with a different
    ghost pose, not colour alone.
-6. THE SYSTEM SHALL show above the list, in a live region, the state in words, the ticks, the ghosts and the sentence.
+6. THE SYSTEM SHALL show above the list a row of three text tiles (ticks, ghosts, answer register), a state band and, in a
+   live region, the state in words and the sentence. Nothing above the list changes height between states.
 7. THE SYSTEM SHALL offer Undo and Start over; WHEN the order is clear, THE SYSTEM SHALL make the next room (or "Open
    the full simulator" after room 3) the one filled button.
 8. WHEN room 3 has no move yet, THE SYSTEM SHALL say only "Careful: the nearest line is not always the right one."
@@ -46,7 +50,9 @@ branches resolved in ID. The result is the final registers, memory and console t
    and, before room 2, "A fast program that gives the wrong answer is not fixed. Make it fast and keep the answer."
    Sentences are chosen by the count (1 or not 1), never by a plural category.
 10. WHERE the address holds `?record=1&room=2` or `&room=3`, THE SYSTEM SHALL open that room directly.
-11. THE SYSTEM SHALL fit 1280 x 720 without scrolling the page, and at 375 px without scrolling it sideways.
+11. THE SYSTEM SHALL fit the room inside 1280 x 720, and at 375 px not scroll the page sideways. Known limits: at
+   1280 x 720 in normal mode the two-line page footer is below the fold (up to 109 px of scroll); at 375 px the list starts
+   about 600 to 740 px below the title; `?record=1` shows room text at 16 px.
 12. THE SYSTEM SHALL animate nothing by itself and respect `prefers-reduced-motion`.
 ## Requirement 5: Wording
 1. THE SYSTEM SHALL name no school, course, person, assignment or other product, and claim to be neither first nor only.

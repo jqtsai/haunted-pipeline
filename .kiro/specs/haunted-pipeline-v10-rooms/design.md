@@ -31,8 +31,11 @@ writes), WAW (both write). A pair is reversed when `b` now sits above `a`. Then 
   "move line 5 up" now offers none).
 - P11 The sentence for count 1 and for any other count differ only by the count (ghosts, ticks); never by plural category.
 ## Page
-Rooms 2 and 3: heading, status region (`role="status"`, polite) with state, ticks, ghosts and the sentence, one `<ol>` of
-line cards (number, code, caption, ghost sprite and "waits for line N", marks "runs too early" / "runs too late" with a
-second ghost pose when possessed, buttons Move up and Move down named "Move up, line N"), then Undo, Start over, next
-room. Focus follows the moved line (the same button direction, or the other one at an edge). Nothing moves by itself.
+Rooms 2 and 3: heading, status region (`role="status"`, polite) with the state and the sentence,
+three text tiles, a state band, one fixed pair of buttons "Move up" and "Move down" and one `<ol>` of line cards
+(number, code, caption, one native radio "Select line N" on each movable line, ghost sprite and "waits for line N",
+marks "runs too early" / "runs too late" with a second ghost pose when possessed), then Undo, Start over, next room.
+A click on a movable row also selects it. The selected line stays selected while it moves; the buttons are disabled at
+an edge. The tiles and the band carry a hidden copy of their longest texts (found by evaluating every order) in the same
+grid cell, so nothing above the list changes height. Nothing moves by itself.
 Progress is not stored; `?record=1&room=N` opens room N.

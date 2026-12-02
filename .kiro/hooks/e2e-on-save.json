@@ -8,7 +8,7 @@
       "matcher": "(^|/)tests/e2e/.*",
       "action": {
         "type": "command",
-        "command": "npx playwright test --only-changed --workers=1 --reporter=line 2>&1 | tail -n 15",
+        "command": "bash -o pipefail -c 'npx playwright test --only-changed --workers=1 --reporter=line 2>&1 | tail -n 15'",
         "timeout": 600
       }
     }

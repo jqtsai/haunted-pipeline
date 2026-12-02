@@ -8,7 +8,7 @@
       "matcher": "(^|/)(src|tests)/.*",
       "action": {
         "type": "command",
-        "command": "npx vitest run --changed --reporter=dot --silent 2>&1 | tail -n 15",
+        "command": "bash -o pipefail -c 'npx vitest run --changed --passWithNoTests --reporter=dot --silent 2>&1 | tail -n 15'",
         "timeout": 120
       }
     }

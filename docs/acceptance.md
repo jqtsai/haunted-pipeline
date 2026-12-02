@@ -309,7 +309,7 @@ The numbers, buttons and layout below describe the v8 start view. v9 replaced th
 - **Tour:** 5 stops on the start view, then **Continue the tour in the full simulator** opens the 11-stop tour. Esc and Close put the start view back and return focus to **Take the tour**.
 - **Screenshots:** `docs/screenshots/haunted-pipeline-v8-start-1280x720.png`, `-after-run-1280x720.png`, `-forwarding-off-1280x720.png`, `-mobile-375x812.png`, `-recording-1280x720.png`, `-recording-after-run-1280x720.png`, `-tour-1280x720.png` (all `haunted-pipeline-v8-*`).
 - **Known gaps:** the six non-English start-view texts are machine-translated and not reviewed by native speakers. No screen-reader session was run. At 1280 x 720 the tour card covers the bottom of the page, as in v7.
-## v9 (spec `haunted-pipeline-v9-plain-start`, uncommitted, awaiting review)
+## v9 (spec `haunted-pipeline-v9-plain-start`, committed in `ad94069`)
 ### Plain start view
 - **Page:** 7-line example (`src/examples/start-plain.s`), stations and timeline cells in plain words, one ghost line, the move ("Move line 5 up") and "Put it back". The v8 forwarding switch, ghost groups and first-pass timeline are gone from the start view; the full simulator is unchanged.
 - **Numbers (from `analyze()`, checked against a hand count from the trace):** 12 ticks with 1 wasted (load-use); after the move 11 ticks with none.
@@ -349,7 +349,7 @@ The numbers, buttons and layout below describe the v8 start view. v9 replaced th
 - **Specs.** The project is built from specs in `.kiro/specs/`: `haunted-pipeline-mvp` (14 requirements, a design with 27 numbered properties, 25 tasks), `haunted-pipeline-v2`, `haunted-pipeline-v3` (9 requirements, 12 tasks; its CLI and MCP server were built as tasks 4 and 5) and `haunted-pipeline-v4` (9 requirements in EARS form, a design with 32 numbered properties V4-1 to V4-32, 16 tasks). Each task names the requirements it satisfies, and each property-based test names the design property it checks (P1 to P27, V1 to V9, V4-1 to V4-32). Each top-level task is one commit.
 - **Steering.** Five always-included files in `.kiro/steering/` (v3 added `accessibility.md`, the WCAG 2.2 AA rules): `product.md` (audience, non-goals, tone), `tech.md` (TypeScript strict, Vite, no runtime network, pure core, one commit per task), `structure.md` (folder layout; the pipeline consumes the functional trace and does not re-implement ALU semantics) and `mips-subset.md` (the ISA subset and the pipeline rules; every module cites the rule it implements). In v4, `mips-subset.md` was updated first for coprocessor 1, the MARS directives and syscalls and delayed branching, then corrected three times when evidence showed it was wrong: the MARS source in the jar (`cvt.w` truncates, only `add.s` overflows), the differential test (MARS's pseudo-instruction expansions) and property V4-13 (`.align 0`).
 - **Hooks.** Three files in `.kiro/hooks/`:
-  - `test-on-save.json` (PostFileSave on `src/` and `tests/`) runs `npm test` (v5: `npx vitest run --changed`).
+  - `test-on-save.json` (PostFileSave on `src/` and `tests/`) runs `npm test` (v5: `npx vitest run --changed`).  Later: both command hooks run through `bash -o pipefail -c '... | tail -n 15'`, so a failing test or e2e run returns a non-zero exit code while the output stays short (checked with a failing vitest run, see the hooks entry at the end).
   - `e2e-on-save.json` (PostFileSave on `tests/e2e/`) runs `npm run e2e` (v3; v5: only changed specs, one worker).
   - `readme-on-spec-change.json` (PostFileSave on steering and spec markdown) asks the agent to bring the README in line with the changed rule.
 - **Custom agent (v4).** `.kiro/agents/pipeline-reviewer.md`, a read-only reviewer written with Kiro's custom-agent-creator and run as a sub-agent on the v4 diff. Its findings and what was done with each are in the task 13 entry.
@@ -360,7 +360,7 @@ The numbers, buttons and layout below describe the v8 start view. v9 replaced th
   Not counted here: the write-through cache bug (found by the pipeline-reviewer agent; the property V4-20b was written afterwards to guard it), the Java number-text ties (found by a comparison script against a JVM) and the MARS expansion differences (found by the differential test).
 
 ## v10 rooms (review round)
-Date: 2026-12-02. Commit: not committed yet.
+Date: 2026-12-02. Commit: `ad94069` ("v9 and v10: plain start view, rooms, new fixtures"). The numbers below were measured on the working tree before that commit and were not rerun at the commit, except where the closing entry says so.
 Ran:
 - `npx tsc --noEmit`, `npm test` (86 files, all passed), `npm run build`.
 - `tests/e2e/v8.spec.ts` and `tests/e2e/v10.spec.ts` with `--workers=2` (78 tests). v10: rooms 1 to 3 by mouse and by keyboard only; Move up twice at the same screen coordinates in room 3; the possessed sentence and tiles; Undo, Start over and a language switch in the middle of a room; the tour stop; in seven languages and both rooms, the distance from the title to the list is equal for haunted, possessed and clear at 1280 x 720 and 375 px; the room is inside 720 px (normal and `?record=1`); no sideways page scroll at 375 px; axe 0 serious or critical for haunted, possessed and clear.
@@ -379,4 +379,12 @@ Ran:
 - `tests/tools/fresh.test.ts`: fails when a license file is edited or deleted (checked by hand, then restored); a new test checks that the packages named in the file are exactly the bundled ones.
 - `npx tsc --noEmit`, `npm test` (86 files), `npm run build`.
 - The steering files `product.md`, `tech.md`, `structure.md` and `mips-subset.md` were rewritten with no rule changed; every inline code span and number in them is the same set as before, and `tests/core/isa.test.ts` still matches the "Real instructions" list.
+Did not run: `npm run e2e`, `npm run mutate`, `npm run mars-diff`.
+## Hooks exit code and v10 documents sync
+Date: 2026-12-02. Branch `v8-start`. No change to `src/`, tests or the simulator.
+- **Problem:** `test-on-save.json` and `e2e-on-save.json` ended in `| tail -n 15`, so the hook returned the exit code of `tail` (always 0) and hid a failed run.
+- **Change:** both commands are now `bash -o pipefail -c '<command> 2>&1 | tail -n 15'`; the vitest hook also passes `--passWithNoTests`, so a save with no related test file is not reported as a failure.
+- **v10 documents:** requirements, design and tasks of `haunted-pipeline-v10-rooms` now describe the fixed Move up / Move down pair with one radio per line, mark all tasks done and list the known layout limits.
+- **MARS and mutation numbers:** unchanged and still dated "measured before the fixtures were replaced on 30 November 2026". They were not rerun on this branch.
+- **Run:** `npm test` (86 files, 1134 tests, all passed) and `npm run build` (passed). A deliberately failing vitest file run through the new hook command returned exit code 1 and was then deleted; a save with no related tests returns 0.
 Did not run: `npm run e2e`, `npm run mutate`, `npm run mars-diff`.
