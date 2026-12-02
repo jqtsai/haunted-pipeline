@@ -399,3 +399,8 @@ Date: 2026-12-02. Validated by Codex in a Linux Codespace (Node 22, Playwright 1
   - The moved label in the timeline's first column has `max-width: 100%` and wraps (`white-space: normal`, `overflow-wrap: anywhere`) instead of `width: max-content`.
 - **Run on the laptop after the fix:** `npm test`, `npm run build`, and only these e2e tests, one worker: `v10.spec.ts` "nothing above the list changes height" and "fits 1280 x 720 when recording" in all seven languages (21 of 21 passed, including es rooms 2 and 3 and the 375 px runs) and `v8.spec.ts` "start view in vi" (4 of 4 passed).
 - **Not run:** the full e2e after the fix. The full run stays at 157 of 161 on `bb9c143` until Codex reruns it on Linux; the laptop results above are macOS Chromium and do not replace it. Mutation testing was not rerun.
+## Linux regression of `cc5c2bd`
+Date: 2026-12-02. Validated by Codex in a Linux Codespace on commit `cc5c2bd` (Chromium, Node 22.23.4, Playwright 1.65.1, one worker). Its logs are outside the repository.
+- **Full e2e:** **161 of 161 passed.** The four tests that failed on `bb9c143` (Spanish rooms 2 and 3 at 1280 x 720; Vietnamese start view after the move, normal and recording) pass. The 157 of 161 result in the previous entry stays as the record of `bb9c143`.
+- **MARS differential:** not rerun for `cc5c2bd`. The 59 of 59 identical result is from the earlier run on `bb9c143` (previous entry). `cc5c2bd` changed only CSS and documents, not the simulator.
+- **Not rerun:** mutation testing (scores still date from before 30 November 2026), the larger MARS run (626) and the self-test.
