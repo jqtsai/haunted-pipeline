@@ -28,12 +28,12 @@ test('V6-9: at 1280 x 720, after Run on the default example, the timeline and th
   const ghost = await page.locator('table.timeline button.ghost-button').first().boundingBox();
   expect(ghost!.y + ghost!.height).toBeLessThanOrEqual(720);
 });
-test('V6-8: the page order is header, program and controls, result card, timeline, ghosts, then the rest; DOM order equals visual order', async ({ page }) => {
+test('V6-8: the page order is header, program and controls, result card, time travel, timeline, ghosts, then the rest; DOM order equals visual order', async ({ page }) => {
   await page.goto('./');
   await run(page).click();
   await expect(page.locator('table.timeline')).toBeVisible();
   const names = await page.locator('main > section').evaluateAll((sections) => sections.map((s) => document.getElementById(s.getAttribute('aria-labelledby')!)!.textContent!.trim()));
-  expect(names.slice(0, 6)).toEqual(['Program', 'Controls', 'Pipeline timeline', 'Ghosts (hazards)', 'Cycles', 'Time travel']);
+  expect(names.slice(0, 6)).toEqual(['Program', 'Controls', 'Time travel', 'Pipeline timeline', 'Ghosts (hazards)', 'Whole-run totals']);
   expect(names.slice(-5)).toEqual(['Floating-point registers', 'Memory', 'Branch predictor', 'Haunted Cache', 'Exorcism challenges']);
   // reading order (top, then left) equals DOM order
   const boxes = await page.locator('main > section').evaluateAll((s) => s.map((x) => { const r = x.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; }));
