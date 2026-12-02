@@ -48,7 +48,7 @@ describe('structure', () => {
     expect(document.querySelectorAll('footer').length).toBe(1);
     const sections = [...document.querySelectorAll('main > section')];
     expect(sections.map((s) => document.getElementById(s.getAttribute('aria-labelledby')!)?.textContent)).toEqual([
-      'Program', 'Controls', 'Pipeline timeline', 'Ghosts (hazards)', 'Cycles', 'Time travel', 'Registers', 'Console', 'Floating-point registers', 'Memory', 'Branch predictor', 'Haunted Cache', 'Exorcism challenges',
+      'Program', 'Controls', 'Time travel', 'Pipeline timeline', 'Ghosts (hazards)', 'Whole-run totals', 'Registers', 'Console', 'Floating-point registers', 'Memory', 'Branch predictor', 'Haunted Cache', 'Exorcism challenges',
     ]);
   });
 

@@ -68,6 +68,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
   const exportButton = h('button', { type: 'button', id: 'export-svg', onclick: () => actions.exportSvg() }, t('tl.export'));
   const indicator = h('span', { class: 'timeline-page-indicator', 'aria-live': 'polite' });
   // axe landmark-unique: the scrolling region needs its own name, not the panel heading's.
+  const nowChip = h('span', { class: 'now-chip', id: 'tl-now-chip', hidden: true });
   const wrap = h('div', { class: 'timeline-wrap', role: 'region', 'aria-label': t('tl.region') });
   const detail = `${t('tl.noteStrong')}${t('tl.note2')}`;
   mount.append(
@@ -76,7 +77,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       h('details', { class: 'help-disclosure' },
         h('summary', { 'aria-label': `? ${detail}` }, '?'),
         h('p', { class: 'note' }, h('strong', {}, t('tl.noteStrong')), t('tl.note2')))),
-    h('div', { class: 'timeline-nav' }, prev, next, exportButton, indicator),
+    h('div', { class: 'timeline-nav' }, prev, next, exportButton, indicator, nowChip),
     wrap,
   );
 
@@ -140,6 +141,29 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
     target.focus();
   }
 
+  /** Brings the viewed cycle's column into the grid's own scroll area; the page never scrolls. */
+  function revealCycle(): void {
+    const th = wrap.querySelector<HTMLElement>('thead th.is-now');
+    if (th === null) return;
+    const instr = wrap.querySelector<HTMLElement>('tbody th[scope="row"]')?.offsetWidth ?? 0;
+    const left = th.offsetLeft;
+    const right = left + th.offsetWidth;
+    // The first column is sticky, so the visible cycle area starts after it.
+    if (left - instr < wrap.scrollLeft || right > wrap.scrollLeft + wrap.clientWidth) {
+      wrap.scrollLeft = Math.max(0, left - instr - Math.max(0, (wrap.clientWidth - instr - th.offsetWidth) / 2));
+    }
+  }
+  /** Also keeps the rows that are inside the pipeline at the viewed cycle in the grid's visible rows. */
+  function revealRows(): void {
+    const cells = [...wrap.querySelectorAll<HTMLElement>('tbody td.is-now[class*="stage-"]')];
+    const first = cells[0]?.parentElement;
+    const last = cells[cells.length - 1]?.parentElement;
+    if (first == null || last == null) return;
+    const head = wrap.querySelector<HTMLElement>('thead')?.offsetHeight ?? 0;
+    const top = first.offsetTop - head;
+    const bottom = last.offsetTop + last.offsetHeight;
+    if (top < wrap.scrollTop || bottom > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = Math.max(0, top);
+  }
   return {
     render(view) {
       if (view.program !== lastProgram) {
@@ -155,6 +179,7 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
         indicator.hidden = true;
         exportButton.disabled = true;
         indicator.textContent = '';
+        nowChip.hidden = true;
         wrap.replaceChildren(h('p', { class: 'note', style: 'padding: 0.5rem' },
           t(view.program === null ? 'tl.emptyRun' : 'tl.emptyNone')));
         return null;
@@ -194,6 +219,8 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       prevSettings = view.settings;
       prevTraceLength = view.trace.length;
       const now = view.cycle ?? null;
+      nowChip.hidden = now === null;
+      nowChip.textContent = now === null ? '' : t('tl.nowLabel', { n: now });
       const cycles: number[] = [];
       for (let c = w.firstCycle; c <= w.lastCycle; c++) cycles.push(c);
       const head = h('tr', {},
@@ -289,12 +316,16 @@ export function createTimeline(mount: HTMLElement, actions: TimelineActions): Ti
       target ??= wrap.querySelector<HTMLElement>('[data-r="0"][data-c="0"]');
       if (target !== null) {
         target.setAttribute('tabindex', '0');
-        if (hadFocus) target.focus();
+        if (hadFocus) target.focus({ preventScroll: true });
         else if (view.selected !== null) {
           // Scroll the grid (not the page) so the selected ghost is visible.
           wrap.scrollLeft = Math.max(0, target.offsetLeft - wrap.clientWidth / 2);
           wrap.scrollTop = Math.max(0, (target.parentElement as HTMLElement).offsetTop - wrap.clientHeight / 2);
         }
+      }
+      if (now !== null) {
+        revealCycle();
+        revealRows();
       }
       return w;
     },

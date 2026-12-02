@@ -94,8 +94,11 @@ export function createTour(button: HTMLElement, host: TourHost, steps: readonly 
   }
   function setHighlight(el: Element | null): void {
     highlighted?.classList.remove('tour-highlight');
+    highlighted?.querySelector(':scope > .tour-area-label')?.remove();
     highlighted = el;
     el?.classList.add('tour-highlight');
+    // Dashed frame + this text: "the area the tour is describing". The viewed cycle column uses a solid frame.
+    el?.prepend(h('span', { class: 'tour-area-label' }, t('tour.areaLabel')));
   }
   async function show(): Promise<void> {
     if (card === null) return;

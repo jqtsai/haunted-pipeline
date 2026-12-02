@@ -66,7 +66,7 @@ test('time travel: no serious or critical axe violations at an earlier cycle (En
   await page.locator('#lang-select').selectOption('zh-TW');
   await runLoopSum(page, /^執行$/);
   await page.locator('#tt-start').click();
-  await expect(page.locator('#tt-position')).toContainText('正在檢視第 0 個週期');
+  await expect(page.locator('#tt-position')).toContainText('正在檢視第 0 拍');
   expect(await serious(page)).toEqual([]);
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await noHScroll(page)).toBe(true);

@@ -148,9 +148,10 @@ a {
   /* v6 R1.1: ghosts first. The timeline follows the program and the controls; registers and the rest come after. */
   grid-template-areas:
     'editor controls'
+    'timetravel timetravel'
     'timeline timeline'
     'hazards hazards'
-    'totals timetravel'
+    'totals totals'
     'registers console'
     'fpregisters fpregisters'
     'memory memory'
@@ -185,7 +186,7 @@ a {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'editor' 'controls' 'timeline' 'hazards' 'totals' 'timetravel' 'registers' 'console' 'fpregisters' 'memory' 'predictor' 'cache' 'challenges';
+    grid-template-areas: 'editor' 'controls' 'timetravel' 'timeline' 'hazards' 'totals' 'registers' 'console' 'fpregisters' 'memory' 'predictor' 'cache' 'challenges';
   }
 }
 
@@ -619,6 +620,8 @@ td.is-changed {
 .timeline col.col-cycle { width: var(--tl-cycle); }
 
 .timeline thead th {
+  /* Above the body cells (position: relative) so the cycle numbers stay readable when the grid scrolls. */
+  z-index: 2;
   height: 2rem;
   background: var(--surface2);
   color: var(--muted);
@@ -646,7 +649,7 @@ td.is-changed {
 
 .timeline thead th:first-child {
   left: 0;
-  z-index: 2;
+  z-index: 3;
   text-align: left;
 }
 
@@ -988,10 +991,33 @@ body.tour-open {
   padding-bottom: 13rem;
 }
 .tour-highlight {
-  outline: 4px solid var(--accent);
+  position: relative;
+  outline: 4px dashed var(--accent);
   outline-offset: 3px;
-  scroll-margin-top: 0.5rem;
+  scroll-margin-top: 2.25rem;
 }
+.tour-area-label {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 7px);
+  padding: 0.05rem 0.5rem;
+  border: 2px dashed var(--accent);
+  background: var(--surface2);
+  color: var(--text);
+  font: 700 0.8rem/1.3 var(--font-mono, monospace);
+  white-space: nowrap;
+}
+/* The viewed cycle: solid frame and a text chip ("Viewing: cycle N"), never dashed. */
+.now-chip {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 3px solid var(--accent);
+  background: var(--current);
+  color: var(--text);
+  font-weight: 700;
+}
+.now-chip[hidden] { display: none; }
+.timeline-nav .now-chip { margin-left: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .tour-highlight {
     transition: outline-color 0.3s ease;
@@ -1012,16 +1038,22 @@ body.tour-open {
 }
 
 /* ---- v4 R1: time travel ---- */
-.tt-slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }
-.tt-slider-row input[type='range'] { flex: 1 1 12rem; min-width: 0; min-height: 24px; accent-color: var(--accent); }
-.tt-go input[type='number'] { width: 7rem; }
-.tt-position { margin: 0.5rem 0 0.25rem; }
+.tt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+.tt-bar .button-row { margin: 0; }
+.tt-bar .tt-go { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.tt-slider-row { display: flex; flex: 1 1 12rem; align-items: center; gap: 0.5rem; margin: 0; }
+.tt-slider-row input[type='range'] { flex: 1 1 8rem; min-width: 0; min-height: 24px; accent-color: var(--accent); }
+.tt-go input[type='number'] { width: 5rem; }
+.tt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-top: 0.5rem; }
+.tt-position { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.panel-timetravel > h2 { margin-bottom: 0.25rem; }
+.panel-timetravel .note { margin: 0 0 0.4rem; }
 .tt-stages { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
 .tt-stages li { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.2rem 0.5rem; background: var(--surface2); }
 .tt-stage { font-weight: 700; color: var(--accent); margin-right: 0.35rem; }
 /* The viewed cycle: an accent frame; later cells drop their stage colour and use muted text (contrast pairs muted/surface). */
-.timeline thead th.is-now { background: var(--current); color: var(--text); outline: 2px solid var(--accent); outline-offset: -2px; }
-.timeline td.is-now { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+.timeline thead th.is-now { background: var(--current); color: var(--text); outline: 3px solid var(--accent); outline-offset: -3px; }
+.timeline td.is-now { box-shadow: inset 3px 0 0 var(--accent), inset -3px 0 0 var(--accent); }
 .timeline td.is-future, .timeline thead th.is-future { background: var(--surface); color: var(--muted); }
 
 /* ---- v4 R4: Haunted Cache ---- */
@@ -2037,3 +2069,58 @@ html.record.start-mode .room-stage { margin-bottom: 0.3rem; }
 html.record.start-mode .room-controls { margin-bottom: 0.3rem; }
 html.record.start-mode .room-actions { margin-top: 0; }
 html.record.start-mode .room-line { padding-top: 0.05rem; padding-bottom: 0.05rem; }
+
+/* Rows scrolled under the sticky header must not show through it. */
+.timeline thead th { z-index: 2; }
+/* Time travel sits above the timeline, so it is kept to three short rows: title + hint, controls, summary. */
+.panel-timetravel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; padding-top: 0.5rem; }
+.panel-timetravel > h2 { margin: 0 0 0.2rem; font-size: 1.15rem; }
+.panel-timetravel > div { flex: 1 1 100%; }
+.panel-timetravel > #timetravel-mount { display: contents; }
+.panel-timetravel .tt-bar, .panel-timetravel .tt-summary { flex: 1 1 100%; }
+.panel-timetravel #tt-help { flex: 1 1 18rem; margin: 0 0 0.2rem; }
+.panel-timetravel .tt-summary { margin-top: 0.3rem; }
+.panel-timetravel .tt-stages li { padding-block: 0.05rem; }
+.panel-timetravel button { min-height: 2rem; padding-block: 0.15rem; }
+
+/* After Run on a short screen, the timeline heading, hint and export button share one row and the time-travel
+   panel shrinks to its controls and summary, so the first ghosts still fit a 1280 x 720 frame. */
+@media (min-width: 961px) and (max-height: 800px) {
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; padding-top: 0.5rem; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline > h2 { float: none; margin: 0; font-size: 1.3rem; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline > h2::before { display: none; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline #timeline-mount { display: contents; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline .timeline-intro { flex: 1 1 20rem; min-height: 0; padding: 0; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline .timeline-nav { clear: none; margin: 0; flex: 0 0 auto; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timeline .timeline-wrap { flex: 1 1 100%; margin-top: 0.4rem; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timetravel { padding-top: 0.35rem; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timetravel #tt-help { display: none; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timetravel > h2 { flex: 0 0 auto; margin: 0; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timetravel .tt-bar { flex: 1 1 40rem; }
+  html:not(.record) .layout:has(#result-card[data-state='done']) .panel-timetravel .tt-summary { margin-top: 0.2rem; }
+}
+/* Recording mode (1280 x 720, larger text): same one-row timeline heading, and the summary row keeps the
+   viewed-cycle chip and the IF..WB list together (the long sentence stays for assistive technology). */
+html.record .panel-timeline { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; }
+html.record .panel-timeline > h2 { margin: 0; font-size: 1.4rem; }
+html.record .panel-timeline > h2::before { display: none; }
+html.record .panel-timeline #timeline-mount { display: contents; }
+html.record .panel-timeline .timeline-intro { flex: 1 1 14rem; min-height: 0; padding: 0; }
+html.record .panel-timeline .timeline-nav { margin: 0; flex: 0 0 auto; }
+html.record .panel-timeline .timeline-wrap { flex: 1 1 100%; margin-top: 0.3rem; }
+html.record .panel-timetravel #tt-help { display: none; }
+html.record .panel-timetravel .tt-position-text {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+html.record .panel-timetravel .tt-position { flex-wrap: nowrap; }
+html.record .panel-timetravel > h2 { flex: 0 0 auto; margin: 0; font-size: 1rem; }
+html.record .panel-timetravel .tt-bar { flex: 1 1 0; min-width: 0; }
+html.record .panel-timetravel .tt-slider-row { flex: 1 1 6rem; }
+html.record .panel-timetravel { padding-top: 0.2rem; }
+html.record .panel-timeline { padding-top: 0.3rem; }
+html.record .panel-timeline .timeline-nav button { min-height: 1.6rem; padding-block: 0.1rem; font-size: 0.85rem; }
+html.record .panel-timeline .help-disclosure summary { min-height: 1.6rem; }
+html.record .timeline td, html.record .timeline th[scope='row'] { padding-block: 0.05rem; }
+html.record .timeline td { height: 2.1rem; }
+html.record .panel-timetravel .tt-summary { margin-top: 0.1rem; }
+html.record .panel-timeline .timeline-wrap { margin-top: 0.15rem; }

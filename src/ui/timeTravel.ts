@@ -46,6 +46,10 @@ export function createTimeTravel(mount: HTMLElement, actions: TimeTravelActions)
     if (number.value.trim() !== '' && Number.isInteger(v)) go(v);
   });
   const position = h('p', { class: 'tt-position', id: 'tt-position' });
+  // Solid frame + text: the column being viewed (the tour's area frame is dashed and says "Tour area").
+  const nowChip = h('span', { class: 'now-chip', id: 'tt-now-chip' });
+  const positionText = h('span', { class: 'tt-position-text' });
+  position.append(nowChip, positionText);
   const stagesList = h('ol', { class: 'tt-stages', 'aria-label': t('tt.stagesLabel') });
   const group = h('div', { class: 'button-row tt-buttons', role: 'group', 'aria-label': t('tt.groupLabel') }, start, back, fwd, end, live);
   group.addEventListener('keydown', (e) => {
@@ -61,13 +65,15 @@ export function createTimeTravel(mount: HTMLElement, actions: TimeTravelActions)
     e.preventDefault();
     move();
   });
+  // Buttons, slider and "Go to cycle" share the top rows; the viewed cycle and the IF..WB summary sit
+  // right under them, directly above the timeline, so all of it fits one 1280x720 screen.
   mount.append(
     h('p', { class: 'note', id: 'tt-help' }, uiT('tt.help')),
-    group,
-    h('div', { class: 'tt-slider-row' }, h('label', { for: 'tt-slider' }, t('tt.slider')), slider),
-    form,
-    position,
-    stagesList,
+    h('div', { class: 'tt-bar' },
+      group,
+      h('div', { class: 'tt-slider-row' }, h('label', { for: 'tt-slider' }, t('tt.slider')), slider),
+      form),
+    h('div', { class: 'tt-summary' }, position, stagesList),
   );
   return {
     render(v) {
@@ -87,7 +93,9 @@ export function createTimeTravel(mount: HTMLElement, actions: TimeTravelActions)
       slider.value = String(current);
       slider.setAttribute('aria-valuetext', t('tt.valueText', { n: current, total }));
       if (document.activeElement !== number) number.value = none ? '' : String(current);
-      position.textContent = none
+      nowChip.textContent = none ? '' : t('tl.nowLabel', { n: current });
+      nowChip.hidden = none;
+      positionText.textContent = none
         ? t('tt.empty')
         : t(v.cycle === null ? 'tt.positionLive' : 'tt.position', { n: current, total, retired: v.retired, instructions: v.instructions });
       stagesList.replaceChildren(...(v.stages ?? []).map((s) => h('li', {},

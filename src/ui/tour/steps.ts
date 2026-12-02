@@ -25,7 +25,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'forwarding', target: '.panel-totals', title: 'Turn forwarding on', setup: 'forwarding-on',
     caption: 'With forwarding on, most ghosts leave and the cycle count drops. The totals show both settings side by side.' },
   { id: 'timetravel', target: '.panel-timetravel', title: 'Travel back in time', setup: 'time-travel',
-    caption: 'Step back a cycle or drag the slider. Registers, memory, console and ghosts all show that moment. Left and Right move one cycle.' },
+    caption: 'Press Back or Forward one cycle, then check the timeline\'s current column and the stage summary. Left and Right also step.' },
   { id: 'predictor', target: '.panel-predictor', title: 'Try a branch predictor', setup: 'predictor',
     caption: 'A 2-bit predictor guesses the loop branch. Only wrong guesses flush, and they get their own MISPREDICT ghost.' },
   { id: 'fp', target: '.panel-fpregisters', title: 'Floating point', setup: 'fp-example',
