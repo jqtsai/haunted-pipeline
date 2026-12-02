@@ -385,6 +385,17 @@ Date: 2026-12-02. Branch `v8-start`. No change to `src/`, tests or the simulator
 - **Problem:** `test-on-save.json` and `e2e-on-save.json` ended in `| tail -n 15`, so the hook returned the exit code of `tail` (always 0) and hid a failed run.
 - **Change:** both commands are now `bash -o pipefail -c '<command> 2>&1 | tail -n 15'`; the vitest hook also passes `--passWithNoTests`, so a save with no related test file is not reported as a failure.
 - **v10 documents:** requirements, design and tasks of `haunted-pipeline-v10-rooms` now describe the fixed Move up / Move down pair with one radio per line, mark all tasks done and list the known layout limits.
-- **MARS and mutation numbers:** unchanged and still dated "measured before the fixtures were replaced on 30 November 2026". They were not rerun on this branch.
+- **MARS and mutation numbers:** the mutation numbers are unchanged and still dated "measured before the fixtures were replaced on 30 November 2026". The MARS default run was redone in the next entry.
 - **Run:** `npm test` (86 files, 1134 tests, all passed) and `npm run build` (passed). A deliberately failing vitest file run through the new hook command returned exit code 1 and was then deleted; a save with no related tests returns 0.
 Did not run: `npm run e2e`, `npm run mutate`, `npm run mars-diff`.
+## Linux validation of `bb9c143` and layout fixes
+Date: 2026-12-02. Validated by Codex in a Linux Codespace (Node 22, Playwright 1.65.1, Chromium, one worker) on a clean archive of commit `bb9c143`; its log, probe files and screenshots are outside the repository.
+- **MARS differential (`npm run mars-diff`):** 59 of 59 programs identical, exit 0, seed 20261201. This is the first run with the replacement fixtures. `docs/mars-differential.md` has the new table. The larger run (626) and the self-test were not rerun and keep their old date.
+- **Full e2e on `bb9c143`:** **157 of 161 passed, 4 failed. Not green.** The failures:
+  - `v10.spec.ts` "rooms in es", room 2 and room 3 at 1280 x 720: the room ended at 744.39 px, beyond the 720 px viewport.
+  - `v8.spec.ts` "start view in vi", 1280 x 720 normal and recording, after the move: the "đã chuyển" (moved) label spilled past the first column of the timeline (`L4 li $t3, 7đã chuyển`).
+- **Fix (CSS only, `src/ui/theme.css`; no text cut, no font size change, the height reserve kept, tests unchanged):**
+  - From 64rem up, `.start:has(.room)` may be 68rem wide (was 62rem). The wider container makes the reserved state band wrap less. The Linux probe with this width gave 696.39 px for Spanish room 2.
+  - The moved label in the timeline's first column has `max-width: 100%` and wraps (`white-space: normal`, `overflow-wrap: anywhere`) instead of `width: max-content`.
+- **Run on the laptop after the fix:** `npm test`, `npm run build`, and only these e2e tests, one worker: `v10.spec.ts` "nothing above the list changes height" and "fits 1280 x 720 when recording" in all seven languages (21 of 21 passed, including es rooms 2 and 3 and the 375 px runs) and `v8.spec.ts` "start view in vi" (4 of 4 passed).
+- **Not run:** the full e2e after the fix. The full run stays at 157 of 161 on `bb9c143` until Codex reruns it on Linux; the laptop results above are macOS Chromium and do not replace it. Mutation testing was not rerun.

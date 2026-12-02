@@ -22,7 +22,7 @@
 
 ## Results
 <!-- results:start -->
-Run on 2026-11-26, measured before the fixtures were replaced on 30 November 2026 (57 programs, 57 identical, 0 different, counting nine rows for the three replaced fixtures that are no longer listed). Seed 20261201. Compared: console output, exit status, $0 to $31, and $f0 to $f31 for FP programs.
+Run on 2026-12-02: 59 programs, 59 identical, 0 different. Seed 20261201. Compared: console output, exit status, $0 to $31, and $f0 to $f31 for FP programs.
 
 | Program | FP | Delayed branching | Input lines | Outcome | Result |
 |---|---|---|---|---|---|
@@ -30,10 +30,21 @@ Run on 2026-11-26, measured before the fixtures were replaced on 30 November 202
 | src/examples/fp-average.s | yes | off | 0 | exited | identical |
 | src/examples/load-use.s | no | off | 0 | exited | identical |
 | src/examples/loop-sum.s | no | off | 0 | exited | identical |
+| src/examples/start-loop.s | no | off | 0 | exited | identical |
+| src/examples/start-plain.s | no | off | 0 | exited | identical |
+| tests/fixtures/fast-power.s (input 1) | no | off | 2 | exited | identical |
+| tests/fixtures/fast-power.s (input 2) | no | off | 2 | exited | identical |
+| tests/fixtures/fast-power.s (input 3) | no | off | 2 | exited | identical |
 | tests/fixtures/fp-edge.s | yes | off | 0 | exited | identical |
+| tests/fixtures/fp-smooth.s (input 1) | yes | off | 6 | exited | identical |
+| tests/fixtures/fp-smooth.s (input 2) | yes | off | 4 | exited | identical |
+| tests/fixtures/fp-smooth.s (input 3) | yes | off | 7 | exited | identical |
 | tests/fixtures/mars-syscalls.s (input 1) | no | off | 2 | exited | identical |
 | tests/fixtures/mars-syscalls.s (input 2) | no | off | 2 | error | identical |
 | tests/fixtures/mars-syscalls.s (input 3) | no | off | 2 | exited | identical |
+| tests/fixtures/shell-sort.s (input 1) | no | off | 11 | exited | identical |
+| tests/fixtures/shell-sort.s (input 2) | no | off | 1 | exited | identical |
+| tests/fixtures/shell-sort.s (input 3) | no | off | 5 | exited | identical |
 | challenge level-1-load-use | no | off | 0 | exited | identical |
 | challenge level-1-load-use (solution) | no | off | 0 | exited | identical |
 | challenge level-2-branch-data | no | off | 0 | exited | identical |
@@ -75,11 +86,11 @@ Run on 2026-11-26, measured before the fixtures were replaced on 30 November 202
 | generated unsafe #4 | yes | off | 0 | exited | identical |
 | generated unsafe #5 | yes | off | 0 | error | identical |
 <!-- results:end -->
-The programs `fast-power.s`, `shell-sort.s` and `fp-smooth.s` that replaced those three fixtures are not in this table: it has not been regenerated since the replacement.
+The table was regenerated on 2026-12-02 in a Linux Codespace from commit `bb9c143` (the replacement fixtures `fast-power.s`, `shell-sort.s` and `fp-smooth.s` are in it): 59 of 59 programs identical.
 
 ### Larger runs
-All totals below (the larger runs, the self-test and the counts in the next section) were measured before the fixtures were replaced on 30 November 2026. They have not been recomputed.
-The table above is the default run. Larger runs are not written to the table; their totals:
+Only the default-run table above was regenerated (2026-12-02, 59 programs). The totals below (the larger runs, the self-test and the counts in the next section) were measured before the fixtures were replaced on 30 November 2026 and have not been recomputed.
+The table above is the default run (the self-test count of 56 below refers to the older 56-program run). Larger runs are not written to the table; their totals:
 - `MARS_DIFF_GENERATED=100` before the fixes below: 262 of 272 identical (the 10 differences are explained below).
 - `MARS_DIFF_GENERATED=200` after the fixes (31 hand-written and example programs, 200 integer, 200 FP, 100 delayed-branching and 100 unsafe generated programs): **626 of 626 identical**.
 - `node scripts/mars-diff.mjs --self-test` corrupts our side of every case (`$t0` and one console character) and checks that every case is reported as different: all 56 detected. This shows the comparison is not vacuous.

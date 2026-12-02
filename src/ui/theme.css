@@ -1932,7 +1932,7 @@ html.record.start-mode .start-code li { padding: 0 0.4rem; }
 .start-timeline thead th { font-size: 0.75rem; }
 .start-timeline thead th { letter-spacing: 0; padding-left: 0.2rem; padding-right: 0.2rem; }
 .start-timeline thead th:first-child { font-family: var(--font-sans); }
-.start-timeline th[scope='row'] .start-moved { display: block; width: max-content; margin: 0.1rem 0 0; }
+.start-timeline th[scope='row'] .start-moved { display: block; width: auto; max-width: 100%; margin: 0.1rem 0 0; white-space: normal; overflow-wrap: anywhere; }
 
 /* v10 rooms (.kiro/specs/haunted-pipeline-v10-rooms): the "Next room" button in room 1 looks like a primary button but
    keeps its own class, so Put it back and Run stay the only secondary buttons that tests count as not filled. Rooms 2 and 3
@@ -1972,6 +1972,11 @@ button.start-next:hover:not(:disabled) { border-color: var(--text); background: 
   .room-text { display: contents; }
   .room-band { grid-template-columns: 3.6rem 9rem minmax(0, 1fr); }
   .room-text p { max-width: none; }
+}
+/* Desktop: a wider container lets the reserved state band wrap less, so the room (Spanish rooms 2 and 3 were 744 px tall at 1280 x 720)
+   ends inside the viewport. The reserve is kept; no text is cut or shrunk. Below 64rem the container is the viewport width anyway. */
+@media (min-width: 64rem) {
+  .start:has(.room) { max-width: 68rem; }
 }
 .room-blocks { display: grid; }
 .room-block { grid-area: 1 / 1; }
