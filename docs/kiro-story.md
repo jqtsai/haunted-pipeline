@@ -1,8 +1,14 @@
 # How Kiro was used: the record
 
-Material for the "How Kiro was used" write-up. Every entry comes from the git history or from `docs/acceptance.md`
-and `docs/mars-differential.md`, and names the commit that holds the evidence. Dates are commit dates (2026).
-Nothing here is reconstructed from memory.
+Material for the "How Kiro was used" write-up. The dated technical entries below come from the git history or from
+`docs/acceptance.md` and `docs/mars-differential.md`, and name the commit that holds the evidence. Dates are commit dates (2026).
+
+## Creator and tool roles
+
+The project owner clarified the current creator and tool roles on 3 December 2026. The disclosure is maintained in
+the [README](../README.md#pre-existing-code-and-outside-help); the technical evidence below keeps its original scope and dates.
+
+## Development record
 
 The project was built from ten Kiro specs (`.kiro/specs/`: the MVP and v2 to v10), five steering files, three save hooks
 and one custom agent. The v9 start view and the v10 rooms are committed (`ad94069`, 2 December). Up to the time-travel replay change, the
