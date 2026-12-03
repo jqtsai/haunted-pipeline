@@ -2134,6 +2134,16 @@ html.record .panel-timeline .timeline-wrap { margin-top: 0.15rem; }
   html.record .panel-timetravel .tt-bar > * { flex-shrink: 0; }
   html.record .panel-timetravel .tt-bar > .tt-slider-row { flex: 1 1 0; flex-shrink: 1; min-width: 5rem; gap: 0.4rem; }
   html.record .panel-timetravel .tt-slider-row input[type='range'] { flex: 1 1 0; width: 0; min-width: 2rem; }
-  /* About 9 px back for a safety margin under the third ghost; 1.75rem is 35 px, above the 24 px target. */
+  /* 1.75rem is 28 CSS px with a 16 px root, above the 24 px target size. */
   html.record .panel-timetravel button { min-height: 1.75rem; padding-block: 0.1rem; }
+  /* Vertical room for the third ghost: tighter line height and spacing between the time-travel panel and the
+     timeline table. Font sizes, the editor, the table and the ghosts keep their size. */
+  html.record .layout { row-gap: 0.35rem; }
+  html.record .panel-timetravel { padding-top: 0; line-height: 1.25; }
+  html.record .panel-timetravel .now-chip { padding-block: 0; }
+  html.record .panel-timetravel .tt-stages li { padding-block: 0; }
+  html.record .panel-timeline { padding-top: 0.1rem; }
+  html.record .panel-timeline .timeline-intro,
+  html.record .panel-timeline .timeline-nav { line-height: 1.25; }
+  html.record .panel-timeline .timeline-intro > .note { margin: 0; }
 }
