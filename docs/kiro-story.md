@@ -4,8 +4,10 @@ Material for the "How Kiro was used" write-up. Every entry comes from the git hi
 and `docs/mars-differential.md`, and names the commit that holds the evidence. Dates are commit dates (2026).
 Nothing here is reconstructed from memory.
 
-The project was built from six Kiro specs (`.kiro/specs/`), five steering files, three save hooks and one custom agent.
-Each top-level spec task is one commit (94 commits from `1853332` on 24 November to `39e6f69` on 27 November).
+The project was built from ten Kiro specs (`.kiro/specs/`: the MVP and v2 to v10), five steering files, three save hooks
+and one custom agent. The v9 start view and the v10 rooms are committed (`ad94069`, 2 December). Up to the time-travel replay change, the
+history has 127 commits, from `1853332` (24 November) to `8f094f7` (3 December). Tasks and commits do not map one to one: some commits
+hold several tasks or a whole version.
 
 ## Where Kiro changed the outcome
 
@@ -122,12 +124,26 @@ The hooks now run `npx vitest run --changed --reporter=dot --silent 2>&1 | tail 
   and acceptance entry (`63ca420`) said it "was written by the project author in v3". On 27 November the owner
   confirmed the first is true: the Traditional Chinese text was written by Kiro and has not been reviewed by a native
   speaker. The README, `docs/i18n/zh-TW.md`, `docs/acceptance.md` and the glossary test now say so.
+## Save hooks today (2026-12-02)
+- `test-on-save.json` (save under `src/` or `tests/`): `vitest run --changed --passWithNoTests`, dot reporter, last 15 lines.
+- `e2e-on-save.json` (save under `tests/e2e/`): `playwright test --only-changed --workers=1`, line reporter, last 15 lines.
+- Both run as `bash -o pipefail -c '... | tail -n 15'`. Before `bb9c143` the pipe returned the exit code of `tail`, so a failed run looked like success. A deliberately failing vitest file now returns exit code 1.
+- `readme-on-spec-change.json` (save of steering or spec markdown) asks the agent to update only the README sections affected.
+- The full `npm test`, `npm run e2e`, `npm run mutate` and `npm run mars-diff` are not hooks. The full e2e runs on GitHub or in a Codespace.
 ## v10 rooms: a check from outside found a wrong offer (2026-12-02)
 - An outside check of the start view found that `planFix` checked only that a swap saved ticks and ran the same number of instructions, not that the answer stayed the same. For `TRAP` in `tests/ui/start/planfix.test.ts` (room 3 without its `li $t4, 9` line, 7 lines) it offered "Move line 5 up": swapping lines 4 and 5 cuts the run from 12 to 11 ticks but leaves `$t3` at 0 instead of 24.
 - A failing test was written first (`tests/ui/start/planfix.test.ts`), then `planFix` was changed to offer a move only when registers, memory and console stay the same.
-- Commit: not committed yet.
+- Commit: `ad94069`.
 ## Bundle license notices (2026-12-02)
 - An outside check found that `scripts/build-tools.mjs` bundled npm packages into `mcp/server.mjs` (and its copy `power/mcp/server.mjs`) with `legalComments: 'none'` and no license file, so the committed bundle carried MIT, ISC and BSD-3-Clause code without the notices those licenses require.
 - The build now reads esbuild's metafile, lists the npm packages each bundle contains and writes `THIRD_PARTY_LICENSES.txt` next to it (name, version, license id and the full license file of each package, sorted by name). The build stops with an error if a bundled package has no license file. The CLI bundle contains no npm package and gets no file. `power/mcp/THIRD_PARTY_LICENSES.txt` is a byte-identical copy, and the MCP bundle's banner has one new comment line pointing to the file.
 - `tests/tools/fresh.test.ts` now also fails when a license file is missing or stale, and checks that the packages named in `mcp/THIRD_PARTY_LICENSES.txt` are exactly the ones esbuild bundles.
 - The same round rewrote the steering files `product.md`, `tech.md`, `structure.md` and `mips-subset.md` without changing any rule, replaced `LICENSE` with the standard MIT text, removed two duplicated lines from `.gitignore`, and rewrote the README section "Pre-existing code and outside help".
+## Time-travel replay flow (2026-12-02 and 2026-12-03)
+- The owner asked for a better way to watch a replay in the full simulator. The time-travel controls, the viewed cycle and the IF to WB summary now sit directly above the timeline, in both the DOM and the visual order, with one set of controls and the same element ids. The time-travel panel is no longer next to the totals at the bottom.
+- Back and Forward scroll only the timeline's own region so the viewed column and the rows in the pipeline at that cycle stay visible. The page does not move, and the grid restores focus without scrolling the page.
+- Two frames are told apart by text and line style. The tour's frame is dashed and labelled "Tour area". The viewed column is solid and labelled "Viewing: cycle N", both above the timeline and in the time-travel summary. The time-travel tour stop and the panel hint now say to press Back or Forward one cycle and then read the timeline's current column and the stage summary. The base catalogues and the `uiCopy.ts` overrides were changed in all seven languages; the non-English text is machine-written and unreviewed.
+- The totals panel is now "Whole-run totals", with "Total cycles (whole run)" and a note that these numbers do not change while a cycle is replayed.
+- What the checks caught: the existing v7 e2e test failed four times while the layout was tuned. With the panel moved up, the third teaching ghost ended 805 px, then 750, 761, 734 and 720.36 px down a 720 px frame, in normal and then recording mode. Each time the time-travel and timeline headings were made more compact, until all three ghosts fit. The screenshots also showed timeline rows showing through the sticky cycle header once the grid scrolled, which was fixed with a `z-index`. The structural audit (`tests/ui/a11y-audit.test.ts`) failed because `index.html` still held the old "Cycles" heading, so the static heading was updated too.
+- A new spec, `tests/e2e/v11-replay.spec.ts`, checks each requirement: the panel order, a page that does not scroll while stepping, the buttons, the summary and the viewed column fully in view at 1280 x 720 (normal and recording), the dashed "Tour area" frame against the solid viewed column, a tour card that leaves the controls uncovered, the whole-run labels, and 375 px with wrapped controls and the grid scrolling inside.
+- Commits: `de9627e`, `8f094f7`. The full Linux e2e run has not been done for them.
