@@ -2124,3 +2124,16 @@ html.record .timeline td, html.record .timeline th[scope='row'] { padding-block:
 html.record .timeline td { height: 2.1rem; }
 html.record .panel-timetravel .tt-summary { margin-top: 0.1rem; }
 html.record .panel-timeline .timeline-wrap { margin-top: 0.15rem; }
+
+/* v11 recording, desktop only: keep the buttons, slider and "Go to cycle" on one row at 1280 x 720.
+   Under Linux font metrics the row was just too wide, so "Go to cycle" wrapped and pushed the third ghost
+   past 720. With no wrapping the slider row takes the slack: it and its range may shrink (never below
+   5rem), so every control stays visible and nothing is clipped. Below 961px the base wrapping applies. */
+@media (min-width: 961px) {
+  html.record .panel-timetravel .tt-bar { flex-wrap: nowrap; column-gap: 0.6rem; }
+  html.record .panel-timetravel .tt-bar > * { flex-shrink: 0; }
+  html.record .panel-timetravel .tt-bar > .tt-slider-row { flex: 1 1 0; flex-shrink: 1; min-width: 5rem; gap: 0.4rem; }
+  html.record .panel-timetravel .tt-slider-row input[type='range'] { flex: 1 1 0; width: 0; min-width: 2rem; }
+  /* About 9 px back for a safety margin under the third ghost; 1.75rem is 35 px, above the 24 px target. */
+  html.record .panel-timetravel button { min-height: 1.75rem; padding-block: 0.1rem; }
+}
