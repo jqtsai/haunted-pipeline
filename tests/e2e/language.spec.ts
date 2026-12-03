@@ -48,6 +48,8 @@ test('Chinese run: status, ghost sentences and mnemonics', async ({ page }) => {
   await expect(page.locator('#live-status')).toContainText('轉送已關閉');
 });
 test('Chinese: no serious or critical axe violations (first load, after Run, tour, challenge)', async ({ page }) => {
+  // Five complete axe scans share this test's budget, which is too tight on low-resource CI.
+  test.slow();
   await page.goto('./');
   await page.locator('#lang-select').selectOption('zh-TW');
   expect(await serious(page)).toEqual([]);
