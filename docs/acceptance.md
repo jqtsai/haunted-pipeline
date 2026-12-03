@@ -389,7 +389,7 @@ Date: 2026-12-02. Branch `v8-start`. No change to `src/`, tests or the simulator
 - **Run:** `npm test` (86 files, 1134 tests, all passed) and `npm run build` (passed). A deliberately failing vitest file run through the new hook command returned exit code 1 and was then deleted; a save with no related tests returns 0.
 Did not run: `npm run e2e`, `npm run mutate`, `npm run mars-diff`.
 ## Linux validation of `bb9c143` and layout fixes
-Date: 2026-12-02. Validated by Codex in a Linux Codespace (Node 22, Playwright 1.65.1, Chromium, one worker) on a clean archive of commit `bb9c143`; its log, probe files and screenshots are outside the repository.
+Date: 2026-12-02. Validated with an AI tool other than Kiro in a Linux Codespace (Node 22, Playwright 1.65.1, Chromium, one worker) on a clean archive of commit `bb9c143`; its log, probe files and screenshots are outside the repository.
 - **MARS differential (`npm run mars-diff`):** 59 of 59 programs identical, exit 0, seed 20261201. This is the first run with the replacement fixtures. `docs/mars-differential.md` has the new table. The larger run (626) and the self-test were not rerun and keep their old date.
 - **Full e2e on `bb9c143`:** **157 of 161 passed, 4 failed. Not green.** The failures:
   - `v10.spec.ts` "rooms in es", room 2 and room 3 at 1280 x 720: the room ended at 744.39 px, beyond the 720 px viewport.
@@ -398,14 +398,14 @@ Date: 2026-12-02. Validated by Codex in a Linux Codespace (Node 22, Playwright 1
   - From 64rem up, `.start:has(.room)` may be 68rem wide (was 62rem). The wider container makes the reserved state band wrap less. The Linux probe with this width gave 696.39 px for Spanish room 2.
   - The moved label in the timeline's first column has `max-width: 100%` and wraps (`white-space: normal`, `overflow-wrap: anywhere`) instead of `width: max-content`.
 - **Run on the laptop after the fix:** `npm test`, `npm run build`, and only these e2e tests, one worker: `v10.spec.ts` "nothing above the list changes height" and "fits 1280 x 720 when recording" in all seven languages (21 of 21 passed, including es rooms 2 and 3 and the 375 px runs) and `v8.spec.ts` "start view in vi" (4 of 4 passed).
-- **Not run:** the full e2e after the fix. The full run stays at 157 of 161 on `bb9c143` until Codex reruns it on Linux; the laptop results above are macOS Chromium and do not replace it. Mutation testing was not rerun.
+- **Not run:** the full e2e after the fix. The full run stays at 157 of 161 on `bb9c143` until it is rerun on Linux; the laptop results above are macOS Chromium and do not replace it. Mutation testing was not rerun.
 ## Linux regression of `cc5c2bd`
-Date: 2026-12-02. Validated by Codex in a Linux Codespace on commit `cc5c2bd` (Chromium, Node 22.23.4, Playwright 1.65.1, one worker). Its logs are outside the repository.
+Date: 2026-12-02. Validated with an AI tool other than Kiro in a Linux Codespace on commit `cc5c2bd` (Chromium, Node 22.23.4, Playwright 1.65.1, one worker). Its logs are outside the repository.
 - **Full e2e:** **161 of 161 passed.** The four tests that failed on `bb9c143` (Spanish rooms 2 and 3 at 1280 x 720; Vietnamese start view after the move, normal and recording) pass. The 157 of 161 result in the previous entry stays as the record of `bb9c143`.
 - **MARS differential:** not rerun for `cc5c2bd`. The 59 of 59 identical result is from the earlier run on `bb9c143` (previous entry). `cc5c2bd` changed only CSS and documents, not the simulator.
 - **Not rerun:** mutation testing (scores still date from before 30 November 2026), the larger MARS run (626) and the self-test.
 ## Linux regression of `481e114` to `33b48a6`
-Date: 2026-12-03. Validated by Codex in a GitHub Codespace (Linux, Node 22.23.4, Playwright 1.65.1, Chromium, 2 workers, retries 0). The logs are outside the repository; the numbers below were checked against them.
+Date: 2026-12-03. Validated with an AI tool other than Kiro in a GitHub Codespace (Linux, Node 22.23.4, Playwright 1.65.1, Chromium, 2 workers, retries 0). The logs are outside the repository; the numbers below were checked against them.
 - **`481e114`:** `npm test` passed (86 files, 1,134 tests) and `npm run build` passed. Full e2e: **165 of 166 passed, 1 failed. Not green.** The failure is `v7.spec.ts` "1280 x 720 keeps three large teaching ghosts visible in normal and recording modes". In recording mode (`?record=1&full=1`) the time-travel controls wrapped to a second row, and the bottom of the third ghost was at 774.48 px (limit 720 px). An earlier run on `481e114` the same day also failed, but its report was not saved.
 - **`7abafdf` (CSS: keep recording-mode time-travel controls on one row):** the v7 test run alone still failed. The bottom of the third ghost was at 729.72 px.
 - **`e3e8cab` (CSS: tighter recording-mode spacing above the timeline):** the bottom of the third ghost was at 702.1 px (about 18 px to spare) and the v7 test run alone passed. Full e2e: **165 of 166 passed, 1 failed.** `language.spec.ts` "Chinese: no serious or critical axe violations" hit the 90 s test timeout inside `AxeBuilder.analyze` on its fifth scan. This was a timeout, not an axe violation.
