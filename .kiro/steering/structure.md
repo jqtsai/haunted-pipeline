@@ -11,6 +11,7 @@ inclusion: always
 /src/ui/                editor, controls, register/memory panels, pipeline timeline, ghost explanations
 /src/examples/          built-in .s example programs
 /tests/                 unit tests and property-based tests (mirror src/ layout)
+/scripts/config/        Playwright and mutation-testing configuration (run through npm scripts)
 /docs/                  screenshots and notes for the Devpost write-up
 ```
 

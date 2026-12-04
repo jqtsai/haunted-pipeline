@@ -1,9 +1,9 @@
 {
-  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "_comment": "v4 R7: mutation testing of src/core. Run with `npm run mutate`; not part of npm test or CI. Reports go to reports/mutation/ (gitignored). Incremental: results are kept in reports/stryker-incremental.json, so an interrupted run resumes and a rerun only tests changed code.",
   "testRunner": "vitest",
   "vitest": {
-    "configFile": "vitest.stryker.config.ts"
+    "configFile": "scripts/config/vitest.stryker.config.ts"
   },
   "mutate": [
     "src/core/**/*.ts"

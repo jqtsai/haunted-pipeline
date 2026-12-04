@@ -1,9 +1,12 @@
 // End-to-end tests (v3 R2). Chromium only, against the production build served by `vite preview`.
 // Not part of `npm test`; run with `npm run e2e`.
 import { defineConfig, devices } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 const PORT = 4173;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: '../../tests/e2e',
+  outputDir: '../../test-results',
   testMatch: '**/*.spec.ts',
   fullyParallel: true,
   // axe on a full timeline page (200 rows) takes 20 s or more; this is a time budget, not a skipped rule.
@@ -21,6 +24,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } }],
   webServer: {
+    cwd: ROOT,
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/haunted-pipeline/`,
     reuseExistingServer: !process.env['CI'],

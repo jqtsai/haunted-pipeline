@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 export default defineConfig({
   // Every property runs at most 20 times during mutation testing (tests/helpers/fast-check-capped.ts).
-  resolve: { alias: [{ find: /^fast-check$/, replacement: fileURLToPath(new URL('./tests/helpers/fast-check-capped.ts', import.meta.url)) }] },
+  resolve: { alias: [{ find: /^fast-check$/, replacement: fileURLToPath(new URL('../../tests/helpers/fast-check-capped.ts', import.meta.url)) }] },
   test: {
     include: ['tests/**/*.test.ts'],
     exclude: [

@@ -51,11 +51,11 @@ The interface supports seven languages. Non-English translations are AI-generate
 
 ## Kiro evidence
 
-Kiro wrote the current application, specs, steering, hooks and tests. The repository contains **10 specs, five steering files, three save hooks and a custom reviewer**, plus an MCP server and Kiro Power.
+Kiro was used to develop the application, specs, steering, hooks and tests. The repository contains **10 specs, five steering files, three save hooks and a custom reviewer**, plus an MCP server and Kiro Power.
 
 One concrete example: an outside review found that a suggested move saved a tick but changed the answer. A regression test captured it, and the implementation was changed to check registers, memory and output before offering a fix.
 
-The [development record](docs/kiro-story.md) links requirements, mistakes, fixes and commits. The [project record](docs/project-record.md#kiro-evidence) describes the specs and hooks in more detail.
+The [development record](docs/kiro-story.md) links requirements, mistakes, fixes and commits. The [project record](docs/project-record.md) describes the specs, hooks and later configuration updates in more detail.
 
 ## Verification summary
 

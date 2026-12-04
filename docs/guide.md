@@ -211,6 +211,10 @@ npm run mutate    # Stryker mutation testing of src/core (slow; reports in repor
 
 The tests include property-based tests over randomly generated MIPS programs, a scan of the built site for network calls, and a structural accessibility audit.
 
+Testing configuration is grouped under [`scripts/config/`](../scripts/config/): Playwright, Stryker and the mutation-only Vitest configuration. Use the npm commands above so each tool loads the correct file. Test discovery, build commands and reports still use the repository root; Playwright artifacts remain in `test-results/` and mutation reports in `reports/`.
+
+To list browser tests without running them, use `npm run e2e -- --list`. Extra arguments follow `--`, for example `npm run e2e -- tests/e2e/structure.spec.ts --workers=1`. The e2e save hook uses the same npm entry point.
+
 ## Deploy to GitHub Pages
 
 1. Push the repository to GitHub as `haunted-pipeline`. If you use another name, change `base` in `vite.config.ts` to `/<repo-name>/`.
@@ -234,6 +238,7 @@ src/pwa/              manifest and precache helpers
 src/ui/i18n/          language registry, lookup, detection; langs/ has one file per language
 bin/, mcp/            committed single-file bundles (CLI and MCP server)
 scripts/              tool bundler, service worker template, icon generator
+scripts/config/       Playwright, Stryker and mutation-only Vitest settings
 tests/e2e/            Playwright tests
 tests/                unit and property-based tests, mirroring src/
 ```
