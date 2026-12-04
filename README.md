@@ -1,3 +1,4 @@
+![Haunted Pipeline: A visual MIPS simulator. See the wait. Keep the right answer.](docs/banner.png)
 # Haunted Pipeline
 
 A zero-install, browser-only MIPS simulator for computer-organization courses. Paste the program you wrote for class, press Run, and see every pipeline hazard as a ghost on a 5-stage timeline, with a one-sentence explanation that names the two source lines and the register. Turn forwarding on, or reorder your code, and watch the ghosts disappear and the cycle count drop.
